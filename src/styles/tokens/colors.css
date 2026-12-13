@@ -1,5 +1,6 @@
 @theme static {
   --color-red: #f9133e;
+  --color-red-hover: #9a0d27;
   --color-blue: #1f50ff;
   --color-white: #ffffff;
   --color-bg: #0c0d0f;
@@ -10,4 +11,13 @@
   --color-box-red: #1a1414;
   --color-box-red-outline: #403131;
   --color-text-gray: #878787;
+  --color-status-accepted-bg: #0f2918;
+  --color-status-accepted-border: #1e6b3a;
+  --color-status-accepted-text: #2ecc71;
+  --color-status-rejected-bg: #2a0f14;
+  --color-status-rejected-border: #6e1f2c;
+  --color-status-rejected-text: #f9133e;
+  --color-status-pending-bg: #29220e;
+  --color-status-pending-border: #6b581e;
+  --color-status-pending-text: #f1c40f;
 }

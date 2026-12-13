@@ -1,5 +1,7 @@
 import { I18nextProvider } from 'react-i18next';
 import { Outlet } from 'react-router';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import ErrorBoundary from './components/error-boundary/ErrorBoundary';
 import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
@@ -11,7 +13,7 @@ export default function App() {
     <I18nextProvider i18n={i18n}>
       <ErrorBoundary>
         <QueryClientProvider>
-          <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-white flex flex-col">
+          <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
             <Header />
 
             <main className="flex-1">
@@ -19,6 +21,11 @@ export default function App() {
             </main>
 
             <Footer />
+
+            <ToastContainer
+              theme="dark"
+              toastClassName="!bg-box !border !border-box-outline !text-white !rounded-xl"
+            />
           </div>
         </QueryClientProvider>
       </ErrorBoundary>

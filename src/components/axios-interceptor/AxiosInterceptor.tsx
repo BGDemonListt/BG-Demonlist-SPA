@@ -1,72 +1,104 @@
-import axios, {
-  AxiosError,
-  type AxiosResponse,
-  type InternalAxiosRequestConfig,
-} from 'axios';
-import { useEffect, useState, type PropsWithChildren } from 'react';
-import { useNavigate } from 'react-router';
-import { BASE_API_URL } from '../../constants';
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import { useEffect, type PropsWithChildren } from 'react';
 import { useToastNotification } from '../../hooks/useToastNotification';
+import { axiosInstance } from '../../lib/axios';
+import { extractApiErrorMessage } from '../../utils';
 
-declare module 'axios' {
-  export interface AxiosRequestConfig {
-    disableErrorLogging?: boolean;
-  }
+let isRefreshing = false;
+let refreshQueue: Array<{
+  resolve: () => void;
+  reject: (err: unknown) => void;
+}> = [];
+
+function flushRefreshQueue(error: unknown = null) {
+  refreshQueue.forEach(({ resolve, reject }) => {
+    if (error) {
+      reject(error);
+    } else {
+      resolve();
+    }
+  });
+  refreshQueue = [];
 }
 
-export const axiosInstance = axios.create({
-  baseURL: BASE_API_URL,
-});
+const SKIP_REFRESH_PATHS = [
+  '/api/v1/auth/authenticate',
+  '/api/v1/auth/register',
+  '/api/v1/auth/refresh-token',
+  '/api/v1/auth/logout',
+];
 
 function AxiosInterceptor({ children }: PropsWithChildren) {
   const { emitToast } = useToastNotification();
-  const [isSet, setIsSet] = useState(false);
-  const navigate = useNavigate();
-
-  const getAccessTokenSilently = async () => {
-    // TODO: Fix later
-    return '';
-  };
 
   useEffect(() => {
-    const reqInterceptor = async (config: InternalAxiosRequestConfig<any>) => {
-      const accessToken = await getAccessTokenSilently();
-      config.headers['Authorization'] = `Bearer ${accessToken}`;
-      return config;
-    };
+    const resInterceptor = (response: AxiosResponse) => response;
 
-    const resInterceptor = (response: AxiosResponse) => {
-      return response;
-    };
+    const errInterceptor = async (error: AxiosError) => {
+      const originalRequest = error.config as
+        | (InternalAxiosRequestConfig & {
+            _retry?: boolean;
+            disableErrorLogging?: boolean;
+          })
+        | undefined;
 
-    const errInterceptor = (error: AxiosError) => {
-      const disableErrorLogging = error.config?.disableErrorLogging;
+      const status = error.response?.status;
+      const requestUrl = originalRequest?.url ?? '';
+      const shouldAttemptRefresh =
+        status === 401 &&
+        originalRequest &&
+        !originalRequest._retry &&
+        !SKIP_REFRESH_PATHS.some((path) => requestUrl.includes(path));
 
-      if (!disableErrorLogging && error.response?.data) {
-        const message = (error.response?.data as string[]).join('\n');
+      if (shouldAttemptRefresh) {
+        if (isRefreshing) {
+          return new Promise<AxiosResponse>((resolve, reject) => {
+            refreshQueue.push({
+              resolve: () => resolve(axiosInstance(originalRequest)),
+              reject,
+            });
+          });
+        }
 
+        originalRequest._retry = true;
+        isRefreshing = true;
+
+        try {
+          await axiosInstance.post(
+            '/api/v1/auth/refresh-token',
+            {},
+            { disableErrorLogging: true },
+          );
+          flushRefreshQueue();
+          return axiosInstance(originalRequest);
+        } catch (refreshError) {
+          flushRefreshQueue(refreshError);
+          return Promise.reject(refreshError);
+        } finally {
+          isRefreshing = false;
+        }
+      }
+
+      const disableErrorLogging = originalRequest?.disableErrorLogging;
+      if (!disableErrorLogging && error.response) {
+        const message = extractApiErrorMessage(error);
         emitToast(message, 'error');
       }
 
       return Promise.reject(error);
     };
 
-    const axiosReqInterceptor =
-      axiosInstance.interceptors.request.use(reqInterceptor);
-
     const axiosResInterceptor = axiosInstance.interceptors.response.use(
       resInterceptor,
       errInterceptor,
     );
 
-    setIsSet(true);
     return () => {
-      axiosInstance.interceptors.request.eject(axiosReqInterceptor);
       axiosInstance.interceptors.response.eject(axiosResInterceptor);
     };
-  }, [navigate]);
+  }, [emitToast]);
 
-  return isSet && children;
+  return children;
 }
 
 export default AxiosInterceptor;
