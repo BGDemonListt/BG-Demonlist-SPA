@@ -7,5 +7,75 @@
       "go-home": "Go to homepage",
       "refresh": "Refresh page"
     }
+  },
+  "auth": {
+    "or": "or",
+    "continueWithGoogle": "Continue with Google",
+    "mockDemoTitle": "Quick Sign-In (Mock Mode)",
+    "fields": {
+      "username": "Username",
+      "email": "Email address",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm password"
+    },
+    "placeholders": {
+      "username": "e.g. iceblivionx",
+      "email": "you@example.com",
+      "password": "••••••••",
+      "confirmPassword": "••••••••"
+    },
+    "validation": {
+      "nameMin": "Username must be at least 2 characters.",
+      "nameMax": "Username must be at most 50 characters.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordMin": "Password must be at least 6 characters.",
+      "confirmPasswordRequired": "Please confirm your password.",
+      "passwordsMismatch": "Passwords do not match."
+    },
+    "login": {
+      "title": "Sign In",
+      "subtitle": "Sign in to your BGDL account to submit records and manage your profile.",
+      "submit": "Sign In",
+      "forgotPassword": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Register",
+      "success": "Signed in successfully!"
+    },
+    "register": {
+      "title": "Register",
+      "subtitle": "Create a BGDL account and join the Bulgarian Geometry Dash Demonlist.",
+      "submit": "Create Account",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign In",
+      "successToast": "Registration successful! Please check your email.",
+      "confirmTitle": "Confirm your email",
+      "confirmDescription": "We sent a confirmation link to {{email}}. Open the email to activate your account and then sign in.",
+      "goToLogin": "Go to Sign In"
+    },
+    "forgot": {
+      "title": "Forgot Password",
+      "subtitle": "Enter your email address and we will send you a password reset link.",
+      "submit": "Send Reset Link",
+      "emailSentToast": "Password reset link sent to your email!",
+      "emailSentDescription": "We sent password reset instructions to {{email}}. Please check your inbox.",
+      "mockPreviewLink": "[Mock] Open reset password form with test token",
+      "resetTitle": "Reset Password",
+      "resetSubtitle": "Choose a new password for your account.",
+      "resetSubmit": "Save New Password",
+      "resetSuccessToast": "Password reset successfully!",
+      "backToLogin": "Back to Sign In"
+    },
+    "oauth": {
+      "googleTitle": "Google Sign-In",
+      "processing": "Completing Google sign-in...",
+      "missingCode": "Missing Google authorization code.",
+      "discordTitle": "Discord Account Linking",
+      "discordProcessing": "Linking your Discord account...",
+      "discordMissingParams": "Invalid Discord link callback parameters.",
+      "discordLinkedSuccess": "Discord account linked successfully!"
+    }
   }
 }
