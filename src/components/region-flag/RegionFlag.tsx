@@ -19,8 +19,9 @@ export function RegionFlag({
   size = 'md',
   className,
 }: RegionFlagProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const flagUrl = resolveRegionFlagUrl(region?.flagPath);
+  const hasError = Boolean(flagUrl && failedUrl === flagUrl);
 
   if (!region || !flagUrl || hasError) {
     return (
@@ -43,7 +44,7 @@ export function RegionFlag({
       alt={region.name}
       title={region.name}
       loading="lazy"
-      onError={() => setHasError(true)}
+      onError={() => setFailedUrl(flagUrl)}
       className={cn(
         'object-cover rounded-xs border border-box-outline/70 shrink-0',
         SIZE_CLASSES[size],

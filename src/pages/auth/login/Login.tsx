@@ -4,12 +4,16 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import Button from '../../../components/button/Button';
-import { TextInput } from '../../../components/form-inputs/FormInputs';
+import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE, FEATURE_FLAGS } from '../../../constants';
 import { useLogin } from '../../../hooks/auth/useLogin';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
-import { extractApiErrorMessage } from '../../../utils';
+import {
+  extractApiErrorMessage,
+  getSafeRedirectPath,
+  wasErrorToasted,
+} from '../../../utils';
 import { loginSchema, type LoginFormValues } from '../../../validations';
 import AuthCardLayout from '../components/AuthCardLayout';
 import GoogleOAuthButton from '../components/GoogleOAuthButton';
@@ -27,7 +31,10 @@ export function Login() {
   const { emitToast } = useToastNotification();
   const loginMutation = useLogin();
 
-  const redirectTo = searchParams.get('redirect') || RoutePage.HOME;
+  const redirectTo = getSafeRedirectPath(
+    searchParams.get('redirect'),
+    RoutePage.HOME,
+  );
 
   const {
     register,
@@ -48,7 +55,9 @@ export function Login() {
       emitToast(t('auth.login.success'), 'success');
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 
@@ -58,7 +67,9 @@ export function Login() {
       emitToast(t('auth.login.success'), 'success');
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 

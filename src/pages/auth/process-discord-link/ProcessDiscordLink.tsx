@@ -5,7 +5,7 @@ import Spinner from '../../../components/spinner/Spinner';
 import { useLinkDiscord } from '../../../hooks/auth/useLinkDiscord';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
-import { extractApiErrorMessage } from '../../../utils';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import AuthCardLayout from '../components/AuthCardLayout';
 
 export function ProcessDiscordLink() {
@@ -35,7 +35,9 @@ export function ProcessDiscordLink() {
         navigate(RoutePage.PROFILE_SETTINGS, { replace: true });
       })
       .catch((error) => {
-        emitToast(extractApiErrorMessage(error), 'error');
+        if (!wasErrorToasted(error)) {
+          emitToast(extractApiErrorMessage(error), 'error');
+        }
         navigate(RoutePage.PROFILE_SETTINGS, { replace: true });
       });
   }, [emitToast, mutateAsync, navigate, searchParams, t]);

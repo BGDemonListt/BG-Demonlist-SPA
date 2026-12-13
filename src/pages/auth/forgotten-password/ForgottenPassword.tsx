@@ -5,13 +5,13 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import Button from '../../../components/button/Button';
-import { TextInput } from '../../../components/form-inputs/FormInputs';
+import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE, FEATURE_FLAGS } from '../../../constants';
 import { useForgotPassword } from '../../../hooks/auth/useForgotPassword';
 import { useResetPassword } from '../../../hooks/auth/useResetPassword';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
-import { extractApiErrorMessage } from '../../../utils';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -49,7 +49,9 @@ export function ForgottenPassword() {
       setEmailSentTo(values.email);
       emitToast(t('auth.forgot.emailSentToast'), 'success');
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 
@@ -63,7 +65,9 @@ export function ForgottenPassword() {
       emitToast(t('auth.forgot.resetSuccessToast'), 'success');
       navigate(RoutePage.LOGIN, { replace: true });
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 

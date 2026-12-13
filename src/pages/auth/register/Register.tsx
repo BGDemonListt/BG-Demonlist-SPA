@@ -5,12 +5,12 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../components/button/Button';
-import { TextInput } from '../../../components/form-inputs/FormInputs';
+import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE } from '../../../constants';
 import { useRegister } from '../../../hooks/auth/useRegister';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
-import { extractApiErrorMessage } from '../../../utils';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import { registerSchema, type RegisterFormValues } from '../../../validations';
 import AuthCardLayout from '../components/AuthCardLayout';
 import GoogleOAuthButton from '../components/GoogleOAuthButton';
@@ -46,7 +46,9 @@ export function Register() {
       setRegisteredEmail(values.email);
       emitToast(t('auth.register.successToast'), 'success');
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 

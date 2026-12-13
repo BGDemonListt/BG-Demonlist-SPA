@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
 import { useGoogleAuthUrl } from '../../../hooks/auth/useGoogleAuthUrl';
 import { useToastNotification } from '../../../hooks/useToastNotification';
-import { extractApiErrorMessage } from '../../../utils';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 
 interface GoogleOAuthButtonProps {
   label?: string;
@@ -18,7 +18,9 @@ export function GoogleOAuthButton({ label }: GoogleOAuthButtonProps) {
       const url = await googleAuthUrl.mutateAsync();
       window.location.assign(url);
     } catch (error) {
-      emitToast(extractApiErrorMessage(error), 'error');
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
     }
   };
 

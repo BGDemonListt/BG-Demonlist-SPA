@@ -6,11 +6,11 @@ import { Role } from '../../types';
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const { data: session, isLoading, refetch } = useFetchMe();
-  const logoutMutation = useLogout();
+  const { mutateAsync: logoutAsync } = useLogout();
 
   const logout = useCallback(async () => {
-    await logoutMutation.mutateAsync();
-  }, [logoutMutation]);
+    await logoutAsync();
+  }, [logoutAsync]);
 
   const refreshSession = useCallback(async () => {
     await refetch();

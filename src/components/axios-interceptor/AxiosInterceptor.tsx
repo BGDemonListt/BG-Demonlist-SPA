@@ -2,7 +2,7 @@ import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axio
 import { useEffect, type PropsWithChildren } from 'react';
 import { useToastNotification } from '../../hooks/useToastNotification';
 import { axiosInstance } from '../../lib/axios';
-import { extractApiErrorMessage } from '../../utils';
+import { extractApiErrorMessage, markErrorToasted } from '../../utils';
 
 let isRefreshing = false;
 let refreshQueue: Array<{
@@ -82,6 +82,7 @@ function AxiosInterceptor({ children }: PropsWithChildren) {
       const disableErrorLogging = originalRequest?.disableErrorLogging;
       if (!disableErrorLogging && error.response) {
         const message = extractApiErrorMessage(error);
+        markErrorToasted(error);
         emitToast(message, 'error');
       }
 
