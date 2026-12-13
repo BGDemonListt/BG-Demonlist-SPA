@@ -9,9 +9,7 @@ interface State {
   hasError: boolean;
 }
 
-// The component which prevents the app from completely crashing, when
-// an error in the code occurs, by rendering a specified component.
-// Has to be a class component
+// Prevents the app from completely crashing when an uncaught render error occurs.
 class ErrorBoundary extends Component<Props, State> {
   public state: State = {
     hasError: false,
@@ -25,9 +23,13 @@ class ErrorBoundary extends Component<Props, State> {
     console.error('Uncaught error: ', error, errorInfo);
   }
 
+  private handleReset = () => {
+    this.setState({ hasError: false });
+  };
+
   public render() {
     if (this.state.hasError) {
-      return <InternalError />;
+      return <InternalError onReset={this.handleReset} />;
     }
 
     return this.props.children;

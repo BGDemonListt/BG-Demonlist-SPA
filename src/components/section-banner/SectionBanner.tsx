@@ -3,6 +3,7 @@ import { cn } from '../../utils';
 
 interface SectionBannerProps {
   title: string;
+  as?: 'h1' | 'h2' | 'h3';
   align?: 'center' | 'left';
   action?: ReactNode;
   className?: string;
@@ -10,6 +11,7 @@ interface SectionBannerProps {
 
 export function SectionBanner({
   title,
+  as: Heading = 'h2',
   align = 'center',
   action,
   className,
@@ -24,14 +26,14 @@ export function SectionBanner({
         className,
       )}
     >
-      <h3
+      <Heading
         className={cn(
           'text-red font-semibold tracking-tight text-2xl sm:text-[28px] leading-8',
           !isLeftAligned && 'text-center',
         )}
       >
         {title}
-      </h3>
+      </Heading>
       {action && <div className="shrink-0">{action}</div>}
     </div>
   );

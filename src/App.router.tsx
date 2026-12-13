@@ -15,12 +15,14 @@ import ProcessOAuth2 from './pages/auth/process-oauth2/ProcessOAuth2';
 import Register from './pages/auth/register/Register';
 import Home from './pages/home/Home';
 import NotFound from './pages/not-found/NotFound';
+import Rules from './pages/rules/Rules';
 import { RoutePage } from './types';
 
 export const router = createBrowserRouter(
   createRoutesFromChildren(
     <Route path={RoutePage.HOME} element={<App />}>
       <Route index element={<Home />} />
+      <Route path={RoutePage.RULES} element={<Rules />} />
 
       {/* Guest-only auth pages */}
       <Route element={<GuestOnlyRoute />}>
