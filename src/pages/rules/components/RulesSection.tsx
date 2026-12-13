@@ -20,7 +20,7 @@ interface RulesSectionProps {
 export function RulesSection({ title, blocks }: RulesSectionProps) {
   return (
     <section className="flex flex-col gap-5">
-      <SectionBanner title={title} />
+      <SectionBanner title={title} as="h2" />
 
       <Card variant="box" className="p-5 sm:p-8 flex flex-col gap-5">
         {blocks.map((block) => (
@@ -29,9 +29,9 @@ export function RulesSection({ title, blocks }: RulesSectionProps) {
             variant="content"
             className="px-6 sm:px-10 lg:px-16 py-6 sm:py-8 flex flex-col gap-3"
           >
-            <h4 className="text-white font-semibold text-base sm:text-lg leading-6">
+            <h3 className="text-white font-semibold text-base sm:text-lg leading-6">
               {block.title}
-            </h4>
+            </h3>
 
             {block.lead && (
               <p className="text-text-gray text-sm sm:text-base font-light leading-6">
@@ -40,13 +40,13 @@ export function RulesSection({ title, blocks }: RulesSectionProps) {
             )}
 
             <ul className="list-disc pl-5 flex flex-col gap-1.5 text-text-gray text-sm sm:text-base font-light leading-6">
-              {block.items.map((item, idx) => (
-                <li key={idx}>
+              {block.items.map((item) => (
+                <li key={item.text}>
                   <span>{item.text}</span>
                   {item.subItems && item.subItems.length > 0 && (
                     <ul className="list-disc pl-5 mt-1.5 flex flex-col gap-1">
-                      {item.subItems.map((sub, subIdx) => (
-                        <li key={subIdx}>{sub}</li>
+                      {item.subItems.map((sub) => (
+                        <li key={sub}>{sub}</li>
                       ))}
                     </ul>
                   )}

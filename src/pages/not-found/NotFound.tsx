@@ -1,7 +1,7 @@
 import { Compass, Home as HomeIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import Button from '../../components/button/Button';
+import { getButtonClasses } from '../../components/button/buttonStyles';
 import Card from '../../components/card/Card';
 import { RoutePage } from '../../types';
 
@@ -31,13 +31,15 @@ export default function NotFound() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
-          <Link to={RoutePage.HOME}>
-            <Button variant="primary" leftIcon={<HomeIcon size={16} />}>
-              {t('errors.404.goHome')}
-            </Button>
+          <Link to={RoutePage.HOME} className={getButtonClasses('primary')}>
+            <HomeIcon size={16} />
+            <span>{t('errors.404.goHome')}</span>
           </Link>
-          <Link to={RoutePage.DEMON_LIST}>
-            <Button variant="outline">{t('errors.404.browseDemons')}</Button>
+          <Link
+            to={RoutePage.DEMON_LIST}
+            className={getButtonClasses('outline')}
+          >
+            {t('errors.404.browseDemons')}
           </Link>
         </div>
       </Card>

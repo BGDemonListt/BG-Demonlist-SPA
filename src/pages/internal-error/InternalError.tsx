@@ -2,11 +2,16 @@ import { Home as HomeIcon, RefreshCw, ServerCrash } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../components/button/Button';
+import { getButtonClasses } from '../../components/button/buttonStyles';
 import Card from '../../components/card/Card';
 import { CONTACT_EMAIL } from '../../constants';
 import { RoutePage } from '../../types';
 
-export default function InternalError() {
+interface InternalErrorProps {
+  onReset?: () => void;
+}
+
+export default function InternalError({ onReset }: InternalErrorProps) {
   const { t } = useTranslation([], { keyPrefix: 'errors' });
 
   function handleRefresh() {
@@ -36,10 +41,13 @@ export default function InternalError() {
         </p>
 
         <div className="flex flex-wrap justify-center gap-3 mt-2">
-          <Link to={RoutePage.HOME}>
-            <Button variant="primary" leftIcon={<HomeIcon size={16} />}>
-              {t('500.go-home')}
-            </Button>
+          <Link
+            to={RoutePage.HOME}
+            onClick={onReset}
+            className={getButtonClasses('primary')}
+          >
+            <HomeIcon size={16} />
+            <span>{t('500.go-home')}</span>
           </Link>
 
           <Button

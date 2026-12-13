@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../components/button/Button';
+import { getButtonClasses } from '../../../components/button/buttonStyles';
 import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE } from '../../../constants';
 import { useRegister } from '../../../hooks/auth/useRegister';
@@ -62,10 +63,11 @@ export function Register() {
           <p className="text-sm text-text-gray leading-6">
             {t('auth.register.confirmDescription', { email: registeredEmail })}
           </p>
-          <Link to={RoutePage.LOGIN} className="w-full mt-2">
-            <Button variant="primary" className="w-full">
-              {t('auth.register.goToLogin')}
-            </Button>
+          <Link
+            to={RoutePage.LOGIN}
+            className={getButtonClasses('primary', 'md', 'w-full mt-2')}
+          >
+            {t('auth.register.goToLogin')}
           </Link>
         </div>
       </AuthCardLayout>

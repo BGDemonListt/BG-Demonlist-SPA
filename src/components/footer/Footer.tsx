@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import gdbgcDiscordImg from '../../assets/gdbgc-discord.png';
 import { DISCORD_INVITE_URL } from '../../constants';
-import Button from '../button/Button';
+import { getButtonClasses } from '../button/buttonStyles';
 import Card from '../card/Card';
 
 export function Footer() {
@@ -29,9 +29,9 @@ export function Footer() {
               href={DISCORD_INVITE_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-block"
+              className={getButtonClasses('primary')}
             >
-              <Button variant="primary">{t('footer.joinButton')}</Button>
+              {t('footer.joinButton')}
             </a>
           </div>
 

@@ -18,8 +18,10 @@ import {
   Locale,
   RoutePage,
 } from '../../types';
-import { cn } from '../../utils';
-import Button from '../button/Button';
+import { cn, extractApiErrorMessage, wasErrorToasted } from '../../utils';
+import { getButtonClasses } from '../button/buttonStyles';
+import LanguageSwitcher from './LanguageSwitcher';
+import MobileNavDrawer from './MobileNavDrawer';
 
 type OpenDropdown = 'challenges' | 'user' | null;
 
@@ -32,7 +34,7 @@ export function Header() {
 
   const [openDropdown, setOpenDropdown] = useState<OpenDropdown>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   const currentLang = i18n.language?.toLowerCase().startsWith('en')
     ? Locale.EN
@@ -53,8 +55,12 @@ export function Header() {
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
         setOpenDropdown(null);
+        setMobileMenuOpen(false);
       }
     };
 
@@ -80,9 +86,15 @@ export function Header() {
   const handleLogout = async () => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
-    await logout();
-    emitToast(t('nav.logoutSuccess'), 'info');
-    navigate(RoutePage.HOME);
+    try {
+      await logout();
+      emitToast(t('nav.logoutSuccess'), 'info');
+      navigate(RoutePage.HOME);
+    } catch (error) {
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
+    }
   };
 
   const closeAllMenus = () => {
@@ -97,10 +109,9 @@ export function Header() {
     );
 
   return (
-    <header className="w-full pt-4 sm:pt-5 relative z-40">
+    <header ref={headerRef} className="w-full pt-4 sm:pt-5 relative z-40">
       <div className="bgdl-container">
         <nav
-          ref={navRef}
           aria-label="Main navigation"
           className="bg-box border-2 border-box-outline rounded-xl px-4 sm:px-7 lg:px-10 h-[72px] sm:h-[78px] flex items-center justify-between gap-4"
         >
@@ -307,79 +318,45 @@ export function Header() {
           {/* Desktop Right Actions + Language Toggle */}
           <div className="hidden lg:flex items-center gap-5 xl:gap-8 shrink-0">
             {isAuthenticated ? (
-              <Link to={RoutePage.SUBMIT_RECORD} onClick={closeAllMenus}>
-                <Button variant="primary">{t('nav.submitRecord')}</Button>
+              <Link
+                to={RoutePage.SUBMIT_RECORD}
+                onClick={closeAllMenus}
+                className={getButtonClasses('primary')}
+              >
+                {t('nav.submitRecord')}
               </Link>
             ) : (
               <div className="flex items-center gap-3">
-                <Link to={RoutePage.REGISTER} onClick={closeAllMenus}>
-                  <Button variant="primary">{t('nav.register')}</Button>
+                <Link
+                  to={RoutePage.REGISTER}
+                  onClick={closeAllMenus}
+                  className={getButtonClasses('primary')}
+                >
+                  {t('nav.register')}
                 </Link>
-                <Link to={RoutePage.LOGIN} onClick={closeAllMenus}>
-                  <Button variant="outline">{t('nav.login')}</Button>
+                <Link
+                  to={RoutePage.LOGIN}
+                  onClick={closeAllMenus}
+                  className={getButtonClasses('outline')}
+                >
+                  {t('nav.login')}
                 </Link>
               </div>
             )}
 
-            <div
-              className="flex items-center gap-1.5 text-sm font-semibold select-none"
-              aria-label="Language switcher"
-            >
-              <button
-                type="button"
-                onClick={() => handleLanguageChange(Locale.BG)}
-                aria-pressed={currentLang === Locale.BG}
-                className={cn(
-                  'cursor-pointer transition-colors',
-                  currentLang === Locale.BG
-                    ? 'text-white'
-                    : 'text-text-gray hover:text-white',
-                )}
-              >
-                BG
-              </button>
-              <span className="text-text-gray">/</span>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange(Locale.EN)}
-                aria-pressed={currentLang === Locale.EN}
-                className={cn(
-                  'cursor-pointer transition-colors',
-                  currentLang === Locale.EN
-                    ? 'text-white'
-                    : 'text-text-gray hover:text-white',
-                )}
-              >
-                EN
-              </button>
-            </div>
+            <LanguageSwitcher
+              currentLang={currentLang}
+              onChange={handleLanguageChange}
+            />
           </div>
 
           {/* Mobile Controls */}
           <div className="flex lg:hidden items-center gap-3">
-            <div className="flex items-center gap-1 text-xs font-semibold select-none">
-              <button
-                type="button"
-                onClick={() => handleLanguageChange(Locale.BG)}
-                className={cn(
-                  'cursor-pointer px-1',
-                  currentLang === Locale.BG ? 'text-white' : 'text-text-gray',
-                )}
-              >
-                BG
-              </button>
-              <span className="text-text-gray">/</span>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange(Locale.EN)}
-                className={cn(
-                  'cursor-pointer px-1',
-                  currentLang === Locale.EN ? 'text-white' : 'text-text-gray',
-                )}
-              >
-                EN
-              </button>
-            </div>
+            <LanguageSwitcher
+              currentLang={currentLang}
+              onChange={handleLanguageChange}
+              compact
+            />
 
             <button
               type="button"
@@ -393,159 +370,14 @@ export function Header() {
           </div>
         </nav>
 
-        {/* Mobile Slide-Down Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-2 rounded-xl bg-box border-2 border-box-outline p-4 flex flex-col gap-3 shadow-2xl">
-            <div className="flex flex-col gap-1">
-              <NavLink
-                to={RoutePage.DEMON_LIST}
-                onClick={closeAllMenus}
-                className={({ isActive }) =>
-                  cn(
-                    'px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-box-red text-red'
-                      : 'text-white hover:bg-highlight-box',
-                  )
-                }
-              >
-                {t('nav.demonList')}
-              </NavLink>
-
-              <NavLink
-                to={RoutePage.LEADERBOARD}
-                onClick={closeAllMenus}
-                className={({ isActive }) =>
-                  cn(
-                    'px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-box-red text-red'
-                      : 'text-white hover:bg-highlight-box',
-                  )
-                }
-              >
-                {t('nav.leaderboard')}
-              </NavLink>
-
-              <div className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-text-gray">
-                {t('nav.challenges')}
-              </div>
-              <NavLink
-                to={RoutePage.EVENTS}
-                onClick={closeAllMenus}
-                className={({ isActive }) =>
-                  cn(
-                    'pl-6 pr-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-box-red text-red'
-                      : 'text-white hover:bg-highlight-box',
-                  )
-                }
-              >
-                {t('nav.events')}
-              </NavLink>
-              <NavLink
-                to={RoutePage.ROULETTE}
-                onClick={closeAllMenus}
-                className={({ isActive }) =>
-                  cn(
-                    'pl-6 pr-3 py-2 rounded-lg text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-box-red text-red'
-                      : 'text-white hover:bg-highlight-box',
-                  )
-                }
-              >
-                {t('nav.roulette')}
-              </NavLink>
-
-              <NavLink
-                to={RoutePage.RULES}
-                onClick={closeAllMenus}
-                className={({ isActive }) =>
-                  cn(
-                    'px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors',
-                    isActive
-                      ? 'bg-box-red text-red'
-                      : 'text-white hover:bg-highlight-box',
-                  )
-                }
-              >
-                {t('nav.rules')}
-              </NavLink>
-
-              {isAdmin && (
-                <NavLink
-                  to={RoutePage.ADMIN}
-                  onClick={closeAllMenus}
-                  className={({ isActive }) =>
-                    cn(
-                      'px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors',
-                      isActive
-                        ? 'bg-box-red text-red'
-                        : 'text-white hover:bg-highlight-box',
-                    )
-                  }
-                >
-                  {t('nav.adminPanel')}
-                </NavLink>
-              )}
-            </div>
-
-            <div className="border-t border-box-outline pt-3 flex flex-col gap-2.5">
-              {isAuthenticated && user ? (
-                <>
-                  <div className="px-3 text-xs text-text-gray font-semibold">
-                    {user.name}
-                  </div>
-                  {user.playerId && (
-                    <Link
-                      to={buildPlayerProfileRoute(user.playerId)}
-                      onClick={closeAllMenus}
-                      className="px-3 py-2 rounded-lg text-sm font-semibold text-white hover:bg-highlight-box flex items-center gap-2"
-                    >
-                      <UserIcon size={15} />
-                      <span>{t('nav.profile')}</span>
-                    </Link>
-                  )}
-                  <Link
-                    to={RoutePage.PROFILE_SETTINGS}
-                    onClick={closeAllMenus}
-                    className="px-3 py-2 rounded-lg text-sm font-semibold text-white hover:bg-highlight-box flex items-center gap-2"
-                  >
-                    <Settings size={15} />
-                    <span>{t('nav.settings')}</span>
-                  </Link>
-                  <Link to={RoutePage.SUBMIT_RECORD} onClick={closeAllMenus}>
-                    <Button variant="primary" className="w-full">
-                      {t('nav.submitRecord')}
-                    </Button>
-                  </Link>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={handleLogout}
-                    leftIcon={<LogOut size={15} />}
-                  >
-                    {t('nav.logout')}
-                  </Button>
-                </>
-              ) : (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <Link to={RoutePage.REGISTER} onClick={closeAllMenus}>
-                    <Button variant="primary" className="w-full px-4">
-                      {t('nav.register')}
-                    </Button>
-                  </Link>
-                  <Link to={RoutePage.LOGIN} onClick={closeAllMenus}>
-                    <Button variant="outline" className="w-full px-4">
-                      {t('nav.login')}
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
+          <MobileNavDrawer
+            user={user}
+            isAuthenticated={isAuthenticated}
+            isAdmin={isAdmin}
+            onClose={closeAllMenus}
+            onLogout={handleLogout}
+          />
         )}
       </div>
     </header>

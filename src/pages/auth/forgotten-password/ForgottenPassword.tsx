@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import Button from '../../../components/button/Button';
+import { getButtonClasses } from '../../../components/button/buttonStyles';
 import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE, FEATURE_FLAGS } from '../../../constants';
 import { useForgotPassword } from '../../../hooks/auth/useForgotPassword';
@@ -151,10 +152,11 @@ export function ForgottenPassword() {
             </Link>
           )}
 
-          <Link to={RoutePage.LOGIN} className="w-full mt-1">
-            <Button variant="outline" className="w-full">
-              {t('auth.forgot.backToLogin')}
-            </Button>
+          <Link
+            to={RoutePage.LOGIN}
+            className={getButtonClasses('outline', 'md', 'w-full mt-1')}
+          >
+            {t('auth.forgot.backToLogin')}
           </Link>
         </div>
       </AuthCardLayout>

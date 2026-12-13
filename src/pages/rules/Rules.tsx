@@ -82,7 +82,7 @@ export function Rules() {
     <div className="bgdl-container py-8 sm:py-12 flex flex-col gap-10 sm:gap-12">
       {/* Intro Section */}
       <section className="flex flex-col gap-5">
-        <SectionBanner title={t('rules.pageTitle')} />
+        <SectionBanner title={t('rules.pageTitle')} as="h1" />
 
         <Card variant="box" className="p-5 sm:p-8">
           <Card
