@@ -92,7 +92,7 @@ export function Header() {
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'text-sm font-semibold leading-5 whitespace-nowrap transition-colors',
+      'flex items-center text-sm font-semibold leading-5 whitespace-nowrap transition-colors',
       isActive ? 'text-red' : 'text-white hover:text-red',
     );
 
@@ -137,7 +137,7 @@ export function Header() {
             </NavLink>
 
             {/* Challenges Dropdown */}
-            <div className="relative">
+            <div className="relative flex items-center">
               <button
                 type="button"
                 aria-expanded={openDropdown === 'challenges'}
@@ -148,7 +148,7 @@ export function Header() {
                   )
                 }
                 className={cn(
-                  'inline-flex items-center gap-1.5 text-sm font-semibold leading-5 whitespace-nowrap transition-colors cursor-pointer',
+                  'flex items-center gap-1.5 text-sm font-semibold leading-5 whitespace-nowrap transition-colors cursor-pointer',
                   isChallengesActive || openDropdown === 'challenges'
                     ? 'text-red'
                     : 'text-white hover:text-red',
@@ -167,7 +167,7 @@ export function Header() {
               {openDropdown === 'challenges' && (
                 <div
                   role="menu"
-                  className="absolute left-1/2 -translate-x-1/2 mt-4 w-48 rounded-xl bg-box border-2 border-box-outline shadow-2xl py-2 flex flex-col z-50"
+                  className="absolute top-full left-1/2 -translate-x-1/2 mt-4 w-48 rounded-xl bg-box border-2 border-box-outline shadow-2xl py-2 flex flex-col z-50"
                 >
                   <NavLink
                     role="menuitem"
@@ -223,7 +223,7 @@ export function Header() {
 
             {/* Authenticated User Dropdown */}
             {isAuthenticated && user && (
-              <div className="relative">
+              <div className="relative flex items-center">
                 <button
                   type="button"
                   aria-expanded={openDropdown === 'user'}
@@ -232,7 +232,7 @@ export function Header() {
                     setOpenDropdown((prev) => (prev === 'user' ? null : 'user'))
                   }
                   className={cn(
-                    'inline-flex items-center gap-1.5 text-sm font-semibold leading-5 whitespace-nowrap transition-colors cursor-pointer',
+                    'flex items-center gap-1.5 text-sm font-semibold leading-5 whitespace-nowrap transition-colors cursor-pointer',
                     isUserMenuActive || openDropdown === 'user'
                       ? 'text-red'
                       : 'text-white hover:text-red',
@@ -251,7 +251,7 @@ export function Header() {
                 {openDropdown === 'user' && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-4 w-52 rounded-xl bg-box border-2 border-box-outline shadow-2xl py-2 flex flex-col z-50"
+                    className="absolute top-full right-0 mt-4 w-52 rounded-xl bg-box border-2 border-box-outline shadow-2xl py-2 flex flex-col z-50"
                   >
                     {user.playerId && (
                       <Link
