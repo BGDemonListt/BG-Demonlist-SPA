@@ -9,6 +9,8 @@ interface DemonBannerCardProps {
   leftBadge?: ReactNode;
   dimmed?: boolean;
   disableLink?: boolean;
+  hideRank?: boolean;
+  titleAs?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -17,6 +19,8 @@ export function DemonBannerCard({
   leftBadge,
   dimmed = false,
   disableLink = false,
+  hideRank = false,
+  titleAs: TitleTag = 'h2',
   className,
 }: DemonBannerCardProps) {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
@@ -71,9 +75,9 @@ export function DemonBannerCard({
       <div className="relative z-10 flex items-center gap-5 min-w-0">
         {leftBadge && <div className="shrink-0">{leftBadge}</div>}
         <div className="min-w-0">
-          <h2 className="text-white font-semibold text-2xl sm:text-4xl leading-tight truncate">
+          <TitleTag className="text-white font-semibold text-2xl sm:text-4xl leading-tight truncate">
             {demon.name}
-          </h2>
+          </TitleTag>
           <p className="text-text-gray text-sm sm:text-base font-normal mt-1 truncate">
             {demon.creator}
           </p>
@@ -81,10 +85,17 @@ export function DemonBannerCard({
       </div>
 
       {/* Right rank + skillset tags */}
-      <div className="relative z-10 flex flex-row sm:flex-col items-center sm:items-end justify-between gap-3 sm:gap-5 shrink-0">
-        <span className="text-white font-semibold text-3xl sm:text-[42px] leading-none tracking-tight">
-          #{demon.position}
-        </span>
+      <div
+        className={cn(
+          'relative z-10 flex flex-row sm:flex-col items-center sm:items-end gap-3 sm:gap-5 shrink-0',
+          hideRank ? 'justify-end sm:self-end' : 'justify-between',
+        )}
+      >
+        {!hideRank && (
+          <span className="text-white font-semibold text-3xl sm:text-[42px] leading-none tracking-tight">
+            #{demon.position}
+          </span>
+        )}
 
         {demon.skillsetTags.length > 0 && (
           <div className="flex flex-wrap justify-end gap-2">

@@ -22,6 +22,53 @@
     "discordSubtitle": "Ако искаш да намериш хора за разговори, съвети или просто GD лаф — Discord-ът е мястото.",
     "joinButton": "Присъедини се"
   },
+  "demonList": {
+    "title": "Демон Лист",
+    "searchPlaceholder": "Потърси ниво",
+    "clearSearch": "Изчисти търсенето",
+    "filterButton": "Филтър",
+    "filterBySkillset": "Филтрирай по умения",
+    "clearFilters": "Изчисти филтрите",
+    "emptyTitle": "Няма намерени нива",
+    "emptyDescription": "Опитай с друго име, друга категория или изчисти избраните skillset филтри.",
+    "tiers": {
+      "ariaLabel": "Категории на Демон Листа",
+      "main": "Main List",
+      "extended": "Extended List",
+      "beginner": "Beginner List"
+    }
+  },
+  "levelDetail": {
+    "stats": {
+      "rank": "Топ",
+      "points": "Точки при минаване",
+      "victorsCount": "Играчи минали нивото",
+      "firstVictor": "Първи минал нивото в България"
+    },
+    "info": {
+      "levelId": "ID на нивото",
+      "copyId": "Копирай ID на нивото",
+      "song": "Песен",
+      "length": "Дължина на нивото",
+      "createdIn": "Създадено в",
+      "requirement": "изискване {{percent}}%"
+    },
+    "copiedId": "ID {{id}} е копирано в клипборда!",
+    "copyFailed": "Неуспешно копиране на ID.",
+    "noVideo": "Няма налично видео доказателство.",
+    "records": {
+      "sectionTitle": "Рекорди",
+      "colRecord": "Рекорд",
+      "colPlayer": "Играч",
+      "colCompleted": "Минато преди",
+      "colVideo": "Видео",
+      "emptyTitle": "Все още няма приети рекорди",
+      "emptyDescription": "Бъди първият български играч, който ще запише официален completion на това ниво!"
+    },
+    "notFoundTitle": "Нивото не е намерено",
+    "notFoundDescription": "Това ниво не присъства в BG Demonlist или е било премахнато.",
+    "backToList": "Обратно към Демон листа"
+  },
   "rules": {
     "pageTitle": "Правила и насоки на BGDL",
     "introText": "Тази секция описва правилата, по които BGDL обработва рекорди и позициониране на нива в Demon List-а. Насоките могат да се променят с времето и всички промени влизат в сила веднага след публикуването им. Ако имаш въпроси или нещо не ти е ясно, можеш да се свържеш с екипа на BGDL за уточнение.",
