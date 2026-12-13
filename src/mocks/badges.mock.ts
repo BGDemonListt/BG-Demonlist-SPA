@@ -1,0 +1,60 @@
+import type { IBadge } from '../types';
+
+export const MOCK_BADGES: IBadge[] = [
+  {
+    id: 'badge-hardest-level',
+    code: 'HARDEST_LEVEL',
+    name: 'Hardest Level',
+    description: 'Beat the current #1 demon on the Bulgarian Demonlist.',
+    color: '#f9133e',
+    icon: 'flame',
+  },
+  {
+    id: 'badge-top-player',
+    code: 'TOP_PLAYER',
+    name: 'Top Player',
+    description: 'Reached #1 on the Bulgarian Leaderboard.',
+    color: '#3fc3eb',
+    icon: 'crown',
+  },
+  {
+    id: 'badge-veteran',
+    code: 'VETERAN',
+    name: 'Veteran',
+    description: 'Active Bulgarian Geometry Dash community veteran.',
+    color: '#eb953f',
+    icon: 'shield',
+  },
+  {
+    id: 'badge-verifier',
+    code: 'VERIFIER',
+    name: 'Verifier',
+    description: 'First Bulgarian victor of a Top 10 demon.',
+    color: '#36ed84',
+    icon: 'swords',
+  },
+  {
+    id: 'badge-extended-month',
+    code: 'EXTENDED_OF_THE_MONTH',
+    name: 'Extended of the Month',
+    description: 'Winner of the Extended Demon of the Month event.',
+    color: '#ba68c8',
+    icon: 'trophy',
+  },
+  {
+    id: 'badge-creator',
+    code: 'CREATOR',
+    name: 'Creator',
+    description: 'Contributed a rated demon to the community.',
+    color: '#4fc3f7',
+    icon: 'star',
+  },
+  {
+    id: 'badge-main-10',
+    code: 'MAIN_LIST_10',
+    name: '10 Main List',
+    description: 'Completed at least 10 Main List demons.',
+    color: '#f1c40f',
+    icon: 'medal',
+  },
+];

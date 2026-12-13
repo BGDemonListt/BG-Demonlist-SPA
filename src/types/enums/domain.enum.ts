@@ -1,0 +1,32 @@
+export const Role = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+export const RecordSubmissionStatus = {
+  ACCEPTED: 'ACCEPTED',
+  PENDING: 'PENDING',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type RecordSubmissionStatus =
+  (typeof RecordSubmissionStatus)[keyof typeof RecordSubmissionStatus];
+
+export const PlayerClaimStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export type PlayerClaimStatus =
+  (typeof PlayerClaimStatus)[keyof typeof PlayerClaimStatus];
+
+export const AuthProviderType = {
+  LOCAL: 'LOCAL',
+  GOOGLE: 'GOOGLE',
+} as const;
+
+export type AuthProviderType =
+  (typeof AuthProviderType)[keyof typeof AuthProviderType];

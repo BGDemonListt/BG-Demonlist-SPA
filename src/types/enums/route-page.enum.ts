@@ -1,5 +1,31 @@
 export const RoutePage = {
   HOME: '/',
+  DEMON_LIST: '/demons',
+  LEVEL_DETAIL: '/demons/:levelId',
+  LEADERBOARD: '/leaderboard',
+  PLAYER_PROFILE: '/players/:id',
+  RULES: '/rules',
+  EVENTS: '/events',
+  ROULETTE: '/roulette',
+  SUBMIT_RECORD: '/submit-record',
+  PROFILE_SETTINGS: '/settings',
+  LOGIN: '/login',
+  REGISTER: '/register',
+  FORGOTTEN_PASSWORD: '/forgotten-password',
+  PROCESS_OAUTH2: '/process-oauth2',
+  PROCESS_DISCORD_LINK: '/process-discord-link',
+  ADMIN: '/admin',
+  ADMIN_RECORDS: '/admin/records',
+  ADMIN_DEMONS: '/admin/demons',
+  ADMIN_TAGS: '/admin/tags',
+  ADMIN_CLAIMS: '/admin/claims',
+  ADMIN_USERS: '/admin/users',
 } as const;
 
 export type RoutePage = (typeof RoutePage)[keyof typeof RoutePage];
+
+export const buildLevelDetailRoute = (levelId: number | string) =>
+  `/demons/${levelId}`;
+
+export const buildPlayerProfileRoute = (playerId: string) =>
+  `/players/${playerId}`;
