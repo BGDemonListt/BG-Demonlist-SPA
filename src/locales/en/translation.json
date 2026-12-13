@@ -1,6 +1,95 @@
 {
+  "nav": {
+    "demonList": "Demon List",
+    "leaderboard": "Leaderboard",
+    "challenges": "Challenges",
+    "events": "Events",
+    "roulette": "Roulette",
+    "rules": "Rules",
+    "adminPanel": "Admin Panel",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Sign Out",
+    "logoutSuccess": "You have been signed out.",
+    "submitRecord": "Submit Record",
+    "register": "Register",
+    "login": "Sign In"
+  },
+  "footer": {
+    "discordTitlePrefix": "Join our",
+    "discordHighlight": "Discord",
+    "discordTitleSuffix": "server!",
+    "discordSubtitle": "If you want to find people to chat with, get tips, or just talk Geometry Dash — Discord is the place.",
+    "joinButton": "Join Server"
+  },
+  "rules": {
+    "pageTitle": "BGDL Rules & Guidelines",
+    "introLine1": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List.",
+    "introLine2": "Guidelines may evolve over time and any updates take effect immediately upon publication.",
+    "introLine3": "If you have questions or need clarification, feel free to contact the BGDL staff team.",
+    "submission": {
+      "sectionTitle": "Record Submissions",
+      "video": {
+        "title": "Video Proof:",
+        "item1": "Full video proof of the completion is mandatory.",
+        "item2": "Rare exceptions exist (primarily for very old completions), only if the player is sufficiently trusted.",
+        "item3": "The video must include audible clicks OR be accompanied by raw footage containing clicks."
+      },
+      "hacks": {
+        "title": "Hacks & Modifications:",
+        "item1": "Allowed hacks match the official Pointercrate guidelines 1:1.",
+        "item2": "If you are unsure whether a mod or setting is allowed, ask a list admin beforehand."
+      },
+      "officialCopy": {
+        "title": "Official Level Copy:",
+        "item1": "The level must be played on the official copy hosted on Geometry Dash servers.",
+        "item2": "Completions achieved on personal copies (created tab) are not accepted."
+      }
+    },
+    "placement": {
+      "sectionTitle": "Level Placement",
+      "extreme": {
+        "title": "Extreme Demon Levels:",
+        "lead": "Any level that is:",
+        "item1": "A rated Extreme Demon",
+        "item2": "Legitimately beaten",
+        "item3": "Completed by a Bulgarian player"
+      },
+      "unacceptable": {
+        "title": "Unacceptable Levels:",
+        "item1": "Challenges are not added to the list.",
+        "item2": "Shitty levels will never be added, regardless of difficulty."
+      },
+      "unrated": {
+        "title": "Unrated Levels:",
+        "lead": "Adding unrated levels is possible, however:",
+        "item1": "The evaluation process is more subjective",
+        "item2": "In most cases it requires an admin vote or discussion"
+      }
+    },
+    "additional": {
+      "sectionTitle": "Additional Clarifications",
+      "twoPlayer": {
+        "title": "2-Player (2p) Levels:",
+        "item1": "When completing a 2p level solo, a handcam is mandatory for the record to be accepted."
+      },
+      "ldm": {
+        "title": "LDM / ULDM:",
+        "item1": "Built-in LDM modes inside the level are always allowed.",
+        "item2": "External LDM (ULDM):",
+        "sub1": "Always ask a list admin beforehand whether the copy is approved.",
+        "sub2": "If it removes too many visual objects, the record will be rejected."
+      }
+    }
+  },
   "errors": {
     "oops": "Oops!",
+    "404": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "goHome": "Go to homepage",
+      "browseDemons": "Browse Demon List"
+    },
     "500": {
       "title": "Something went wrong",
       "description": "An unexpected error occurred. Try refreshing the page, or contact us at {{email}} if the problem persists.",
