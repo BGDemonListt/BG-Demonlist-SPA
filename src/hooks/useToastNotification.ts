@@ -16,19 +16,19 @@ const commonOptions: ToastOptions = {
   transition: Bounce,
 };
 
-export const useToastNotification = () => {
-  const emitToast = (
-    content: string,
-    type: TypeOptions,
-    customOptions?: ToastOptions,
-  ) => {
-    toast(content, {
-      ...commonOptions,
-      ...customOptions,
-      type,
-    });
-  };
+const emitToast = (
+  content: string,
+  type: TypeOptions,
+  customOptions?: ToastOptions,
+) => {
+  toast(content, {
+    ...commonOptions,
+    ...customOptions,
+    type,
+  });
+};
 
+export const useToastNotification = () => {
   return {
     emitToast,
   };

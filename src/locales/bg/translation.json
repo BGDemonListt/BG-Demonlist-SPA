@@ -7,5 +7,75 @@
       "go-home": "Към началната страница",
       "refresh": "Презареди страницата"
     }
+  },
+  "auth": {
+    "or": "или",
+    "continueWithGoogle": "Продължи с Google",
+    "mockDemoTitle": "Бърз вход (Mock режим)",
+    "fields": {
+      "username": "Псевдоним",
+      "email": "Имейл адрес",
+      "password": "Парола",
+      "newPassword": "Нова парола",
+      "confirmPassword": "Потвърди паролата"
+    },
+    "placeholders": {
+      "username": "напр. iceblivionx",
+      "email": "you@example.com",
+      "password": "••••••••",
+      "confirmPassword": "••••••••"
+    },
+    "validation": {
+      "nameMin": "Псевдонимът трябва да е поне 2 символа.",
+      "nameMax": "Псевдонимът трябва да е до 50 символа.",
+      "emailRequired": "Имейлът е задължителен.",
+      "emailInvalid": "Моля, въведете валиден имейл адрес.",
+      "passwordRequired": "Паролата е задължителна.",
+      "passwordMin": "Паролата трябва да е поне 6 символа.",
+      "confirmPasswordRequired": "Моля, потвърдете паролата.",
+      "passwordsMismatch": "Паролите не съвпадат."
+    },
+    "login": {
+      "title": "Вход",
+      "subtitle": "Влез в своя BGDL акаунт, за да подаваш рекорди и да управляваш профила си.",
+      "submit": "Влез",
+      "forgotPassword": "Забравена парола?",
+      "noAccount": "Нямаш акаунт?",
+      "registerLink": "Регистрирай се",
+      "success": "Успешен вход!"
+    },
+    "register": {
+      "title": "Регистрация",
+      "subtitle": "Създай BGDL акаунт и се присъедини към българската Geometry Dash класация.",
+      "submit": "Регистрирай се",
+      "hasAccount": "Вече имаш акаунт?",
+      "loginLink": "Влез",
+      "successToast": "Регистрацията е успешна! Провери имейла си.",
+      "confirmTitle": "Потвърди имейла си",
+      "confirmDescription": "Изпратихме линк за потвърждение на {{email}}. Отвори имейла, за да активираш акаунта си и след това влез.",
+      "goToLogin": "Към страницата за вход"
+    },
+    "forgot": {
+      "title": "Забравена парола",
+      "subtitle": "Въведи имейла си и ще ти изпратим линк за смяна на паролата.",
+      "submit": "Изпрати линк",
+      "emailSentToast": "Изпратихме линк за възстановяване на имейла ти!",
+      "emailSentDescription": "Изпратихме инструкции за смяна на паролата на {{email}}. Провери входящата си поща.",
+      "mockPreviewLink": "[Mock] Отвори страницата за смяна на паролата с тестов токен",
+      "resetTitle": "Нова парола",
+      "resetSubtitle": "Въведи новата си парола по-долу.",
+      "resetSubmit": "Запази новата парола",
+      "resetSuccessToast": "Паролата беше сменена успешно!",
+      "backToLogin": "Обратно към вход"
+    },
+    "oauth": {
+      "googleTitle": "Вход с Google",
+      "processing": "Завършване на входа с Google...",
+      "missingCode": "Липсва код за оторизация от Google.",
+      "discordTitle": "Свързване с Discord",
+      "discordProcessing": "Свързване на твоя Discord акаунт...",
+      "discordMissingParams": "Невалидни параметри за свързване с Discord.",
+      "discordLinkedSuccess": "Discord акаунтът е свързан успешно!"
+    }
   }
 }

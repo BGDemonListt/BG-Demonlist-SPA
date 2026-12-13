@@ -2,6 +2,7 @@ import { I18nextProvider } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import AuthProvider from './components/auth-provider/AuthProvider';
 import ErrorBoundary from './components/error-boundary/ErrorBoundary';
 import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
@@ -13,20 +14,22 @@ export default function App() {
     <I18nextProvider i18n={i18n}>
       <ErrorBoundary>
         <QueryClientProvider>
-          <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
-            <Header />
+          <AuthProvider>
+            <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
+              <Header />
 
-            <main className="flex-1">
-              <Outlet />
-            </main>
+              <main className="flex-1">
+                <Outlet />
+              </main>
 
-            <Footer />
+              <Footer />
 
-            <ToastContainer
-              theme="dark"
-              toastClassName="!bg-box !border !border-box-outline !text-white !rounded-xl"
-            />
-          </div>
+              <ToastContainer
+                theme="dark"
+                toastClassName="!bg-box !border !border-box-outline !text-white !rounded-xl"
+              />
+            </div>
+          </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </I18nextProvider>

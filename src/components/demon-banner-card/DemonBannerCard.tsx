@@ -19,16 +19,19 @@ export function DemonBannerCard({
   disableLink = false,
   className,
 }: DemonBannerCardProps) {
-  const [imgSrc, setImgSrc] = useState<string | null>(
-    demon.thumbnailUrl || getYouTubeThumbnailUrl(demon.youtubeUrl, 'maxresdefault'),
-  );
+  const [failedUrls, setFailedUrls] = useState<string[]>([]);
+
+  const candidates = [
+    demon.thumbnailUrl || null,
+    getYouTubeThumbnailUrl(demon.youtubeUrl, 'maxresdefault'),
+    getYouTubeThumbnailUrl(demon.youtubeUrl, 'hqdefault'),
+  ].filter((url, idx, arr): url is string => Boolean(url) && arr.indexOf(url) === idx);
+
+  const imgSrc = candidates.find((url) => !failedUrls.includes(url)) ?? null;
 
   const handleImageError = () => {
-    const fallback = getYouTubeThumbnailUrl(demon.youtubeUrl, 'hqdefault');
-    if (fallback && imgSrc !== fallback) {
-      setImgSrc(fallback);
-    } else {
-      setImgSrc(null);
+    if (imgSrc && !failedUrls.includes(imgSrc)) {
+      setFailedUrls((prev) => [...prev, imgSrc]);
     }
   };
 

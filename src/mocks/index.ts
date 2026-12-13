@@ -1,3 +1,4 @@
+export * from './auth.mock';
 export * from './badges.mock';
 export * from './delay';
 export * from './demons.mock';
