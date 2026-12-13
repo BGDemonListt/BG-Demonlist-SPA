@@ -87,16 +87,10 @@ export function Rules() {
         <Card variant="box" className="p-5 sm:p-8">
           <Card
             variant="content"
-            className="px-6 sm:px-12 py-8 sm:py-10 text-center flex flex-col gap-2"
+            className="px-6 sm:px-12 py-8 sm:py-10 text-center"
           >
             <p className="text-white/90 text-sm sm:text-base font-normal leading-7 max-w-3xl mx-auto">
-              {t('rules.introLine1')}
-            </p>
-            <p className="text-white/90 text-sm sm:text-base font-normal leading-7 max-w-3xl mx-auto">
-              {t('rules.introLine2')}
-            </p>
-            <p className="text-white/90 text-sm sm:text-base font-normal leading-7 max-w-3xl mx-auto">
-              {t('rules.introLine3')}
+              {t('rules.introText')}
             </p>
           </Card>
         </Card>

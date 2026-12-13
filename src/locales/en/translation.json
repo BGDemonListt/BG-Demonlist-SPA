@@ -24,9 +24,7 @@
   },
   "rules": {
     "pageTitle": "BGDL Rules & Guidelines",
-    "introLine1": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List.",
-    "introLine2": "Guidelines may evolve over time and any updates take effect immediately upon publication.",
-    "introLine3": "If you have questions or need clarification, feel free to contact the BGDL staff team.",
+    "introText": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List. Guidelines may evolve over time and any updates take effect immediately upon publication. If you have questions or need clarification, feel free to contact the BGDL staff team.",
     "submission": {
       "sectionTitle": "Record Submissions",
       "video": {
