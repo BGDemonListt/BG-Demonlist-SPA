@@ -1,5 +1,5 @@
 import { Check, Copy, ExternalLink, VideoOff } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Card from '../../../components/card/Card';
 import { useToastNotification } from '../../../hooks/useToastNotification';
@@ -14,6 +14,15 @@ export function LevelMediaAndInfo({ demon }: LevelMediaAndInfoProps) {
   const { t } = useTranslation();
   const { emitToast } = useToastNotification();
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const embedUrl = getYouTubeEmbedUrl(demon.youtubeUrl);
 
@@ -25,7 +34,10 @@ export function LevelMediaAndInfo({ demon }: LevelMediaAndInfoProps) {
         t('levelDetail.copiedId', { id: demon.levelId }),
         'success',
       );
-      window.setTimeout(() => setCopied(false), 2000);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
       emitToast(t('levelDetail.copyFailed'), 'error');
     }

@@ -1,13 +1,17 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
-import { mockFetchDemons, type FetchDemonsParams } from '../../mocks';
-import type { IDemonSummary, IPageResponse } from '../../types';
+import { mockFetchDemons } from '../../mocks';
+import type {
+  IDemonSummary,
+  IFetchDemonsParams,
+  IPageResponse,
+} from '../../types';
 
 export const FETCH_DEMONS_QUERY_KEY = 'fetch_demons';
 
 const fetchDemons = async (
-  params: FetchDemonsParams,
+  params: IFetchDemonsParams,
 ): Promise<IPageResponse<IDemonSummary>> => {
   if (FEATURE_FLAGS.USE_MOCK_API) {
     return mockFetchDemons(params);
@@ -22,12 +26,15 @@ const fetchDemons = async (
         tagIds: params.tagIds?.length ? params.tagIds : undefined,
         tier: params.tier,
       },
+      paramsSerializer: {
+        indexes: null,
+      },
     },
   );
   return response.data;
 };
 
-export const useFetchDemons = (params: FetchDemonsParams = {}) => {
+export const useFetchDemons = (params: IFetchDemonsParams = {}) => {
   const normalizedTags = [...(params.tagIds ?? [])].sort().join(',');
 
   return useQuery<IPageResponse<IDemonSummary>, Error>({

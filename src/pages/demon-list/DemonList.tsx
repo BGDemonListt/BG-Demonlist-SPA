@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import Button from '../../components/button/Button';
@@ -10,7 +10,6 @@ import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
-import { useDebounce } from '../../hooks/useDebounce';
 import { ListTier } from '../../types';
 import { cn } from '../../utils';
 import ListTierTabs from './components/ListTierTabs';
@@ -46,18 +45,31 @@ export function DemonList() {
       .filter(Boolean);
   }, [searchParams]);
 
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [isFilterOpen, setIsFilterOpen] = useState(selectedTagIds.length > 0);
-  const debouncedSearch = useDebounce(searchInput, 250);
+  const searchDebounceRef = useRef<number | null>(null);
 
-  // Keep URL synced when debounced search changes
+  if (prevUrlSearch !== urlSearch) {
+    setPrevUrlSearch(urlSearch);
+    setSearchInput(urlSearch);
+  }
+
   useEffect(() => {
-    if (debouncedSearch === urlSearch) return;
+    return () => {
+      if (searchDebounceRef.current !== null) {
+        window.clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
+
+  const updateSearchInUrl = (value: string) => {
+    const trimmed = value.trim();
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
-        if (debouncedSearch.trim()) {
-          next.set('search', debouncedSearch.trim());
+        if (trimmed) {
+          next.set('search', trimmed);
         } else {
           next.delete('search');
         }
@@ -66,7 +78,25 @@ export function DemonList() {
       },
       { replace: true },
     );
-  }, [debouncedSearch, setSearchParams, urlSearch]);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchInput(value);
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+    }
+    searchDebounceRef.current = window.setTimeout(() => {
+      updateSearchInUrl(value);
+    }, 250);
+  };
+
+  const handleClearSearch = () => {
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+    }
+    setSearchInput('');
+    updateSearchInUrl('');
+  };
 
   const { data: tags = [], isLoading: isTagsLoading } = useFetchSkillsetTags();
   const { data, isLoading, isPlaceholderData } = useFetchDemons({
@@ -116,6 +146,9 @@ export function DemonList() {
   };
 
   const handleResetAll = () => {
+    if (searchDebounceRef.current !== null) {
+      window.clearTimeout(searchDebounceRef.current);
+    }
     setSearchInput('');
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -154,9 +187,10 @@ export function DemonList() {
             className="absolute left-4 text-text-gray pointer-events-none"
           />
           <input
-            type="search"
+            type="text"
+            role="searchbox"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={t('demonList.searchPlaceholder')}
             aria-label={t('demonList.searchPlaceholder')}
             className="w-full h-full rounded-xl bg-box border-2 border-box-outline pl-11 pr-10 text-sm text-white placeholder:text-text-gray focus:outline-none focus:border-red transition-colors"
@@ -164,7 +198,7 @@ export function DemonList() {
           {searchInput && (
             <button
               type="button"
-              onClick={() => setSearchInput('')}
+              onClick={handleClearSearch}
               aria-label={t('demonList.clearSearch')}
               className="absolute right-3 p-1 text-text-gray hover:text-white transition-colors cursor-pointer"
             >

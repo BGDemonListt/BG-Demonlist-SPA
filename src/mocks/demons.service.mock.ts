@@ -5,21 +5,15 @@ import {
   type IDemonDetails,
   type IDemonSummary,
   type IDemonVictor,
+  type IFetchDemonsParams,
   type IPageResponse,
   type ISkillsetTag,
 } from '../types';
+import { demonDetailsToSummary } from '../utils';
 import { mockDelay } from './delay';
-import { MOCK_DEMONS, toDemonSummary } from './demons.mock';
+import { MOCK_DEMONS } from './demons.mock';
 import { MOCK_RECORDS } from './records.mock';
 import { MOCK_SKILLSET_TAGS } from './tags.mock';
-
-export interface FetchDemonsParams {
-  tier?: ListTier;
-  name?: string;
-  tagIds?: string[];
-  page?: number;
-  pageSize?: number;
-}
 
 export function getTierRange(tier?: ListTier) {
   switch (tier) {
@@ -35,7 +29,7 @@ export function getTierRange(tier?: ListTier) {
 }
 
 export async function mockFetchDemons(
-  params: FetchDemonsParams = {},
+  params: IFetchDemonsParams = {},
 ): Promise<IPageResponse<IDemonSummary>> {
   await mockDelay(180);
 
@@ -82,7 +76,9 @@ export async function mockFetchDemons(
   const totalElements = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
   const start = (safePage - 1) * pageSize;
-  const content = filtered.slice(start, start + pageSize).map(toDemonSummary);
+  const content = filtered
+    .slice(start, start + pageSize)
+    .map(demonDetailsToSummary);
 
   return {
     content,
