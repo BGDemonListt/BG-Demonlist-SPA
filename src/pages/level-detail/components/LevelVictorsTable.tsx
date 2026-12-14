@@ -1,16 +1,10 @@
-import { Award, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
 import Card from '../../../components/card/Card';
-import RegionFlag from '../../../components/region-flag/RegionFlag';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
-import {
-  buildPlayerProfileRoute,
-  RoutePage,
-  type IDemonDetails,
-} from '../../../types';
-import { cn, formatRelativeTime } from '../../../utils';
+import { RoutePage, type IDemonDetails } from '../../../types';
+import VictorRow from './VictorRow';
 
 interface LevelVictorsTableProps {
   demon: IDemonDetails;
@@ -48,7 +42,6 @@ export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
           </div>
         ) : (
           <>
-            {/* Desktop Column Header */}
             <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] gap-4 px-5 pb-1 text-sm font-light text-text-gray">
               <span>{t('levelDetail.records.colRecord')}</span>
               <span>{t('levelDetail.records.colPlayer')}</span>
@@ -58,86 +51,15 @@ export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
               </span>
             </div>
 
-            {/* Victor Rows */}
             <div className="flex flex-col gap-2.5">
-              {victors.map((victor, index) => {
-                const rank = index + 1;
-                const isFirst = rank === 1;
-                const relativeTime = formatRelativeTime(
-                  victor.completedAt,
-                  i18n.language,
-                );
-
-                return (
-                  <div
-                    key={victor.id}
-                    className={cn(
-                      'rounded-xl bg-content-box border px-4 sm:px-5 py-3 grid grid-cols-1 md:grid-cols-[90px_1fr_220px_140px] gap-2.5 md:gap-4 items-center transition-colors',
-                      isFirst
-                        ? 'border-red bg-box-red/40'
-                        : 'border-box-outline/40 hover:border-box-outline',
-                    )}
-                  >
-                    {/* Rank */}
-                    <div className="flex items-center justify-between md:justify-start gap-2">
-                      <span
-                        className={cn(
-                          'text-sm font-semibold',
-                          isFirst ? 'text-red' : 'text-white',
-                        )}
-                      >
-                        #{rank}
-                      </span>
-                      <span className="md:hidden text-xs text-text-gray">
-                        {relativeTime}
-                      </span>
-                    </div>
-
-                    {/* Player + Region Flag + Badges */}
-                    <div className="flex items-center gap-3 min-w-0">
-                      <RegionFlag region={victor.player.region} size="sm" />
-                      <Link
-                        to={buildPlayerProfileRoute(victor.player.id)}
-                        className="text-sm sm:text-base font-medium text-white underline underline-offset-4 decoration-box-outline hover:text-red hover:decoration-red transition-colors truncate"
-                      >
-                        {victor.player.name}
-                      </Link>
-                      {victor.player.badges && victor.player.badges.length > 0 && (
-                        <div className="flex items-center gap-1 shrink-0">
-                          {victor.player.badges.slice(0, 2).map((badge) => (
-                            <span
-                              key={badge.id}
-                              title={badge.name}
-                              style={{ color: badge.color }}
-                              className="inline-flex items-center justify-center"
-                            >
-                              <Award size={15} />
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Completed Ago */}
-                    <span className="hidden md:inline text-sm font-light text-white/90">
-                      {relativeTime}
-                    </span>
-
-                    {/* YouTube Proof Link */}
-                    <div className="flex md:justify-end">
-                      <a
-                        href={victor.youtubeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm font-medium text-blue hover:underline"
-                      >
-                        <span>Youtube</span>
-                        <ExternalLink size={14} />
-                      </a>
-                    </div>
-                  </div>
-                );
-              })}
+              {victors.map((victor, index) => (
+                <VictorRow
+                  key={victor.id}
+                  victor={victor}
+                  rank={index + 1}
+                  language={i18n.language}
+                />
+              ))}
             </div>
           </>
         )}

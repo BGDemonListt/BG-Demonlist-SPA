@@ -43,7 +43,7 @@ export interface IPlayerDetails {
   firstVictorsCount?: number;
   hardestDemon: IDemonSummary | null;
   completedDemons: IDemonSummary[];
-  badges: IBadge[];
+  badges?: IBadge[];
 }
 
 export interface IPlayerCreateRequest {

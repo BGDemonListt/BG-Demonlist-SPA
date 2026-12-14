@@ -1,56 +1,37 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
 import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard';
 import Pagination from '../../components/pagination/Pagination';
+import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
-import { useDebouncedUrlSearch } from '../../hooks/useDebouncedUrlSearch';
-import { ListTier } from '../../types';
-import { cn, parsePageParam } from '../../utils';
+import { cn } from '../../utils';
 import ListTierTabs from './components/ListTierTabs';
 import SkillsetFilterDrawer from './components/SkillsetFilterDrawer';
-
-const VALID_TIERS = new Set<string>(Object.values(ListTier));
-
-function parseTier(raw: string | null): ListTier {
-  if (raw && VALID_TIERS.has(raw)) {
-    return raw as ListTier;
-  }
-  return ListTier.MAIN;
-}
+import { useDemonListFilters } from './hooks/useDemonListFilters';
 
 export function DemonList() {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const activeTier = parseTier(searchParams.get('tier'));
-  const currentPage = parsePageParam(searchParams.get('page'));
-  const urlSearch = searchParams.get('search') ?? '';
-  const selectedTagIds = useMemo(() => {
-    const raw = searchParams.get('tags');
-    if (!raw) return [];
-    return raw
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [searchParams]);
-
-  const [isFilterOpen, setIsFilterOpen] = useState(selectedTagIds.length > 0);
   const {
-    inputValue: searchInput,
-    handleChange: handleSearchChange,
-    handleClear: handleClearSearch,
-    resetLocal: resetSearchLocal,
-  } = useDebouncedUrlSearch({
-    urlValue: urlSearch,
-    setSearchParams,
-  });
+    activeTier,
+    currentPage,
+    urlSearch,
+    selectedTagIds,
+    isFilterOpen,
+    setIsFilterOpen,
+    searchInput,
+    handleSearchChange,
+    handleClearSearch,
+    handleTierChange,
+    handleToggleTag,
+    handleClearTags,
+    handleResetAll,
+    handlePageChange,
+  } = useDemonListFilters();
 
   const { data: tags = [], isLoading: isTagsLoading } = useFetchSkillsetTags();
   const { data, isLoading, isPlaceholderData } = useFetchDemons({
@@ -63,102 +44,21 @@ export function DemonList() {
   const demons = data?.content ?? [];
   const totalPages = data?.totalPages ?? 1;
 
-  const handleTierChange = (tier: ListTier) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('tier', tier);
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleToggleTag = (tagId: string) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      const current = prev.get('tags')?.split(',').filter(Boolean) ?? [];
-      const updated = current.includes(tagId)
-        ? current.filter((id) => id !== tagId)
-        : [...current, tagId];
-
-      if (updated.length > 0) {
-        next.set('tags', updated.join(','));
-      } else {
-        next.delete('tags');
-      }
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleClearTags = () => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete('tags');
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleResetAll = () => {
-    resetSearchLocal();
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete('search');
-      next.delete('tags');
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handlePageChange = (page: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (page <= 1) {
-        next.delete('page');
-      } else {
-        next.set('page', String(page));
-      }
-      return next;
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
     <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-5 sm:gap-6">
       <SectionBanner title={t('demonList.title')} as="h1" />
 
-      {/* Controls Row: Tier Tabs + Search + Filter Toggle */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(380px,1.25fr)_1fr_auto] gap-3.5 items-stretch">
         <ListTierTabs activeTier={activeTier} onChange={handleTierChange} />
 
-        {/* Search Input */}
-        <div className="relative flex items-center h-[56px]">
-          <Search
-            size={18}
-            className="absolute left-4 text-text-gray pointer-events-none"
-          />
-          <input
-            type="text"
-            role="searchbox"
-            value={searchInput}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder={t('demonList.searchPlaceholder')}
-            aria-label={t('demonList.searchPlaceholder')}
-            className="w-full h-full rounded-xl bg-box border-2 border-box-outline pl-11 pr-10 text-sm text-white placeholder:text-text-gray focus:outline-none focus:border-red transition-colors"
-          />
-          {searchInput && (
-            <button
-              type="button"
-              onClick={handleClearSearch}
-              aria-label={t('demonList.clearSearch')}
-              className="absolute right-3 p-1 text-text-gray hover:text-white transition-colors cursor-pointer"
-            >
-              <X size={16} />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          value={searchInput}
+          onChange={handleSearchChange}
+          onClear={handleClearSearch}
+          placeholder={t('demonList.searchPlaceholder')}
+          clearAriaLabel={t('demonList.clearSearch')}
+        />
 
-        {/* Filter Drawer Toggle */}
         <button
           type="button"
           aria-expanded={isFilterOpen}
@@ -180,7 +80,6 @@ export function DemonList() {
         </button>
       </div>
 
-      {/* Expandable Skillset Tag Filter Bar */}
       {isFilterOpen && (
         <SkillsetFilterDrawer
           tags={tags}
@@ -191,7 +90,6 @@ export function DemonList() {
         />
       )}
 
-      {/* Demon Cards List */}
       {isLoading ? (
         <div className="flex flex-col gap-4">
           {Array.from({ length: 5 }).map((_, idx) => (
@@ -228,7 +126,6 @@ export function DemonList() {
         </div>
       )}
 
-      {/* Pagination */}
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}

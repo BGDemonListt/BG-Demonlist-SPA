@@ -1,78 +1,32 @@
-import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
 import Pagination from '../../components/pagination/Pagination';
+import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { PLAYERS_PAGE_SIZE } from '../../constants';
 import { useFetchPlayers } from '../../hooks/players/useFetchPlayers';
 import { useFetchRegions } from '../../hooks/players/useFetchRegions';
-import { useDebouncedUrlSearch } from '../../hooks/useDebouncedUrlSearch';
-import { BulgarianRegion } from '../../types';
-import { cn, parsePageParam } from '../../utils';
+import { cn } from '../../utils';
 import BulgariaMap from './components/BulgariaMap';
 import PlayerRow from './components/PlayerRow';
 import RegionDropdown from './components/RegionDropdown';
-
-const VALID_REGIONS = new Set<string>(Object.values(BulgarianRegion));
-
-function parseRegion(raw: string | null): BulgarianRegion | null {
-  if (raw && VALID_REGIONS.has(raw)) {
-    return raw as BulgarianRegion;
-  }
-  return null;
-}
+import { useLeaderboardFilters } from './hooks/useLeaderboardFilters';
 
 export function Leaderboard() {
   const { t } = useTranslation();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const selectedRegion = parseRegion(searchParams.get('region'));
-  const currentPage = parsePageParam(searchParams.get('page'));
-  const urlSearch = searchParams.get('search') ?? '';
-
   const {
-    inputValue: searchInput,
-    handleChange: handleSearchChange,
-    handleClear: handleClearSearch,
-    resetLocal: resetSearchLocal,
-  } = useDebouncedUrlSearch({
-    urlValue: urlSearch,
-    setSearchParams,
-  });
-
-  const handleRegionChange = (region: BulgarianRegion | null) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (region) {
-        next.set('region', region);
-      } else {
-        next.delete('region');
-      }
-      next.delete('page');
-      return next;
-    });
-  };
-
-  const handleResetFilters = () => {
-    resetSearchLocal();
-    setSearchParams({});
-  };
-
-  const handlePageChange = (page: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (page <= 1) {
-        next.delete('page');
-      } else {
-        next.set('page', String(page));
-      }
-      return next;
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    selectedRegion,
+    currentPage,
+    urlSearch,
+    searchInput,
+    handleSearchChange,
+    handleClearSearch,
+    handleRegionChange,
+    handleResetFilters,
+    handlePageChange,
+  } = useLeaderboardFilters();
 
   const { data: regions = [] } = useFetchRegions();
   const { data, isLoading, isPlaceholderData } = useFetchPlayers({
@@ -86,9 +40,7 @@ export function Leaderboard() {
 
   return (
     <div className="bgdl-container py-7 sm:py-10">
-      {/* Stacked (Map top, List bottom) on <xl; Side-by-side (List left, Map right) on xl+ */}
       <div className="grid grid-cols-1 xl:grid-cols-[540px_1fr] gap-8 xl:gap-10 items-start">
-        {/* Interactive Bulgaria Map: top on mobile/tablet, right on desktop */}
         <div className="order-1 xl:order-2 xl:sticky xl:top-8 flex items-center justify-center">
           <BulgariaMap
             regions={regions}
@@ -97,37 +49,17 @@ export function Leaderboard() {
           />
         </div>
 
-        {/* Leaderboard Column: bottom on mobile/tablet, left on desktop */}
         <div className="order-2 xl:order-1 flex flex-col gap-5">
           <SectionBanner title={t('leaderboard.title')} as="h1" />
 
-          {/* Search + Region Filter Row */}
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_200px] gap-3.5">
-            <div className="relative flex items-center h-[56px]">
-              <Search
-                size={18}
-                className="absolute left-4 text-text-gray pointer-events-none"
-              />
-              <input
-                type="text"
-                role="searchbox"
-                value={searchInput}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder={t('leaderboard.searchPlaceholder')}
-                aria-label={t('leaderboard.searchPlaceholder')}
-                className="w-full h-full rounded-xl bg-box border-2 border-box-outline pl-11 pr-10 text-sm text-white placeholder:text-text-gray focus:outline-none focus:border-red transition-colors"
-              />
-              {searchInput && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  aria-label={t('leaderboard.clearSearch')}
-                  className="absolute right-3 p-1 text-text-gray hover:text-white transition-colors cursor-pointer"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
+            <SearchInput
+              value={searchInput}
+              onChange={handleSearchChange}
+              onClear={handleClearSearch}
+              placeholder={t('leaderboard.searchPlaceholder')}
+              clearAriaLabel={t('leaderboard.clearSearch')}
+            />
 
             <RegionDropdown
               regions={regions}
@@ -136,7 +68,6 @@ export function Leaderboard() {
             />
           </div>
 
-          {/* Ranked Players List Card */}
           <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-5">
             {isLoading ? (
               <div className="flex flex-col gap-2.5">
