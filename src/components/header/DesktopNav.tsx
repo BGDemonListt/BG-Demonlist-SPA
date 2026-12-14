@@ -46,6 +46,9 @@ export function DesktopNav({
       <NavLink to={RoutePage.LEADERBOARD} onClick={onCloseAll} className={navLinkClass}>
         {t('nav.leaderboard')}
       </NavLink>
+      <NavLink to={RoutePage.CALCULATOR} onClick={onCloseAll} className={navLinkClass}>
+        {t('nav.calculator')}
+      </NavLink>
 
       <ChallengesDropdown
         isOpen={openDropdown === 'challenges'}
