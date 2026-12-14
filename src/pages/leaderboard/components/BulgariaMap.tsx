@@ -29,15 +29,23 @@ export function BulgariaMap({
     return map;
   }, [regions]);
 
-  const activeFocalPoint = useMemo(() => {
+  const activeOblast = useMemo(() => {
     if (!selectedRegion) return null;
-    // Prefer Sofia-city (Vector_28) centroid when SOFIA is selected
-    const preferred =
-      selectedRegion === BulgarianRegion.SOFIA
-        ? BULGARIA_MAP_PATHS.find((p) => p.id === 'Vector_28')
-        : BULGARIA_MAP_PATHS.find((p) => p.region === selectedRegion);
-    return preferred ? { cx: preferred.cx, cy: preferred.cy } : null;
+    return BULGARIA_MAP_PATHS.find((p) => p.region === selectedRegion) ?? null;
   }, [selectedRegion]);
+
+  const hoveredOblast = useMemo(() => {
+    if (!hoveredRegion || hoveredRegion === selectedRegion) return null;
+    return BULGARIA_MAP_PATHS.find((p) => p.region === hoveredRegion) ?? null;
+  }, [hoveredRegion, selectedRegion]);
+
+  const sofiaCityPath = useMemo(
+    () =>
+      BULGARIA_MAP_PATHS.find(
+        (p) => p.region === BulgarianRegion.SOFIA_CITY,
+      ) ?? null,
+    [],
+  );
 
   const displayRegionCode = hoveredRegion ?? selectedRegion;
   const displayRegion = displayRegionCode
@@ -92,7 +100,7 @@ export function BulgariaMap({
             style={{ opacity: selectedRegion ? 0.25 : 0.8 }}
           />
 
-          {/* 28 Oblast polygons (27 regions + Sofia-city) */}
+          {/* Layer 1: Interactive 28 oblast fills & base borders (Sofia-city sits on top of Sofia Province) */}
           <g>
             {BULGARIA_MAP_PATHS.map((oblast) => {
               const isSelected = selectedRegion === oblast.region;
@@ -106,19 +114,13 @@ export function BulgariaMap({
                   ? 'rgba(249, 19, 62, 0.18)'
                   : '#14141a';
 
-              const stroke = isSelected
-                ? '#f9133e'
-                : isHovered
-                  ? '#f9133e'
-                  : '#313140';
-
               return (
                 <path
                   key={oblast.id}
                   d={oblast.d}
                   fill={fill}
-                  stroke={stroke}
-                  strokeWidth={isSelected ? 2.4 : isHovered ? 2 : 1.75}
+                  stroke="#313140"
+                  strokeWidth={1.75}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   role="button"
@@ -142,12 +144,65 @@ export function BulgariaMap({
             })}
           </g>
 
+          {/* Layer 2: Active & hovered crimson border overlay drawn above all neighboring oblasts */}
+          <g className="pointer-events-none">
+            {hoveredOblast && (
+              <>
+                <path
+                  d={hoveredOblast.d}
+                  fill="none"
+                  stroke="#f9133e"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity={0.85}
+                />
+                {hoveredOblast.region === BulgarianRegion.SOFIA &&
+                  sofiaCityPath && (
+                    <path
+                      d={sofiaCityPath.d}
+                      fill="none"
+                      stroke="#f9133e"
+                      strokeWidth={1.8}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeOpacity={0.75}
+                    />
+                  )}
+              </>
+            )}
+
+            {activeOblast && (
+              <>
+                <path
+                  d={activeOblast.d}
+                  fill="none"
+                  stroke="#f9133e"
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {activeOblast.region === BulgarianRegion.SOFIA &&
+                  sofiaCityPath && (
+                    <path
+                      d={sofiaCityPath.d}
+                      fill="none"
+                      stroke="#f9133e"
+                      strokeWidth={2.2}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  )}
+              </>
+            )}
+          </g>
+
           {/* Focused circular spotlight on selected oblast (matching Figma map Variants 2 & 3) */}
-          {activeFocalPoint && (
+          {activeOblast && (
             <g className="pointer-events-none">
               <circle
-                cx={activeFocalPoint.cx}
-                cy={activeFocalPoint.cy}
+                cx={activeOblast.cx}
+                cy={activeOblast.cy}
                 r="76"
                 fill="url(#bgdl-spotlight-glow)"
                 stroke="#403131"
@@ -156,8 +211,8 @@ export function BulgariaMap({
                 className="transition-all duration-300"
               />
               <circle
-                cx={activeFocalPoint.cx}
-                cy={activeFocalPoint.cy}
+                cx={activeOblast.cx}
+                cy={activeOblast.cy}
                 r="4"
                 fill="#f9133e"
               />

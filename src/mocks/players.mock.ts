@@ -11,7 +11,7 @@ export const MOCK_PLAYERS: IPlayerDetails[] = [
   {
     id: 'player-1',
     name: 'iceblivionx',
-    region: REGION_BY_CODE[BulgarianRegion.SOFIA],
+    region: REGION_BY_CODE[BulgarianRegion.SOFIA_CITY],
     points: 3776.09,
     position: 1,
     memberSinceYear: 2025,
@@ -51,7 +51,7 @@ export const MOCK_PLAYERS: IPlayerDetails[] = [
   {
     id: 'player-3',
     name: 'Martin',
-    region: REGION_BY_CODE[BulgarianRegion.SOFIA],
+    region: REGION_BY_CODE[BulgarianRegion.SOFIA_CITY],
     points: 3188.58,
     position: 3,
     memberSinceYear: 2024,
@@ -123,7 +123,7 @@ export const MOCK_PLAYERS: IPlayerDetails[] = [
   {
     id: 'player-9',
     name: 'oGameplay',
-    region: REGION_BY_CODE[BulgarianRegion.SOFIA],
+    region: REGION_BY_CODE[BulgarianRegion.SOFIA_CITY],
     points: 1522.96,
     position: 9,
     memberSinceYear: 2025,

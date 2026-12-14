@@ -16,7 +16,7 @@ export const MOCK_USERS: IAdminUser[] = [
     points: 3776.09,
     email: 'admin@bgdl.bg',
     role: Role.ADMIN,
-    region: BulgarianRegion.SOFIA,
+    region: BulgarianRegion.SOFIA_CITY,
     discord: {
       id: '123456789012345678',
       username: 'iceblivionx',
