@@ -23,6 +23,86 @@
     "discordSubtitle": "If you want to find people to chat with, get tips, or just talk Geometry Dash — Discord is the place.",
     "joinButton": "Join Server"
   },
+  "home": {
+    "hero": {
+      "title": "Face the hardest demons in Bulgaria",
+      "subtitle": "Discover the hardest Bulgarian Geometry Dash demons and see who stands at the top. Jump in, explore the list, and test how far you can go.",
+      "cta": "Explore Demon List",
+      "stats": {
+        "players": "Players",
+        "demons": "Demon levels",
+        "records": "Submitted records",
+        "points": "Points"
+      }
+    },
+    "events": {
+      "title": "Events",
+      "viewAll": "View all events",
+      "prevSlide": "Previous event",
+      "nextSlide": "Next event"
+    },
+    "features": {
+      "cta": "Explore",
+      "rules": {
+        "titlePrefix": "Read the ",
+        "titleHighlight": "rules",
+        "titleSuffix": "",
+        "description": "Learn the criteria for list placement, video proof requirements, and how levels are evaluated."
+      },
+      "demons": {
+        "titlePrefix": "",
+        "titleHighlight": "Discover",
+        "titleSuffix": " your next demon",
+        "description": "Browse the Main, Extended, and Beginner lists to find the next extreme demon you will conquer."
+      },
+      "leaderboard": {
+        "titlePrefix": "Climb the ",
+        "titleHighlight": "leaderboard",
+        "titleSuffix": "",
+        "description": "Prove your skills and earn points from the hardest demons. Track your rank among Bulgaria's top players."
+      }
+    },
+    "recentDemons": {
+      "title": "Recently Added Levels",
+      "viewList": "To Demon List"
+    }
+  },
+  "events": {
+    "title": "Events",
+    "viewLevel": "View Level",
+    "ended": "Ended",
+    "timeRemaining": "Time remaining: {{days}}d {{hours}}h {{minutes}}m",
+    "activeForMonths": "Active for: {{count}} month",
+    "activeForDays": "Active for: {{count}} days"
+  },
+  "roulette": {
+    "title": "Roulette",
+    "saveGame": "Save Game",
+    "giveUp": "Give Up",
+    "newGame": "New Game",
+    "spinButton": "Spin the Roulette",
+    "spinning": "Spinning...",
+    "roundProgress": "Round {{current}} of {{total}}",
+    "achievedLabel": "Achieved %",
+    "markCompleted": "Mark as Completed",
+    "idlePrompt": "Spin the roulette to draw your first demon and start the 1% to 100% challenge!",
+    "wonTitle": "Congratulations! You beat the Roulette!",
+    "gaveUpTitle": "Run Ended",
+    "summaryText": "Completed rounds: {{completed}} · Highest percentage: {{percent}}%",
+    "saveModal": {
+      "title": "Save & Load Game",
+      "description": "Your progress is saved automatically in your browser. You can also export a JSON save file or import an existing run.",
+      "exportButton": "Export JSON Save",
+      "importButton": "Import JSON Save",
+      "exportedToast": "Roulette save exported!",
+      "importedToast": "Roulette save loaded!",
+      "invalidFile": "Invalid roulette save file."
+    },
+    "giveUpModal": {
+      "title": "Are you sure you want to give up?",
+      "description": "You will finish this roulette run with {{completed}} completed rounds. You can start a new run anytime."
+    }
+  },
   "demonList": {
     "title": "Demon List",
     "searchPlaceholder": "Search level",

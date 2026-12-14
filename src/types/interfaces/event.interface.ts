@@ -7,6 +7,8 @@ export interface ICommunityEvent {
   demonLevelId: number;
   demonName: string;
   youtubeUrl: string;
+  bannerImage?: string;
+  badgeImage?: string;
   badgeLabel: string;
   badgeColor: string;
   endsAt: string | null;

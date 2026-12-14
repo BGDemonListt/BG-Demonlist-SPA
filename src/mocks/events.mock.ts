@@ -1,4 +1,21 @@
+import badgeExtended from '../assets/events/badge-extended.png';
+import badgeHardest from '../assets/events/badge-hardest.png';
+import badgeNovice from '../assets/events/badge-novice.png';
+import eventCataclysm from '../assets/events/event-cataclysm.png';
+import eventLucid from '../assets/events/event-lucid.png';
+import eventSubterminal from '../assets/events/event-subterminal.png';
 import type { ICommunityEvent } from '../types';
+
+const nowMs = Date.now();
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const MIN_MS = 60 * 1000;
+
+const mockCountdownEnd = new Date(
+  nowMs + 3 * DAY_MS + 14 * HOUR_MS + 27 * MIN_MS,
+).toISOString();
+const mockMonthStart = new Date(nowMs - 26 * DAY_MS).toISOString();
+const mockOngoingStart = new Date(nowMs - 32 * DAY_MS).toISOString();
 
 export const MOCK_EVENTS: ICommunityEvent[] = [
   {
@@ -12,10 +29,12 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     demonLevelId: 60291847,
     demonName: 'Lucid Nightmares',
     youtubeUrl: 'https://www.youtube.com/watch?v=K2j7H4wP9Lx',
+    bannerImage: eventLucid,
+    badgeImage: badgeExtended,
     badgeLabel: 'EXTENDED OF THE MONTH',
     badgeColor: '#9b59b6',
-    startedAt: '2026-11-01T00:00:00Z',
-    endsAt: '2026-12-01T23:59:59Z',
+    startedAt: mockMonthStart,
+    endsAt: mockCountdownEnd,
     progressPercent: 72,
   },
   {
@@ -29,10 +48,12 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     demonLevelId: 3979721,
     demonName: 'Cataclysm',
     youtubeUrl: 'https://www.youtube.com/watch?v=L9q8N3tM5Bv',
+    bannerImage: eventCataclysm,
+    badgeImage: badgeNovice,
     badgeLabel: 'NOVICE OF THE MONTH',
     badgeColor: '#f9133e',
-    startedAt: '2026-11-01T00:00:00Z',
-    endsAt: '2026-12-01T23:59:59Z',
+    startedAt: mockMonthStart,
+    endsAt: mockCountdownEnd,
     progressPercent: 72,
   },
   {
@@ -46,9 +67,11 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     demonLevelId: 108475291,
     demonName: 'Subterminal Point',
     youtubeUrl: 'https://www.youtube.com/watch?v=9t4H8M2N7k0',
+    bannerImage: eventSubterminal,
+    badgeImage: badgeHardest,
     badgeLabel: 'HARDEST LEVEL',
     badgeColor: '#eb4f3f',
-    startedAt: '2026-10-27T00:00:00Z',
+    startedAt: mockOngoingStart,
     endsAt: null,
   },
 ];
