@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import Button from '../../components/button/Button';
@@ -10,8 +10,9 @@ import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
+import { useDebouncedUrlSearch } from '../../hooks/useDebouncedUrlSearch';
 import { ListTier } from '../../types';
-import { cn } from '../../utils';
+import { cn, parsePageParam } from '../../utils';
 import ListTierTabs from './components/ListTierTabs';
 import SkillsetFilterDrawer from './components/SkillsetFilterDrawer';
 
@@ -24,17 +25,12 @@ function parseTier(raw: string | null): ListTier {
   return ListTier.MAIN;
 }
 
-function parsePage(raw: string | null): number {
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
-}
-
 export function DemonList() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeTier = parseTier(searchParams.get('tier'));
-  const currentPage = parsePage(searchParams.get('page'));
+  const currentPage = parsePageParam(searchParams.get('page'));
   const urlSearch = searchParams.get('search') ?? '';
   const selectedTagIds = useMemo(() => {
     const raw = searchParams.get('tags');
@@ -45,58 +41,16 @@ export function DemonList() {
       .filter(Boolean);
   }, [searchParams]);
 
-  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
-  const [searchInput, setSearchInput] = useState(urlSearch);
   const [isFilterOpen, setIsFilterOpen] = useState(selectedTagIds.length > 0);
-  const searchDebounceRef = useRef<number | null>(null);
-
-  if (prevUrlSearch !== urlSearch) {
-    setPrevUrlSearch(urlSearch);
-    setSearchInput(urlSearch);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (searchDebounceRef.current !== null) {
-        window.clearTimeout(searchDebounceRef.current);
-      }
-    };
-  }, []);
-
-  const updateSearchInUrl = (value: string) => {
-    const trimmed = value.trim();
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (trimmed) {
-          next.set('search', trimmed);
-        } else {
-          next.delete('search');
-        }
-        next.delete('page');
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const handleSearchChange = (value: string) => {
-    setSearchInput(value);
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    searchDebounceRef.current = window.setTimeout(() => {
-      updateSearchInUrl(value);
-    }, 250);
-  };
-
-  const handleClearSearch = () => {
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    setSearchInput('');
-    updateSearchInUrl('');
-  };
+  const {
+    inputValue: searchInput,
+    handleChange: handleSearchChange,
+    handleClear: handleClearSearch,
+    resetLocal: resetSearchLocal,
+  } = useDebouncedUrlSearch({
+    urlValue: urlSearch,
+    setSearchParams,
+  });
 
   const { data: tags = [], isLoading: isTagsLoading } = useFetchSkillsetTags();
   const { data, isLoading, isPlaceholderData } = useFetchDemons({
@@ -146,10 +100,7 @@ export function DemonList() {
   };
 
   const handleResetAll = () => {
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    setSearchInput('');
+    resetSearchLocal();
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       next.delete('search');

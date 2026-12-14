@@ -4,7 +4,7 @@ import type { IDemonSummary } from './demon.interface';
 export interface IRegion {
   code: BulgarianRegion;
   name: string;
-  nameBg: string;
+  nameBg?: string;
   flagPath: string;
 }
 
@@ -15,6 +15,13 @@ export interface IBadge {
   description: string;
   color: string;
   icon: 'crown' | 'flame' | 'trophy' | 'shield' | 'star' | 'swords' | 'medal';
+}
+
+export interface IFetchPlayersParams {
+  page?: number;
+  name?: string;
+  region?: BulgarianRegion | null;
+  pageSize?: number;
 }
 
 export interface IPlayerSummary {
