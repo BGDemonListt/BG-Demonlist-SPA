@@ -1,78 +1,23 @@
-import { Check, Plus, SendHorizontal, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
 import Card from '../../../components/card/Card';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Skeleton from '../../../components/skeleton/Skeleton';
-import {
-  buildLevelDetailRoute,
-  RecordSubmissionStatus,
-  RoutePage,
-  type IRecordSubmission,
-} from '../../../types';
-import { cn } from '../../../utils';
+import { RoutePage, type IRecordSubmission } from '../../../types';
+import RecordStatusRow from './RecordStatusRow';
 
 interface RecordStatusListProps {
   records: IRecordSubmission[];
   isLoading: boolean;
 }
 
-const STATUS_STYLES: Record<
-  RecordSubmissionStatus,
-  { container: string; title: string; subtitle: string; badge: string }
-> = {
-  [RecordSubmissionStatus.ACCEPTED]: {
-    container: 'bg-[#0b2912] border-[#196127]/80 hover:border-[#22c55e]/70',
-    title: 'text-[#2ecc71]',
-    subtitle: 'text-[#2ecc71]/80 hover:text-[#2ecc71]',
-    badge: 'text-[#2ecc71]',
-  },
-  [RecordSubmissionStatus.REJECTED]: {
-    container: 'bg-[#2a0b10] border-red/45 hover:border-red/80',
-    title: 'text-red',
-    subtitle: 'text-red/80 hover:text-red',
-    badge: 'text-red',
-  },
-  [RecordSubmissionStatus.PENDING]: {
-    container: 'bg-[#2b2209] border-[#8c6b14]/70 hover:border-[#eab308]/70',
-    title: 'text-[#d9a420]',
-    subtitle: 'text-[#d9a420]/80 hover:text-[#f0c040]',
-    badge: 'text-[#d9a420]',
-  },
-};
-
 export function RecordStatusList({
   records,
   isLoading,
 }: RecordStatusListProps) {
   const { t } = useTranslation();
-
-  const renderStatusBadge = (status: RecordSubmissionStatus) => {
-    switch (status) {
-      case RecordSubmissionStatus.ACCEPTED:
-        return (
-          <>
-            <Check size={16} strokeWidth={2.5} />
-            <span>{t('settings.recordStatus.accepted')}</span>
-          </>
-        );
-      case RecordSubmissionStatus.REJECTED:
-        return (
-          <>
-            <X size={16} strokeWidth={2.5} />
-            <span>{t('settings.recordStatus.rejected')}</span>
-          </>
-        );
-      case RecordSubmissionStatus.PENDING:
-        return (
-          <>
-            <SendHorizontal size={15} />
-            <span>{t('settings.recordStatus.pending')}</span>
-          </>
-        );
-    }
-  };
 
   return (
     <section className="flex flex-col gap-4">
@@ -103,44 +48,13 @@ export function RecordStatusList({
           </div>
         ) : (
           <div className="max-h-[460px] overflow-y-auto pr-1.5 flex flex-col gap-3">
-            {records.map((record, index) => {
-              const style = STATUS_STYLES[record.status];
-              const displayNumber = record.recordNumber ?? records.length - index;
-
-              return (
-                <div
-                  key={record.id}
-                  className={cn(
-                    'rounded-xl border px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4 transition-colors',
-                    style.container,
-                  )}
-                >
-                  <div className="min-w-0 flex flex-col gap-0.5">
-                    <span className={cn('text-sm font-semibold', style.title)}>
-                      {t('settings.recordNumber', { number: displayNumber })}
-                    </span>
-                    <Link
-                      to={buildLevelDetailRoute(record.demon.levelId)}
-                      className={cn(
-                        'text-xs font-medium truncate transition-colors',
-                        style.subtitle,
-                      )}
-                    >
-                      {record.demon.levelTitle}
-                    </Link>
-                  </div>
-
-                  <div
-                    className={cn(
-                      'inline-flex items-center gap-2 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0',
-                      style.badge,
-                    )}
-                  >
-                    {renderStatusBadge(record.status)}
-                  </div>
-                </div>
-              );
-            })}
+            {records.map((record, index) => (
+              <RecordStatusRow
+                key={record.id}
+                record={record}
+                displayNumber={record.recordNumber ?? records.length - index}
+              />
+            ))}
           </div>
         )}
       </Card>

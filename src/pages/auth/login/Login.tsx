@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail, Sparkles } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router';
@@ -17,12 +17,7 @@ import {
 import { loginSchema, type LoginFormValues } from '../../../validations';
 import AuthCardLayout from '../components/AuthCardLayout';
 import GoogleOAuthButton from '../components/GoogleOAuthButton';
-
-const MOCK_DEMO_ACCOUNTS = [
-  { label: 'Admin (iceblivionx)', email: 'admin@bgdl.bg' },
-  { label: 'Player (Kir1lkata)', email: 'kiril@bgdl.bg' },
-  { label: 'New User (BGDasher)', email: 'dasher@bgdl.bg' },
-];
+import MockQuickLoginPanel from './components/MockQuickLoginPanel';
 
 export function Login() {
   const { t } = useTranslation();
@@ -43,27 +38,12 @@ export function Login() {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: DEFAULT_FORM_MODE,
-    defaultValues: {
-      email: '',
-      password: '',
-    },
+    defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = async (values: LoginFormValues) => {
+  const signInWith = async (values: LoginFormValues) => {
     try {
       await loginMutation.mutateAsync(values);
-      emitToast(t('auth.login.success'), 'success');
-      navigate(redirectTo, { replace: true });
-    } catch (error) {
-      if (!wasErrorToasted(error)) {
-        emitToast(extractApiErrorMessage(error), 'error');
-      }
-    }
-  };
-
-  const handleQuickDemoLogin = async (email: string) => {
-    try {
-      await loginMutation.mutateAsync({ email, password: 'demo-password' });
       emitToast(t('auth.login.success'), 'success');
       navigate(redirectTo, { replace: true });
     } catch (error) {
@@ -80,16 +60,13 @@ export function Login() {
       footer={
         <>
           {t('auth.login.noAccount')}{' '}
-          <Link
-            to={RoutePage.REGISTER}
-            className="text-red hover:underline font-semibold"
-          >
+          <Link to={RoutePage.REGISTER} className="text-red hover:underline font-semibold">
             {t('auth.login.registerLink')}
           </Link>
         </>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit(signInWith)} className="flex flex-col gap-4" noValidate>
         <TextInput
           type="email"
           label={t('auth.fields.email')}
@@ -106,9 +83,7 @@ export function Login() {
           placeholder={t('auth.placeholders.password')}
           leftIcon={<Lock size={16} />}
           autoComplete="current-password"
-          error={
-            errors.password?.message ? t(errors.password.message) : undefined
-          }
+          error={errors.password?.message ? t(errors.password.message) : undefined}
           {...register('password')}
         />
 
@@ -141,25 +116,12 @@ export function Login() {
       <GoogleOAuthButton />
 
       {FEATURE_FLAGS.USE_MOCK_API && (
-        <div className="rounded-xl bg-content-box border border-box-outline p-4 flex flex-col gap-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold text-red uppercase tracking-wider">
-            <Sparkles size={14} />
-            <span>{t('auth.mockDemoTitle')}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {MOCK_DEMO_ACCOUNTS.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                disabled={loginMutation.isPending}
-                onClick={() => handleQuickDemoLogin(account.email)}
-                className="px-3 py-1.5 rounded-lg bg-box border border-box-outline hover:border-red text-xs text-white transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {account.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        <MockQuickLoginPanel
+          isPending={loginMutation.isPending}
+          onQuickLogin={(email) =>
+            signInWith({ email, password: 'demo-password' })
+          }
+        />
       )}
     </AuthCardLayout>
   );

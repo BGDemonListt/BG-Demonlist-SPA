@@ -1,11 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, Lock, Mail, User } from 'lucide-react';
+import { Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../components/button/Button';
-import { getButtonClasses } from '../../../components/button/buttonStyles';
 import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE } from '../../../constants';
 import { useRegister } from '../../../hooks/auth/useRegister';
@@ -15,6 +14,7 @@ import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import { registerSchema, type RegisterFormValues } from '../../../validations';
 import AuthCardLayout from '../components/AuthCardLayout';
 import GoogleOAuthButton from '../components/GoogleOAuthButton';
+import RegisterConfirmationView from './components/RegisterConfirmationView';
 
 export function Register() {
   const { t } = useTranslation();
@@ -29,12 +29,7 @@ export function Register() {
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     mode: DEFAULT_FORM_MODE,
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-    },
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
   const onSubmit = async (values: RegisterFormValues) => {
@@ -54,24 +49,7 @@ export function Register() {
   };
 
   if (registeredEmail) {
-    return (
-      <AuthCardLayout title={t('auth.register.confirmTitle')}>
-        <div className="flex flex-col items-center text-center gap-4 py-2">
-          <div className="w-14 h-14 rounded-full bg-status-accepted-bg border border-status-accepted-border flex items-center justify-center text-status-accepted-text">
-            <CheckCircle2 size={28} />
-          </div>
-          <p className="text-sm text-text-gray leading-6">
-            {t('auth.register.confirmDescription', { email: registeredEmail })}
-          </p>
-          <Link
-            to={RoutePage.LOGIN}
-            className={getButtonClasses('primary', 'md', 'w-full mt-2')}
-          >
-            {t('auth.register.goToLogin')}
-          </Link>
-        </div>
-      </AuthCardLayout>
-    );
+    return <RegisterConfirmationView email={registeredEmail} />;
   }
 
   return (
@@ -81,10 +59,7 @@ export function Register() {
       footer={
         <>
           {t('auth.register.hasAccount')}{' '}
-          <Link
-            to={RoutePage.LOGIN}
-            className="text-red hover:underline font-semibold"
-          >
+          <Link to={RoutePage.LOGIN} className="text-red hover:underline font-semibold">
             {t('auth.register.loginLink')}
           </Link>
         </>
@@ -117,9 +92,7 @@ export function Register() {
           placeholder={t('auth.placeholders.password')}
           leftIcon={<Lock size={16} />}
           autoComplete="new-password"
-          error={
-            errors.password?.message ? t(errors.password.message) : undefined
-          }
+          error={errors.password?.message ? t(errors.password.message) : undefined}
           {...register('password')}
         />
 
