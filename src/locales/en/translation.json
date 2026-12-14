@@ -77,30 +77,45 @@
   },
   "roulette": {
     "title": "Roulette",
-    "saveGame": "Save Game",
+    "start": "Start",
+    "restart": "Restart",
     "giveUp": "Give Up",
-    "newGame": "New Game",
-    "spinButton": "Spin the Roulette",
-    "spinning": "Spinning...",
-    "roundProgress": "Round {{current}} of {{total}}",
-    "achievedLabel": "Achieved %",
-    "markCompleted": "Mark as Completed",
-    "idlePrompt": "Spin the roulette to draw your first demon and start the 1% to 100% challenge!",
+    "newGame": "New Run",
+    "spinning": "Rolling next demon...",
+    "roundProgress": "Target: {{current}}% of {{total}}%",
+    "atLeastPlaceholder": "At least {{percent}}%",
+    "invalidPercent": "Enter a whole number between {{min}}% and {{max}}%.",
+    "doneButton": "Done",
+    "skipButton": "Skip",
+    "skippedBadge": "Skipped",
+    "idlePrompt": "Choose your list pools in Settings and press Start to begin the 1% to 100% Demonlist Roulette!",
     "wonTitle": "Congratulations! You beat the Roulette!",
-    "gaveUpTitle": "Run Ended",
-    "summaryText": "Completed rounds: {{completed}} · Highest percentage: {{percent}}%",
+    "gaveUpTitle": "Roulette Results",
+    "resultsSummary": "Demons cleared: {{completed}} · Highest %: {{percent}}% · Skips: {{skips}}",
+    "showRemaining": "Show Remaining Levels",
+    "hideRemaining": "Hide Remaining Levels",
+    "remainingHeading": "Remaining Levels in Queue",
+    "remainingCount": "{{count}} levels",
+    "settings": {
+      "title": "Settings",
+      "poolCount": "{{count}} levels",
+      "skipAnimation": "Skip spin animation",
+      "export": "Export",
+      "import": "Import"
+    },
+    "stats": {
+      "done": "Cleared",
+      "best": "Highest",
+      "skips": "Skips"
+    },
     "saveModal": {
-      "title": "Save & Load Game",
-      "description": "Your progress is saved automatically in your browser. You can also export a JSON save file or import an existing run.",
-      "exportButton": "Export JSON Save",
-      "importButton": "Import JSON Save",
       "exportedToast": "Roulette save exported!",
       "importedToast": "Roulette save loaded!",
       "invalidFile": "Invalid roulette save file."
     },
     "giveUpModal": {
       "title": "Are you sure you want to give up?",
-      "description": "You will finish this roulette run with {{completed}} completed rounds. You can start a new run anytime."
+      "description": "You will finish this run with {{completed}} cleared demons, and you'll be able to inspect the remaining levels."
     }
   },
   "demonList": {

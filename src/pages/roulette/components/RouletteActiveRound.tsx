@@ -1,34 +1,56 @@
-import { useState } from 'react';
+import { Flag, SkipForward } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
 import DemonBannerCard from '../../../components/demon-banner-card/DemonBannerCard';
 import { ROULETTE_TOTAL_ROUNDS } from '../../../constants';
 import type { IDemonSummary } from '../../../types';
+import CopyLevelIdButton from './CopyLevelIdButton';
 
 interface RouletteActiveRoundProps {
   demon: IDemonSummary;
   targetPercent: number;
-  onComplete: (achievedPercent: number) => void;
+  onSubmitPercent: (achievedPercent: number) => void;
+  onSkip: () => void;
+  onGiveUp: () => void;
 }
 
 export function RouletteActiveRound({
   demon,
   targetPercent,
-  onComplete,
+  onSubmitPercent,
+  onSkip,
+  onGiveUp,
 }: RouletteActiveRoundProps) {
   const { t } = useTranslation();
-  const [achievedInput, setAchievedInput] = useState(String(targetPercent));
+  const [percentInput, setPercentInput] = useState('');
+  const [inputError, setInputError] = useState<string | null>(null);
 
-  const handleComplete = () => {
-    const parsed = Number(achievedInput);
-    const validPercent = Number.isFinite(parsed)
-      ? Math.min(ROULETTE_TOTAL_ROUNDS, Math.max(targetPercent, Math.floor(parsed)))
-      : targetPercent;
-    onComplete(validPercent);
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    const raw = percentInput.trim();
+    const value = raw === '' ? targetPercent : Number(raw);
+
+    if (
+      !Number.isInteger(value) ||
+      value < targetPercent ||
+      value > ROULETTE_TOTAL_ROUNDS
+    ) {
+      setInputError(
+        t('roulette.invalidPercent', {
+          min: targetPercent,
+          max: ROULETTE_TOTAL_ROUNDS,
+        }),
+      );
+      return;
+    }
+
+    setInputError(null);
+    onSubmitPercent(value);
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="rounded-2xl border-2 border-red/70 bg-content-box/60 p-3.5 sm:p-4 flex flex-col gap-3.5 shadow-[0_0_24px_rgba(249,19,62,0.1)]">
       <DemonBannerCard
         demon={demon}
         leftBadge={
@@ -38,31 +60,65 @@ export function RouletteActiveRound({
         }
       />
 
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <label className="flex items-center gap-2 text-xs text-text-gray bg-content-box border border-box-outline rounded-full px-3.5 py-2">
-          <span>{t('roulette.achievedLabel')}</span>
-          <input
-            type="number"
-            min={targetPercent}
-            max={ROULETTE_TOTAL_ROUNDS}
-            value={achievedInput}
-            onChange={(e) => setAchievedInput(e.target.value)}
-            aria-label={t('roulette.achievedLabel')}
-            className="w-14 bg-transparent text-white font-semibold text-sm text-center focus:outline-none"
-          />
-          <span className="text-red font-semibold">%</span>
-        </label>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-1"
+      >
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <CopyLevelIdButton levelId={demon.levelId} />
 
-        <Button
-          type="button"
-          variant="primary"
-          size="md"
-          onClick={handleComplete}
-          className="min-w-[210px]"
-        >
-          {t('roulette.markCompleted')}
-        </Button>
-      </div>
+          <div className="flex items-center h-10 rounded-xl bg-box border border-box-outline focus-within:border-red px-3 transition-colors">
+            <input
+              type="number"
+              min={targetPercent}
+              max={ROULETTE_TOTAL_ROUNDS}
+              value={percentInput}
+              onChange={(e) => {
+                setPercentInput(e.target.value);
+                if (inputError) setInputError(null);
+              }}
+              placeholder={t('roulette.atLeastPlaceholder', {
+                percent: targetPercent,
+              })}
+              aria-label={t('roulette.atLeastPlaceholder', {
+                percent: targetPercent,
+              })}
+              className="w-36 bg-transparent text-sm text-white placeholder:text-text-gray focus:outline-none"
+            />
+            <span className="text-red font-semibold text-sm">%</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button type="submit" variant="primary" size="sm">
+            {t('roulette.doneButton')}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            leftIcon={<SkipForward size={14} />}
+            onClick={onSkip}
+          >
+            {t('roulette.skipButton')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            leftIcon={<Flag size={14} />}
+            onClick={onGiveUp}
+            className="text-text-gray hover:text-red"
+          >
+            {t('roulette.giveUp')}
+          </Button>
+        </div>
+      </form>
+
+      {inputError && (
+        <p className="text-xs text-red px-1 font-medium">{inputError}</p>
+      )}
     </div>
   );
 }

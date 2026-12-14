@@ -1,19 +1,27 @@
-import type { IDemonSummary } from '../../../types';
+import type { IDemonSummary, ListTier } from '../../../types';
 
-export interface IRouletteCompletedRound {
+export interface IRouletteHistoryEntry {
   round: number;
   targetPercent: number;
   achievedPercent: number;
+  skipped: boolean;
   demon: IDemonSummary;
   completedAt: string;
+}
+
+export interface IRouletteSettings {
+  tiers: Record<ListTier, boolean>;
+  skipAnimation: boolean;
 }
 
 export type RouletteStatus = 'idle' | 'active' | 'won' | 'gave_up';
 
 export interface IRouletteSavedState {
-  version: 1;
+  version: 2;
+  settings: IRouletteSettings;
   currentPercent: number;
   activeDemon: IDemonSummary | null;
-  completedRounds: IRouletteCompletedRound[];
+  queue: IDemonSummary[];
+  history: IRouletteHistoryEntry[];
   status: RouletteStatus;
 }

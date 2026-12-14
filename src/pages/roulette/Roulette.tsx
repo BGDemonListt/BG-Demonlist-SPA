@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/button/Button';
@@ -9,120 +10,150 @@ import RouletteActiveRound from './components/RouletteActiveRound';
 import RouletteGiveUpModal from './components/RouletteGiveUpModal';
 import RouletteHistoryList from './components/RouletteHistoryList';
 import RouletteProgressBar from './components/RouletteProgressBar';
+import RouletteRemainingList from './components/RouletteRemainingList';
 import RouletteResultBanner from './components/RouletteResultBanner';
-import RouletteSaveModal from './components/RouletteSaveModal';
+import RouletteSettingsCard from './components/RouletteSettingsCard';
 import RouletteWheel from './components/RouletteWheel';
 import { useRouletteGame } from './hooks/useRouletteGame';
+import { getRouletteStats } from './utils/rouletteEngine';
 
 export function Roulette() {
   const { t } = useTranslation();
   const { data: demons = [], isLoading } = useFetchAllDemons();
   const {
     state,
+    filteredPool,
     isSpinning,
     spinId,
     wheelStrip,
-    canSpin,
-    spin,
-    markCompleted,
+    toggleTier,
+    toggleSkipAnimation,
+    startNewGame,
+    submitPercent,
+    skipLevel,
     giveUp,
-    resetGame,
     importSaveJson,
   } = useRouletteGame(demons);
 
-  const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [giveUpModalOpen, setGiveUpModalOpen] = useState(false);
+  const [showRemaining, setShowRemaining] = useState(false);
 
   const isFinished = state.status === 'won' || state.status === 'gave_up';
-  const currentRoundDisplay =
-    state.completedRounds.length + (state.activeDemon ? 1 : 0);
+  const { completedCount, skippedCount, highestPercent } = getRouletteStats(
+    state.history,
+  );
+
+  const handleStart = () => {
+    setShowRemaining(false);
+    startNewGame();
+  };
 
   return (
     <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6">
-      <SectionBanner
-        title={t('roulette.title')}
-        as="h1"
-        align="left"
-        action={
-          <div className="flex items-center gap-2.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setSaveModalOpen(true)}
-            >
-              {t('roulette.saveGame')}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                isFinished ? resetGame() : setGiveUpModalOpen(true)
-              }
-            >
-              {isFinished ? t('roulette.newGame') : t('roulette.giveUp')}
-            </Button>
-          </div>
-        }
-      />
+      <SectionBanner title={t('roulette.title')} as="h1" />
 
-      {isLoading ? (
-        <Skeleton className="h-[190px] w-full rounded-2xl" />
-      ) : (
-        <RouletteWheel
-          demons={demons}
-          wheelStrip={wheelStrip}
-          isSpinning={isSpinning}
-          spinId={spinId}
-          canSpin={canSpin}
-          onSpin={spin}
-        />
-      )}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+        {/* Main Gameplay Column */}
+        <div className="order-2 lg:order-1 flex flex-col gap-5">
+          {!state.settings.skipAnimation &&
+            (isLoading ? (
+              <Skeleton className="h-[120px] w-full rounded-2xl" />
+            ) : (
+              <RouletteWheel
+                demons={filteredPool.length > 0 ? filteredPool : demons}
+                wheelStrip={wheelStrip}
+                isSpinning={isSpinning}
+                spinId={spinId}
+              />
+            ))}
 
-      <Card variant="box" className="p-5 sm:p-7 flex flex-col gap-6">
-        <RouletteProgressBar
-          currentRound={Math.max(1, currentRoundDisplay)}
-          completedCount={state.completedRounds.length}
-        />
+          <Card variant="box" className="p-5 sm:p-6 flex flex-col gap-5">
+            <RouletteProgressBar
+              currentRound={state.currentPercent}
+              completedCount={highestPercent}
+            />
 
-        {isFinished && (
-          <RouletteResultBanner
-            didWin={state.status === 'won'}
-            completedCount={state.completedRounds.length}
-            highestPercent={state.completedRounds[0]?.achievedPercent ?? 0}
-            onNewGame={resetGame}
+            {state.status === 'idle' && (
+              <div className="py-10 px-4 flex flex-col items-center text-center gap-4">
+                <p className="text-sm sm:text-base text-text-gray max-w-md leading-relaxed">
+                  {t('roulette.idlePrompt')}
+                </p>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="lg"
+                  disabled={filteredPool.length === 0}
+                  leftIcon={<Play size={16} />}
+                  onClick={handleStart}
+                >
+                  {t('roulette.start')}
+                </Button>
+              </div>
+            )}
+
+            {isSpinning && (
+              <p className="py-6 text-center text-sm font-medium text-red animate-pulse">
+                {t('roulette.spinning')}
+              </p>
+            )}
+
+            {isFinished && (
+              <RouletteResultBanner
+                didWin={state.status === 'won'}
+                completedCount={completedCount}
+                skippedCount={skippedCount}
+                highestPercent={highestPercent}
+                hasRemaining={Boolean(state.activeDemon || state.queue.length > 0)}
+                showRemaining={showRemaining}
+                onToggleRemaining={() => setShowRemaining((prev) => !prev)}
+                onNewGame={handleStart}
+              />
+            )}
+
+            {!isFinished && !isSpinning && state.activeDemon && (
+              <RouletteActiveRound
+                key={`${state.activeDemon.id}-${state.currentPercent}`}
+                demon={state.activeDemon}
+                targetPercent={state.currentPercent}
+                onSubmitPercent={submitPercent}
+                onSkip={skipLevel}
+                onGiveUp={() => setGiveUpModalOpen(true)}
+              />
+            )}
+
+            {isFinished && showRemaining && (
+              <RouletteRemainingList
+                activeDemon={state.activeDemon}
+                queue={state.queue}
+                startPercent={state.currentPercent}
+              />
+            )}
+
+            <RouletteHistoryList history={state.history} />
+          </Card>
+        </div>
+
+        {/* Matcool-style Settings & Save Sidebar */}
+        <aside className="order-1 lg:order-2 lg:sticky lg:top-6">
+          <RouletteSettingsCard
+            allDemons={demons}
+            poolCount={filteredPool.length}
+            state={state}
+            isSpinning={isSpinning}
+            onToggleTier={toggleTier}
+            onToggleSkipAnimation={toggleSkipAnimation}
+            onStart={handleStart}
+            onImport={(json) => {
+              setShowRemaining(false);
+              return importSaveJson(json);
+            }}
           />
-        )}
-
-        {!isFinished && state.activeDemon && (
-          <RouletteActiveRound
-            key={`${state.activeDemon.id}-${state.currentPercent}`}
-            demon={state.activeDemon}
-            targetPercent={state.currentPercent}
-            onComplete={markCompleted}
-          />
-        )}
-
-        {!isFinished && !state.activeDemon && state.completedRounds.length === 0 && (
-          <p className="py-8 text-center text-sm text-text-gray">
-            {t('roulette.idlePrompt')}
-          </p>
-        )}
-
-        <RouletteHistoryList completedRounds={state.completedRounds} />
-      </Card>
-
-      <RouletteSaveModal
-        isOpen={saveModalOpen}
-        onClose={() => setSaveModalOpen(false)}
-        state={state}
-        onImport={importSaveJson}
-      />
+        </aside>
+      </div>
 
       <RouletteGiveUpModal
         isOpen={giveUpModalOpen}
-        completedCount={state.completedRounds.length}
+        completedCount={completedCount}
         onClose={() => setGiveUpModalOpen(false)}
         onConfirm={() => {
           giveUp();

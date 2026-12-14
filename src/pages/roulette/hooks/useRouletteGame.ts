@@ -1,35 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ROULETTE_TOTAL_ROUNDS } from '../../../constants';
-import type { IDemonSummary } from '../../../types';
+import { ListTier, type IDemonSummary } from '../../../types';
 import type { IRouletteSavedState } from '../types/roulette.types';
+import { computeRoundAdvance } from '../utils/rouletteEngine';
 import {
   buildWheelStrip,
-  INITIAL_ROULETTE_STATE,
+  filterDemonsByTiers,
   loadRouletteState,
   parseRouletteState,
   saveRouletteState,
+  shuffleDemons,
 } from '../utils/rouletteStorage';
 
-const SPIN_DURATION_MS = 2800;
+const SPIN_DURATION_MS = 2200;
 
-export function useRouletteGame(demons: IDemonSummary[]) {
+export function useRouletteGame(allDemons: IDemonSummary[]) {
   const [state, setState] = useState<IRouletteSavedState>(loadRouletteState);
   const [isSpinning, setIsSpinning] = useState(false);
   const [spinId, setSpinId] = useState(0);
   const [wheelStrip, setWheelStrip] = useState<IDemonSummary[]>([]);
   const spinTimerRef = useRef<number | null>(null);
 
+  const filteredPool = useMemo(
+    () => filterDemonsByTiers(allDemons, state.settings.tiers),
+    [allDemons, state.settings.tiers],
+  );
+
   useEffect(() => {
     saveRouletteState(state);
   }, [state]);
-
-  useEffect(() => {
-    return () => {
-      if (spinTimerRef.current !== null) {
-        window.clearTimeout(spinTimerRef.current);
-      }
-    };
-  }, []);
 
   const clearSpinTimer = () => {
     if (spinTimerRef.current !== null) {
@@ -38,26 +37,42 @@ export function useRouletteGame(demons: IDemonSummary[]) {
     }
   };
 
-  const canSpin =
-    demons.length > 0 &&
-    !isSpinning &&
-    state.activeDemon === null &&
-    state.status !== 'won' &&
-    state.status !== 'gave_up' &&
-    state.currentPercent <= ROULETTE_TOTAL_ROUNDS;
+  useEffect(() => clearSpinTimer, []);
 
-  const spin = () => {
-    if (!canSpin) return;
-    const usedIds = new Set(state.completedRounds.map((r) => r.demon.id));
-    const freshPool = demons.filter((d) => !usedIds.has(d.id));
-    const pool = freshPool.length > 0 ? freshPool : demons;
-    const winner = pool[Math.floor(Math.random() * pool.length)];
+  const revealDemon = (
+    winner: IDemonSummary,
+    queue: IDemonSummary[],
+    nextPercent: number,
+    history: IRouletteSavedState['history'],
+    skipAnim: boolean,
+  ) => {
+    clearSpinTimer();
+    if (skipAnim) {
+      setIsSpinning(false);
+      setWheelStrip([]);
+      setState((prev) => ({
+        ...prev,
+        currentPercent: nextPercent,
+        activeDemon: winner,
+        queue,
+        history,
+        status: 'active',
+      }));
+      return;
+    }
 
-    setWheelStrip(buildWheelStrip(demons, winner));
+    setWheelStrip(buildWheelStrip(filteredPool, winner));
     setSpinId((prev) => prev + 1);
     setIsSpinning(true);
+    setState((prev) => ({
+      ...prev,
+      currentPercent: nextPercent,
+      activeDemon: null,
+      queue,
+      history,
+      status: 'active',
+    }));
 
-    clearSpinTimer();
     spinTimerRef.current = window.setTimeout(() => {
       spinTimerRef.current = null;
       setIsSpinning(false);
@@ -65,32 +80,55 @@ export function useRouletteGame(demons: IDemonSummary[]) {
     }, SPIN_DURATION_MS);
   };
 
-  const markCompleted = (achievedPercent?: number) => {
-    setState((prev) => {
-      if (!prev.activeDemon) return prev;
-      const clampedAchieved = Math.min(
-        ROULETTE_TOTAL_ROUNDS,
-        Math.max(prev.currentPercent, achievedPercent ?? prev.currentPercent),
-      );
-      const nextCompleted = [
-        {
-          round: prev.completedRounds.length + 1,
-          targetPercent: prev.currentPercent,
-          achievedPercent: clampedAchieved,
-          demon: prev.activeDemon,
-          completedAt: new Date().toISOString(),
-        },
-        ...prev.completedRounds,
-      ];
-      const isWon = clampedAchieved >= ROULETTE_TOTAL_ROUNDS;
-      return {
+  const toggleTier = (tier: ListTier) =>
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        tiers: { ...prev.settings.tiers, [tier]: !prev.settings.tiers[tier] },
+      },
+    }));
+
+  const toggleSkipAnimation = () =>
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        skipAnimation: !prev.settings.skipAnimation,
+      },
+    }));
+
+  const startNewGame = () => {
+    if (filteredPool.length === 0) return;
+    const [first, ...rest] = shuffleDemons(filteredPool);
+    revealDemon(first, rest, 1, [], state.settings.skipAnimation);
+  };
+
+  const advanceRound = (achievedPercent: number, skipped: boolean) => {
+    if (isSpinning) return;
+    const result = computeRoundAdvance(state, filteredPool, achievedPercent, skipped);
+    if (!result) return;
+
+    if (result.isWon) {
+      clearSpinTimer();
+      setIsSpinning(false);
+      setState((prev) => ({
         ...prev,
-        currentPercent: Math.min(ROULETTE_TOTAL_ROUNDS, clampedAchieved + 1),
+        currentPercent: ROULETTE_TOTAL_ROUNDS,
         activeDemon: null,
-        completedRounds: nextCompleted,
-        status: isWon ? 'won' : 'active',
-      };
-    });
+        history: result.nextHistory,
+        status: 'won',
+      }));
+      return;
+    }
+
+    revealDemon(
+      result.nextDemon,
+      result.restQueue,
+      result.nextPercent,
+      result.nextHistory,
+      state.settings.skipAnimation,
+    );
   };
 
   const giveUp = () => {
@@ -99,32 +137,28 @@ export function useRouletteGame(demons: IDemonSummary[]) {
     setState((prev) => ({ ...prev, status: 'gave_up' }));
   };
 
-  const resetGame = () => {
-    clearSpinTimer();
-    setIsSpinning(false);
-    setWheelStrip([]);
-    setState(INITIAL_ROULETTE_STATE);
-  };
-
   const importSaveJson = (rawJson: string): boolean => {
     const parsed = parseRouletteState(rawJson);
     if (!parsed) return false;
     clearSpinTimer();
     setIsSpinning(false);
+    setWheelStrip([]);
     setState(parsed);
     return true;
   };
 
   return {
     state,
+    filteredPool,
     isSpinning,
     spinId,
     wheelStrip,
-    canSpin,
-    spin,
-    markCompleted,
+    toggleTier,
+    toggleSkipAnimation,
+    startNewGame,
+    submitPercent: (pct: number) => advanceRound(pct, false),
+    skipLevel: () => advanceRound(state.currentPercent, true),
     giveUp,
-    resetGame,
     importSaveJson,
   };
 }

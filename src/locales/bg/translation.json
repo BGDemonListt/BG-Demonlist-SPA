@@ -77,30 +77,45 @@
   },
   "roulette": {
     "title": "Рулетка",
-    "saveGame": "Запази играта",
+    "start": "Старт",
+    "restart": "Рестартирай",
     "giveUp": "Откажи се",
     "newGame": "Нова игра",
-    "spinButton": "Завърти рулетката",
-    "spinning": "Върти се...",
-    "roundProgress": "Рунд {{current}} от {{total}}",
-    "achievedLabel": "Достигнат %",
-    "markCompleted": "Маркирай като завършено",
-    "idlePrompt": "Завърти рулетката, за да изтеглиш първото ниво и да започнеш предизвикателството от 1% до 100%!",
+    "spinning": "Изтегляне на следващо ниво...",
+    "roundProgress": "Цел: {{current}}% от {{total}}%",
+    "atLeastPlaceholder": "Поне {{percent}}%",
+    "invalidPercent": "Въведи цяло число между {{min}}% и {{max}}%.",
+    "doneButton": "Готово",
+    "skipButton": "Пропусни",
+    "skippedBadge": "Пропуснато",
+    "idlePrompt": "Избери категориите в настройките и натисни Старт, за да започнеш Demonlist Roulette от 1% до 100%!",
     "wonTitle": "Поздравления! Завърши рулетката!",
-    "gaveUpTitle": "Играта приключи",
-    "summaryText": "Завършени рундове: {{completed}} · Най-висок процент: {{percent}}%",
+    "gaveUpTitle": "Резултати от рулетката",
+    "resultsSummary": "Минати нива: {{completed}} · Най-висок %: {{percent}}% · Пропуснати: {{skips}}",
+    "showRemaining": "Покажи оставащите нива",
+    "hideRemaining": "Скрий оставащите нива",
+    "remainingHeading": "Оставащи нива в рулетката",
+    "remainingCount": "{{count}} нива",
+    "settings": {
+      "title": "Настройки",
+      "poolCount": "{{count}} нива",
+      "skipAnimation": "Без анимация на рулетката",
+      "export": "Експорт",
+      "import": "Импорт"
+    },
+    "stats": {
+      "done": "Минати",
+      "best": "Най-висок",
+      "skips": "Пропуски"
+    },
     "saveModal": {
-      "title": "Запазване и зареждане",
-      "description": "Прогресът ти се запазва автоматично в браузъра. Можеш също да експортираш JSON файл или да заредиш предишна игра.",
-      "exportButton": "Изтегли JSON запис",
-      "importButton": "Зареди JSON запис",
       "exportedToast": "Записът на рулетката е изтеглен!",
       "importedToast": "Играта е заредена успешно!",
       "invalidFile": "Невалиден файл за запис на рулетка."
     },
     "giveUpModal": {
       "title": "Сигурен ли си, че се отказваш?",
-      "description": "Приключваш текущата рулетка с {{completed}} завършени рунда. Винаги можеш да започнеш нова игра след това."
+      "description": "Приключваш рулетката с {{completed}} завършени нива. След това можеш да видиш оставащите нива."
     }
   },
   "demonList": {
