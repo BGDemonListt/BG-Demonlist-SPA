@@ -4,7 +4,7 @@ import type { IDemonSummary } from './demon.interface';
 export interface IRegion {
   code: BulgarianRegion;
   name: string;
-  nameBg: string;
+  nameBg?: string;
   flagPath: string;
 }
 

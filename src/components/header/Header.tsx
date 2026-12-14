@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import bgdlLogo from '../../assets/bgdl-logo.png';
 import { useAuth } from '../../contexts/AuthContext';
+import { useClickOutside } from '../../hooks/browser/useClickOutside';
 import { useToastNotification } from '../../hooks/useToastNotification';
 import {
   buildPlayerProfileRoute,
@@ -53,31 +54,14 @@ export function Header() {
     document.documentElement.lang = currentLang;
   }, [currentLang]);
 
-  useEffect(() => {
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        headerRef.current &&
-        !headerRef.current.contains(event.target as Node)
-      ) {
-        setOpenDropdown(null);
-        setMobileMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenDropdown(null);
-        setMobileMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
+  useClickOutside(
+    headerRef,
+    () => {
+      setOpenDropdown(null);
+      setMobileMenuOpen(false);
+    },
+    { enabled: openDropdown !== null || mobileMenuOpen },
+  );
 
   const handleLanguageChange = (lang: Locale) => {
     void i18n.changeLanguage(lang);

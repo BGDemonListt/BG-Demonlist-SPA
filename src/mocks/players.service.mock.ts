@@ -24,7 +24,7 @@ export async function mockFetchPlayers(
 
   const normalizedQuery = name.trim().toLowerCase();
 
-  const filtered = MOCK_PLAYERS.filter((player) => {
+  const rankedPool = MOCK_PLAYERS.filter((player) => {
     if (player.points <= 0 || player.position === null) {
       return false;
     }
@@ -33,18 +33,25 @@ export async function mockFetchPlayers(
       return false;
     }
 
-    if (normalizedQuery && !player.name.toLowerCase().includes(normalizedQuery)) {
-      return false;
-    }
-
     return true;
-  }).sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999));
+  })
+    .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999))
+    .map((player, idx) => ({
+      ...toPlayerSummary(player),
+      position: region ? idx + 1 : player.position,
+    }));
+
+  const filtered = normalizedQuery
+    ? rankedPool.filter((player) =>
+        player.name.toLowerCase().includes(normalizedQuery),
+      )
+    : rankedPool;
 
   const safePage = Math.max(1, page);
   const totalElements = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
   const start = (safePage - 1) * pageSize;
-  const content = filtered.slice(start, start + pageSize).map(toPlayerSummary);
+  const content = filtered.slice(start, start + pageSize);
 
   return {
     content,

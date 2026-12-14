@@ -8,8 +8,6 @@ export interface IBulgariaMapPath {
   d: string;
 }
 
-export const BULGARIA_MAP_VIEWBOX = { width: 560, height: 364 } as const;
-
 export const BULGARIA_MAP_PATHS: IBulgariaMapPath[] = [
   {
     id: 'Vector',

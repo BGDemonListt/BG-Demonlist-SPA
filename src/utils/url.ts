@@ -9,3 +9,8 @@ export function getSafeRedirectPath(
   }
   return trimmed;
 }
+
+export function parsePageParam(raw: string | null): number {
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+}

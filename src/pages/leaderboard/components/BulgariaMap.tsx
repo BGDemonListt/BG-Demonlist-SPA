@@ -2,8 +2,9 @@ import { MapPin, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
-import { BulgarianRegion, Locale, type IRegion } from '../../../types';
-import { BULGARIA_MAP_PATHS } from '../data/bulgariaMapPaths';
+import { BulgarianRegion, type IRegion } from '../../../types';
+import { getRegionDisplayName } from '../../../utils';
+import { BULGARIA_MAP_PATHS } from './bulgariaMapPaths';
 
 interface BulgariaMapProps {
   regions: IRegion[];
@@ -20,8 +21,6 @@ export function BulgariaMap({
   const [hoveredRegion, setHoveredRegion] = useState<BulgarianRegion | null>(
     null,
   );
-
-  const isBg = !i18n.language?.toLowerCase().startsWith(Locale.EN);
 
   const regionMap = useMemo(() => {
     const map = new Map<BulgarianRegion, IRegion>();
@@ -54,7 +53,7 @@ export function BulgariaMap({
 
   const getRegionLabel = (region: IRegion | null) => {
     if (!region) return t('leaderboard.allBulgaria');
-    return isBg ? region.nameBg : region.name;
+    return getRegionDisplayName(region, i18n.language);
   };
 
   const handleRegionClick = (region: BulgarianRegion) => {

@@ -1,5 +1,4 @@
 import { Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import Button from '../../components/button/Button';
@@ -10,8 +9,9 @@ import Skeleton from '../../components/skeleton/Skeleton';
 import { PLAYERS_PAGE_SIZE } from '../../constants';
 import { useFetchPlayers } from '../../hooks/players/useFetchPlayers';
 import { useFetchRegions } from '../../hooks/players/useFetchRegions';
+import { useDebouncedUrlSearch } from '../../hooks/useDebouncedUrlSearch';
 import { BulgarianRegion } from '../../types';
-import { cn } from '../../utils';
+import { cn, parsePageParam } from '../../utils';
 import BulgariaMap from './components/BulgariaMap';
 import PlayerRow from './components/PlayerRow';
 import RegionDropdown from './components/RegionDropdown';
@@ -25,70 +25,23 @@ function parseRegion(raw: string | null): BulgarianRegion | null {
   return null;
 }
 
-function parsePage(raw: string | null): number {
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
-}
-
 export function Leaderboard() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const selectedRegion = parseRegion(searchParams.get('region'));
-  const currentPage = parsePage(searchParams.get('page'));
+  const currentPage = parsePageParam(searchParams.get('page'));
   const urlSearch = searchParams.get('search') ?? '';
 
-  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
-  const [searchInput, setSearchInput] = useState(urlSearch);
-  const searchDebounceRef = useRef<number | null>(null);
-
-  if (prevUrlSearch !== urlSearch) {
-    setPrevUrlSearch(urlSearch);
-    setSearchInput(urlSearch);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (searchDebounceRef.current !== null) {
-        window.clearTimeout(searchDebounceRef.current);
-      }
-    };
-  }, []);
-
-  const updateSearchInUrl = (value: string) => {
-    const trimmed = value.trim();
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (trimmed) {
-          next.set('search', trimmed);
-        } else {
-          next.delete('search');
-        }
-        next.delete('page');
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  const handleSearchChange = (value: string) => {
-    setSearchInput(value);
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    searchDebounceRef.current = window.setTimeout(() => {
-      updateSearchInUrl(value);
-    }, 250);
-  };
-
-  const handleClearSearch = () => {
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    setSearchInput('');
-    updateSearchInUrl('');
-  };
+  const {
+    inputValue: searchInput,
+    handleChange: handleSearchChange,
+    handleClear: handleClearSearch,
+    resetLocal: resetSearchLocal,
+  } = useDebouncedUrlSearch({
+    urlValue: urlSearch,
+    setSearchParams,
+  });
 
   const handleRegionChange = (region: BulgarianRegion | null) => {
     setSearchParams((prev) => {
@@ -104,10 +57,7 @@ export function Leaderboard() {
   };
 
   const handleResetFilters = () => {
-    if (searchDebounceRef.current !== null) {
-      window.clearTimeout(searchDebounceRef.current);
-    }
-    setSearchInput('');
+    resetSearchLocal();
     setSearchParams({});
   };
 
@@ -121,6 +71,7 @@ export function Leaderboard() {
       }
       return next;
     });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const { data: regions = [] } = useFetchRegions();
@@ -215,10 +166,12 @@ export function Leaderboard() {
                 )}
               >
                 {players.map((player, index) => {
-                  const displayRank = selectedRegion
-                    ? (currentPage - 1) * PLAYERS_PAGE_SIZE + index + 1
-                    : (player.position ??
-                      (currentPage - 1) * PLAYERS_PAGE_SIZE + index + 1);
+                  const fallbackRank =
+                    (currentPage - 1) * PLAYERS_PAGE_SIZE + index + 1;
+                  const displayRank =
+                    selectedRegion && !urlSearch
+                      ? fallbackRank
+                      : (player.position ?? fallbackRank);
                   return (
                     <PlayerRow
                       key={player.id}

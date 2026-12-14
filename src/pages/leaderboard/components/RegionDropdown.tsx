@@ -1,9 +1,10 @@
 import { ChevronDown, Filter, Globe } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
-import { BulgarianRegion, Locale, type IRegion } from '../../../types';
-import { cn } from '../../../utils';
+import { useClickOutside } from '../../../hooks/browser/useClickOutside';
+import { BulgarianRegion, type IRegion } from '../../../types';
+import { cn, getRegionDisplayName } from '../../../utils';
 
 interface RegionDropdownProps {
   regions: IRegion[];
@@ -20,36 +21,14 @@ export function RegionDropdown({
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const isBg = !i18n.language?.toLowerCase().startsWith(Locale.EN);
   const activeRegion = selectedRegion
     ? regions.find((r) => r.code === selectedRegion) ?? null
     : null;
 
-  useEffect(() => {
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
+  useClickOutside(containerRef, () => setIsOpen(false), { enabled: isOpen });
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  const getLabel = (region: IRegion) => (isBg ? region.nameBg : region.name);
+  const getLabel = (region: IRegion) =>
+    getRegionDisplayName(region, i18n.language);
 
   return (
     <div ref={containerRef} className="relative">
