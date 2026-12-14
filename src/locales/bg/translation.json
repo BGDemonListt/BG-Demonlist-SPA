@@ -83,6 +83,106 @@
     "emptyDescription": "Опитай с друго име или избери друга област от картата.",
     "clearFilters": "Изчисти филтрите"
   },
+  "profile": {
+    "memberSince": "Член от:",
+    "memberSinceYear": "{{year}} г.",
+    "stats": {
+      "rank": "Топ",
+      "points": "Точки",
+      "hardestDemon": "Най-трудно ниво минато",
+      "completedLevels": "Минати нива",
+      "completedWithFvs": "{{count}} ({{fvs}} FVs)"
+    },
+    "badgesTitle": "Значки",
+    "noBadges": "Този играч все още няма спечелени значки.",
+    "completedTitle": "Минати нива",
+    "noCompletedInTier": "Няма минати нива в тази категория",
+    "noCompletedInTierDescription": "Играчът все още няма приети рекорди в избраната категория.",
+    "notFoundTitle": "Играчът не е намерен",
+    "notFoundDescription": "Този профил не съществува или е бил премахнат от класацията.",
+    "backToLeaderboard": "Обратно към класацията"
+  },
+  "settings": {
+    "title": "Настройки на профила",
+    "usernameAction": "Псевдоним: {{name}}",
+    "regionAction": "Област: {{region}}",
+    "regionUnset": "Не е избрана",
+    "passwordAction": "Промяна на паролата",
+    "save": "Запази",
+    "cancel": "Отказ",
+    "close": "Затвори",
+    "nameUpdated": "Псевдонимът е обновен успешно!",
+    "regionUpdated": "Областта е обновена успешно!",
+    "modals": {
+      "editNameTitle": "Промяна на псевдонима",
+      "newNameLabel": "Нов псевдоним",
+      "editRegionTitle": "Избор на област",
+      "searchRegionPlaceholder": "Потърси област...",
+      "changePasswordTitle": "Промяна на паролата",
+      "passwordDescription": "Ще изпратим защитен линк за смяна на паролата на твоя имейл адрес ({{email}}).",
+      "sendResetLink": "Изпрати линк за смяна"
+    },
+    "validation": {
+      "regionRequired": "Моля, избери област."
+    },
+    "discordTitle": "Discord акаунт",
+    "discordDescription": "Свържи своя Discord акаунт за по-бърза верификация и синхронизация на роли.",
+    "discordLinkedAs": "Свързан като {{username}}",
+    "linkDiscord": "Свържи Discord",
+    "unlinkDiscord": "Разкачи",
+    "discordUnlinked": "Discord акаунтът беше разкачен.",
+    "claimTitle": "Заявка за съществуващ профил",
+    "claimDescription": "Ако вече имаш записи в класацията без свързан акаунт, избери профила си и изпрати заявка към админите.",
+    "claimSelectPlaceholder": "Избери профил на играч...",
+    "claimSubmit": "Заяви профил",
+    "claimSubmitted": "Заявката за профил е изпратена за преглед!",
+    "claimForPlayer": "Заявен профил: {{name}}",
+    "claimStatus": {
+      "pending": "В процес на преглед",
+      "approved": "Одобрена",
+      "rejected": "Отхвърлена"
+    },
+    "recordStatusTitle": "Статус на рекорди",
+    "recordNumber": "Рекорд #{{number}}",
+    "recordStatus": {
+      "accepted": "Одобрен",
+      "rejected": "Отхвърлен",
+      "pending": "Изпратен"
+    },
+    "noRecordsTitle": "Все още нямаш подадени рекорди",
+    "noRecordsDescription": "Подай първия си рекорд и проследи статуса на проверката му тук."
+  },
+  "submitRecord": {
+    "title": "Добави рекорд",
+    "unclaimedNotice": "Акаунтът ти все още няма свързан профил в класацията. Ако вече имаш записи в BGDL, можеш да заявиш профила си от",
+    "levelLabel": "Ниво",
+    "levelHelp": "Нивото, на което е постигнат рекордът. Приемат се само нива, които присъстват в BGDL списъка. Legacy нивата не се приемат.",
+    "selectDemonPlaceholder": "Натисни за да избереш ниво",
+    "searchDemonPlaceholder": "Потърси по име, автор, позиция или ID...",
+    "loadingDemons": "Зареждане на нивата...",
+    "noDemonsMatch": "Няма намерени нива.",
+    "videoLabel": "Видео доказателство",
+    "videoHelp": "Видео доказателство за рекорда. Линкът трябва да води към пълно видео без прекъсвания. Ако рекордът е постигнат по време на стрийм, можеш да предоставиш линк към записа на стрийма.",
+    "videoPlaceholder": "например https://www.youtube.com/watch?v=CSFiYW2dnM4",
+    "rawFootageLabel": "Raw footage",
+    "rawFootageHelp": "Нередактиран запис от опита, качен в платформа без компресия (например Google Drive). По изключение може да бъде приет и VOD от стрийм. Ако видеото съдържа лична информация (например имена или разговори), тя ще бъде третирана като поверителна и няма да бъде споделяна извън екипа на BGDL.",
+    "rawFootagePlaceholder": "https://drive.google.com/file/d/.../view?usp=sharing",
+    "notesLabel": "Допълнителни бележки",
+    "notesHelp": "Допълнителна информация към рекорда (по желание), например особености при опита или уточнения към видеото.",
+    "notesPlaceholder": "напр. 240Hz, click-ове включени, линк към timecode...",
+    "rulesPrefix": "Потвърждавам, че рекордът е постигнат с 100% completion без използване на забранени модификации и че предоставеното видео отговаря на",
+    "rulesLinkText": "правилата на BGDL",
+    "rulesSuffix": "и представлява валидно доказателство за рекорда.",
+    "submitButton": "Добави рекорд",
+    "successToast": "Рекордът беше подаден успешно за преглед!",
+    "validation": {
+      "demonRequired": "Моля, избери ниво от списъка.",
+      "videoRequired": "Линкът към видео доказателството е задължителен.",
+      "invalidUrl": "Моля, въведи валиден URL адрес (започващ с http:// или https://).",
+      "notesMax": "Бележките могат да бъдат най-много 500 символа.",
+      "rulesRequired": "Трябва да потвърдиш, че рекордът отговаря на правилата на BGDL."
+    }
+  },
   "rules": {
     "pageTitle": "Правила и насоки на BGDL",
     "introText": "Тази секция описва правилата, по които BGDL обработва рекорди и позициониране на нива в Demon List-а. Насоките могат да се променят с времето и всички промени влизат в сила веднага след публикуването им. Ако имаш въпроси или нещо не ти е ясно, можеш да се свържеш с екипа на BGDL за уточнение.",

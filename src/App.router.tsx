@@ -18,7 +18,10 @@ import Home from './pages/home/Home';
 import Leaderboard from './pages/leaderboard/Leaderboard';
 import LevelDetail from './pages/level-detail/LevelDetail';
 import NotFound from './pages/not-found/NotFound';
+import Profile from './pages/profile/Profile';
+import ProfileSettings from './pages/profile-settings/ProfileSettings';
 import Rules from './pages/rules/Rules';
+import SubmitRecord from './pages/submit-record/SubmitRecord';
 import { RoutePage } from './types';
 
 export const router = createBrowserRouter(
@@ -28,6 +31,7 @@ export const router = createBrowserRouter(
       <Route path={RoutePage.DEMON_LIST} element={<DemonList />} />
       <Route path={RoutePage.LEVEL_DETAIL} element={<LevelDetail />} />
       <Route path={RoutePage.LEADERBOARD} element={<Leaderboard />} />
+      <Route path={RoutePage.PLAYER_PROFILE} element={<Profile />} />
       <Route path={RoutePage.RULES} element={<Rules />} />
 
       {/* Guest-only auth pages */}
@@ -43,8 +47,13 @@ export const router = createBrowserRouter(
       />
       <Route path={RoutePage.PROCESS_OAUTH2} element={<ProcessOAuth2 />} />
 
-      {/* Authenticated OAuth callbacks */}
+      {/* Authenticated user pages & OAuth callbacks */}
       <Route element={<ProtectedRoute />}>
+        <Route
+          path={RoutePage.PROFILE_SETTINGS}
+          element={<ProfileSettings />}
+        />
+        <Route path={RoutePage.SUBMIT_RECORD} element={<SubmitRecord />} />
         <Route
           path={RoutePage.PROCESS_DISCORD_LINK}
           element={<ProcessDiscordLink />}

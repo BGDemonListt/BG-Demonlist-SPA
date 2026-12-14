@@ -83,6 +83,106 @@
     "emptyDescription": "Try another player name or pick a different region on the map.",
     "clearFilters": "Clear filters"
   },
+  "profile": {
+    "memberSince": "Member since:",
+    "memberSinceYear": "{{year}}",
+    "stats": {
+      "rank": "Rank",
+      "points": "Points",
+      "hardestDemon": "Hardest completed",
+      "completedLevels": "Completed levels",
+      "completedWithFvs": "{{count}} ({{fvs}} FVs)"
+    },
+    "badgesTitle": "Badges",
+    "noBadges": "This player has not earned any badges yet.",
+    "completedTitle": "Completed Levels",
+    "noCompletedInTier": "No completed levels in this tier",
+    "noCompletedInTierDescription": "This player does not have any accepted completions in the selected tier yet.",
+    "notFoundTitle": "Player not found",
+    "notFoundDescription": "This player profile does not exist or has been removed from the leaderboard.",
+    "backToLeaderboard": "Back to Leaderboard"
+  },
+  "settings": {
+    "title": "Profile Settings",
+    "usernameAction": "Username: {{name}}",
+    "regionAction": "Region: {{region}}",
+    "regionUnset": "Not set",
+    "passwordAction": "Change Password",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "nameUpdated": "Username updated successfully!",
+    "regionUpdated": "Region updated successfully!",
+    "modals": {
+      "editNameTitle": "Update Username",
+      "newNameLabel": "New username",
+      "editRegionTitle": "Select Region",
+      "searchRegionPlaceholder": "Search region...",
+      "changePasswordTitle": "Change Password",
+      "passwordDescription": "We will send a secure password reset link to your email address ({{email}}).",
+      "sendResetLink": "Send Reset Link"
+    },
+    "validation": {
+      "regionRequired": "Please select a region."
+    },
+    "discordTitle": "Discord Account",
+    "discordDescription": "Link your Discord account for faster verification and community role sync.",
+    "discordLinkedAs": "Linked as {{username}}",
+    "linkDiscord": "Link Discord",
+    "unlinkDiscord": "Unlink",
+    "discordUnlinked": "Discord account has been unlinked.",
+    "claimTitle": "Claim Existing Player Profile",
+    "claimDescription": "If you already have records on the leaderboard without a linked account, select your profile to request a claim.",
+    "claimSelectPlaceholder": "Select a player profile...",
+    "claimSubmit": "Request Claim",
+    "claimSubmitted": "Player claim request submitted for review!",
+    "claimForPlayer": "Claimed profile: {{name}}",
+    "claimStatus": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "recordStatusTitle": "Record Status",
+    "recordNumber": "Record #{{number}}",
+    "recordStatus": {
+      "accepted": "Approved",
+      "rejected": "Rejected",
+      "pending": "Submitted"
+    },
+    "noRecordsTitle": "No submitted records yet",
+    "noRecordsDescription": "Submit your first completion record and track its review status here."
+  },
+  "submitRecord": {
+    "title": "Submit Record",
+    "unclaimedNotice": "Your account is not linked to an existing leaderboard profile yet. If you already have records on BGDL, you can claim your profile in",
+    "levelLabel": "Level",
+    "levelHelp": "The level on which the record was achieved. Only levels currently placed on the BGDL list are accepted. Legacy levels are not accepted.",
+    "selectDemonPlaceholder": "Click to select a level",
+    "searchDemonPlaceholder": "Search by name, creator, rank, or ID...",
+    "loadingDemons": "Loading levels...",
+    "noDemonsMatch": "No matching levels found.",
+    "videoLabel": "Video Proof",
+    "videoHelp": "Full uninterrupted video proof of the completion. If the record was achieved during a livestream, you may provide a link to the stream VOD.",
+    "videoPlaceholder": "e.g. https://www.youtube.com/watch?v=CSFiYW2dnM4",
+    "rawFootageLabel": "Raw Footage",
+    "rawFootageHelp": "Unedited recording of the attempt uploaded to an uncompressed host (e.g. Google Drive). Stream VODs may be accepted as an exception. Any personal information in the video will remain strictly confidential within the BGDL staff team.",
+    "rawFootagePlaceholder": "https://drive.google.com/file/d/.../view?usp=sharing",
+    "notesLabel": "Additional Notes",
+    "notesHelp": "Optional extra context for reviewers, such as setup details, FPS/bypass info, or timestamps.",
+    "notesPlaceholder": "e.g. 240Hz, clicks audible, timestamp notes...",
+    "rulesPrefix": "I confirm that this record was achieved with 100% completion without disallowed modifications and that the provided video follows the",
+    "rulesLinkText": "BGDL rules",
+    "rulesSuffix": "and constitutes valid proof for this record.",
+    "submitButton": "Submit Record",
+    "successToast": "Record submitted successfully for review!",
+    "validation": {
+      "demonRequired": "Please select a level from the list.",
+      "videoRequired": "A video proof URL is required.",
+      "invalidUrl": "Please enter a valid URL starting with http:// or https://.",
+      "notesMax": "Additional notes cannot exceed 500 characters.",
+      "rulesRequired": "You must confirm that the record follows the BGDL rules."
+    }
+  },
   "rules": {
     "pageTitle": "BGDL Rules & Guidelines",
     "introText": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List. Guidelines may evolve over time and any updates take effect immediately upon publication. If you have questions or need clarification, feel free to contact the BGDL staff team.",
