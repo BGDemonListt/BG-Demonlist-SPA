@@ -131,6 +131,14 @@ export function Header() {
               {t('nav.leaderboard')}
             </NavLink>
 
+            <NavLink
+              to={RoutePage.CALCULATOR}
+              onClick={closeAllMenus}
+              className={navLinkClass}
+            >
+              {t('nav.calculator')}
+            </NavLink>
+
             {/* Challenges Dropdown */}
             <div className="relative flex items-center">
               <button

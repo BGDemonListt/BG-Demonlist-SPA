@@ -14,6 +14,7 @@ import ProcessDiscordLink from './pages/auth/process-discord-link/ProcessDiscord
 import ProcessOAuth2 from './pages/auth/process-oauth2/ProcessOAuth2';
 import Register from './pages/auth/register/Register';
 import DemonList from './pages/demon-list/DemonList';
+import Calculator from './pages/calculator/Calculator';
 import Home from './pages/home/Home';
 import Leaderboard from './pages/leaderboard/Leaderboard';
 import LevelDetail from './pages/level-detail/LevelDetail';
@@ -28,6 +29,7 @@ export const router = createBrowserRouter(
       <Route path={RoutePage.DEMON_LIST} element={<DemonList />} />
       <Route path={RoutePage.LEVEL_DETAIL} element={<LevelDetail />} />
       <Route path={RoutePage.LEADERBOARD} element={<Leaderboard />} />
+      <Route path={RoutePage.CALCULATOR} element={<Calculator />} />
       <Route path={RoutePage.RULES} element={<Rules />} />
 
       {/* Guest-only auth pages */}

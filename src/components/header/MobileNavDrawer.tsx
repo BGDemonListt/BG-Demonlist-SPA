@@ -58,6 +58,14 @@ export function MobileNavDrawer({
           {t('nav.leaderboard')}
         </NavLink>
 
+        <NavLink
+          to={RoutePage.CALCULATOR}
+          onClick={onClose}
+          className={mobileNavClass}
+        >
+          {t('nav.calculator')}
+        </NavLink>
+
         <div className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wider text-text-gray">
           {t('nav.challenges')}
         </div>
