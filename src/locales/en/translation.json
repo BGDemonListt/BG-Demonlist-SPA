@@ -175,6 +175,7 @@
     "rulesSuffix": "and constitutes valid proof for this record.",
     "submitButton": "Submit Record",
     "successToast": "Record submitted successfully for review!",
+    "missingPlayerError": "Your account does not have a linked player profile yet. Claim or link a player in Settings.",
     "validation": {
       "demonRequired": "Please select a level from the list.",
       "videoRequired": "A video proof URL is required.",

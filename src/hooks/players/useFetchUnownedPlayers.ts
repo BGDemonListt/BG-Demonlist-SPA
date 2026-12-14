@@ -11,6 +11,7 @@ const fetchUnownedPlayers = async (): Promise<IPlayerSummary[]> => {
     return mockFetchUnownedPlayers();
   }
 
+  // Planned backend endpoint (see backend_gaps.md P1-4)
   const response = await axiosInstance.get<IPlayerSummary[]>(
     '/api/v1/players/unowned',
   );

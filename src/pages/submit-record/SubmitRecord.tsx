@@ -8,6 +8,7 @@ import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
 import { Checkbox, TextArea, TextInput } from '../../components/form-inputs';
 import SectionBanner from '../../components/section-banner/SectionBanner';
+import { FEATURE_FLAGS } from '../../constants';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useCreateRecord } from '../../hooks/records/useCreateRecord';
@@ -69,6 +70,10 @@ export function SubmitRecord() {
 
   const onSubmit = async (values: SubmitRecordFormValues) => {
     if (!user) return;
+    if (!FEATURE_FLAGS.USE_MOCK_API && !user.playerId) {
+      emitToast(t('submitRecord.missingPlayerError'), 'error');
+      return;
+    }
     try {
       await createRecord.mutateAsync({
         playerId: user.playerId ?? user.id,

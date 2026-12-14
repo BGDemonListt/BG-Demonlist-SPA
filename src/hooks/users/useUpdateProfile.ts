@@ -7,16 +7,22 @@ import { FETCH_ME_QUERY_KEY } from '../auth/useFetchMe';
 import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
 import { FETCH_PLAYERS_QUERY_KEY } from '../players/useFetchPlayers';
 
-const updateProfileRequest = async (
-  payload: IProfileUpdateRequest,
-): Promise<IPublicUser> => {
+export interface IUpdateProfileMutationVariables {
+  userId: string;
+  data: IProfileUpdateRequest;
+}
+
+const updateProfileRequest = async ({
+  userId,
+  data,
+}: IUpdateProfileMutationVariables): Promise<IPublicUser> => {
   if (FEATURE_FLAGS.USE_MOCK_API) {
-    return mockUpdateProfile(payload);
+    return mockUpdateProfile(data);
   }
 
   const response = await axiosInstance.patch<IPublicUser>(
-    '/api/v1/users/profile',
-    payload,
+    `/api/v1/users/${userId}/profile`,
+    data,
   );
   return response.data;
 };
@@ -24,7 +30,7 @@ const updateProfileRequest = async (
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<IPublicUser, Error, IProfileUpdateRequest>({
+  return useMutation<IPublicUser, Error, IUpdateProfileMutationVariables>({
     mutationFn: updateProfileRequest,
     onSuccess: (updatedUser) => {
       queryClient.invalidateQueries({ queryKey: [FETCH_ME_QUERY_KEY] });

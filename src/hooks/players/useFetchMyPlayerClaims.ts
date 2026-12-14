@@ -13,6 +13,7 @@ const fetchMyPlayerClaims = async (
     return mockFetchMyPlayerClaims(userId);
   }
 
+  // Planned backend endpoint (see backend_gaps.md P1-4)
   const response = await axiosInstance.get<IPlayerClaimRequest[]>(
     '/api/v1/player-claims/me',
   );

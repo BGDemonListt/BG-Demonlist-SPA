@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Check, KeyRound, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../components/button/Button';
+import FormErrorWrapper from '../../../components/form-error-wrapper/FormErrorWrapper';
 import { TextInput } from '../../../components/form-inputs';
 import Modal from '../../../components/modal/Modal';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
@@ -13,7 +14,6 @@ import { useForgotPassword } from '../../../hooks/auth/useForgotPassword';
 import { useUpdateProfile } from '../../../hooks/users/useUpdateProfile';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import {
-  BulgarianRegion,
   RoutePage,
   type IPublicUser,
   type IRegion,
@@ -26,7 +26,9 @@ import {
 } from '../../../utils';
 import {
   createUpdateNameSchema,
+  createUpdateRegionSchema,
   type UpdateNameFormValues,
+  type UpdateRegionFormValues,
 } from '../../../validations';
 
 export type ActiveSettingsModal = 'name' | 'region' | 'password' | null;
@@ -60,7 +62,10 @@ function EditNameModal({
 
   const onSubmit = async (values: UpdateNameFormValues) => {
     try {
-      await updateProfile.mutateAsync({ name: values.name.trim() });
+      await updateProfile.mutateAsync({
+        userId: user.id,
+        data: { name: values.name.trim() },
+      });
       emitToast(t('settings.nameUpdated'), 'success');
       onClose();
     } catch (error) {
@@ -107,10 +112,19 @@ function EditRegionModal({
   const { t, i18n } = useTranslation();
   const { emitToast } = useToastNotification();
   const updateProfile = useUpdateProfile();
-  const [selected, setSelected] = useState<BulgarianRegion | null>(
-    user.region ?? null,
-  );
   const [query, setQuery] = useState('');
+
+  const {
+    control,
+    setValue,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<UpdateRegionFormValues>({
+    resolver: zodResolver(createUpdateRegionSchema(t)),
+    defaultValues: { region: user.region ?? undefined },
+  });
+
+  const selected = useWatch({ control, name: 'region' });
 
   const filteredRegions = regions.filter((region) => {
     const q = query.trim().toLowerCase();
@@ -121,10 +135,12 @@ function EditRegionModal({
     );
   });
 
-  const handleSave = async () => {
-    if (!selected) return;
+  const onSubmit = async (values: UpdateRegionFormValues) => {
     try {
-      await updateProfile.mutateAsync({ region: selected });
+      await updateProfile.mutateAsync({
+        userId: user.id,
+        data: { region: values.region },
+      });
       emitToast(t('settings.regionUpdated'), 'success');
       onClose();
     } catch (error) {
@@ -135,7 +151,7 @@ function EditRegionModal({
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
       <TextInput
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -143,49 +159,51 @@ function EditRegionModal({
         aria-label={t('settings.modals.searchRegionPlaceholder')}
       />
 
-      <div className="max-h-[280px] overflow-y-auto rounded-xl border border-box-outline bg-content-box p-1.5 flex flex-col gap-1">
-        {filteredRegions.map((region) => {
-          const isSelected = selected === region.code;
-          return (
-            <button
-              key={region.code}
-              type="button"
-              onClick={() => setSelected(region.code)}
-              className={cn(
-                'w-full px-3 py-2.5 rounded-lg text-sm font-medium flex items-center justify-between gap-3 transition-colors cursor-pointer text-left',
-                isSelected
-                  ? 'bg-box-red text-red'
-                  : 'text-white hover:bg-highlight-box',
-              )}
-            >
-              <span className="flex items-center gap-3 min-w-0">
-                <RegionFlag region={region} size="sm" />
-                <span className="truncate">
-                  {getRegionDisplayName(region, i18n.language)}
+      <FormErrorWrapper error={errors.region?.message}>
+        <div className="max-h-[280px] overflow-y-auto rounded-xl border border-box-outline bg-content-box p-1.5 flex flex-col gap-1">
+          {filteredRegions.map((region) => {
+            const isSelected = selected === region.code;
+            return (
+              <button
+                key={region.code}
+                type="button"
+                onClick={() =>
+                  setValue('region', region.code, { shouldValidate: true })
+                }
+                className={cn(
+                  'w-full px-3 py-2.5 rounded-lg text-sm font-medium flex items-center justify-between gap-3 transition-colors cursor-pointer text-left',
+                  isSelected
+                    ? 'bg-box-red text-red'
+                    : 'text-white hover:bg-highlight-box',
+                )}
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <RegionFlag region={region} size="sm" />
+                  <span className="truncate">
+                    {getRegionDisplayName(region, i18n.language)}
+                  </span>
                 </span>
-              </span>
-              {isSelected && <Check size={16} className="shrink-0" />}
-            </button>
-          );
-        })}
-      </div>
+                {isSelected && <Check size={16} className="shrink-0" />}
+              </button>
+            );
+          })}
+        </div>
+      </FormErrorWrapper>
 
       <div className="flex items-center justify-end gap-3 pt-1">
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
           {t('settings.cancel')}
         </Button>
         <Button
-          type="button"
+          type="submit"
           variant="primary"
           size="sm"
-          disabled={!selected}
           isLoading={updateProfile.isPending}
-          onClick={handleSave}
         >
           {t('settings.save')}
         </Button>
       </div>
-    </div>
+    </form>
   );
 }
 

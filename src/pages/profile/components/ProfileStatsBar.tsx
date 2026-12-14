@@ -11,7 +11,7 @@ interface ProfileStatsBarProps {
 export function ProfileStatsBar({ player }: ProfileStatsBarProps) {
   const { t } = useTranslation();
 
-  const completedCount = player.completedDemons.length;
+  const completedCount = player.completedDemons?.length ?? 0;
   const fvs = player.firstVictorsCount ?? 0;
 
   return (

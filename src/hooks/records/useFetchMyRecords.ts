@@ -13,6 +13,7 @@ const fetchMyRecords = async (
     return mockFetchMyRecords(playerId);
   }
 
+  // Planned backend endpoint (see backend_gaps.md P0-1)
   const response = await axiosInstance.get<IRecordSubmission[]>(
     '/api/v1/records/me',
   );

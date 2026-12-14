@@ -59,12 +59,16 @@ export function Profile() {
 
   return (
     <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7">
-      <ProfileHeroBanner player={player} isOwnProfile={isOwnProfile} />
+      <ProfileHeroBanner
+        key={player.id}
+        player={player}
+        isOwnProfile={isOwnProfile}
+      />
       <ProfileStatsBar player={player} />
-      <ProfileBadges badges={player.badges} />
+      <ProfileBadges badges={player.badges ?? []} />
       <ProfileCompletedDemons
         key={player.id}
-        completedDemons={player.completedDemons}
+        completedDemons={player.completedDemons ?? []}
       />
     </div>
   );
