@@ -5,6 +5,7 @@ export * from './demons.mock';
 export * from './demons.service.mock';
 export * from './events.mock';
 export * from './players.mock';
+export * from './players.service.mock';
 export * from './records.mock';
 export * from './regions.mock';
 export * from './tags.mock';

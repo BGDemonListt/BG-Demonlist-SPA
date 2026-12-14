@@ -17,6 +17,13 @@ export interface IBadge {
   icon: 'crown' | 'flame' | 'trophy' | 'shield' | 'star' | 'swords' | 'medal';
 }
 
+export interface IFetchPlayersParams {
+  page?: number;
+  name?: string;
+  region?: BulgarianRegion | null;
+  pageSize?: number;
+}
+
 export interface IPlayerSummary {
   id: string;
   name: string;

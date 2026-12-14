@@ -69,6 +69,20 @@
     "notFoundDescription": "This level is not on the BG Demonlist or has been removed.",
     "backToList": "Back to Demon List"
   },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "searchPlaceholder": "Search player",
+    "clearSearch": "Clear search",
+    "allBulgaria": "Bulgaria",
+    "allShort": "All",
+    "selectRegion": "Select region",
+    "resetRegion": "Show all of Bulgaria",
+    "mapAriaLabel": "Interactive map of Bulgarian regions",
+    "pointsUnit": "points",
+    "emptyTitle": "No players found",
+    "emptyDescription": "Try another player name or pick a different region on the map.",
+    "clearFilters": "Clear filters"
+  },
   "rules": {
     "pageTitle": "BGDL Rules & Guidelines",
     "introText": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List. Guidelines may evolve over time and any updates take effect immediately upon publication. If you have questions or need clarification, feel free to contact the BGDL staff team.",
