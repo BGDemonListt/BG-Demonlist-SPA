@@ -5,6 +5,7 @@ export const RoutePage = {
   LEADERBOARD: '/leaderboard',
   PLAYER_PROFILE: '/players/:id',
   RULES: '/rules',
+  CALCULATOR: '/calculator',
   EVENTS: '/events',
   ROULETTE: '/roulette',
   SUBMIT_RECORD: '/submit-record',

@@ -5,6 +5,7 @@
     "challenges": "Challenges",
     "events": "Events",
     "roulette": "Roulette",
+    "calculator": "Calculator",
     "rules": "Rules",
     "adminPanel": "Admin Panel",
     "profile": "Profile",
@@ -182,6 +183,80 @@
       "invalidUrl": "Please enter a valid URL starting with http:// or https://.",
       "notesMax": "Additional notes cannot exceed 500 characters.",
       "rulesRequired": "You must confirm that the record follows the BGDL rules."
+    }
+  },
+  "calculator": {
+    "title": "Profile Calculator",
+    "profileBar": {
+      "customTitle": "Custom Profile Simulation",
+      "customSubtitle": "Add list demons below or load your own or another player's profile to simulate changes.",
+      "simulatingLabel": "Simulating profile",
+      "currentStats": "Current: #{{rank}} · {{points}} pts",
+      "currentStatsUnranked": "Current: Unranked · {{points}} pts",
+      "loadMyProfile": "Load My Profile",
+      "loadingProfile": "Loading profile...",
+      "loadPlayerPlaceholder": "Load a player profile...",
+      "searchPlayerPlaceholder": "Search player by name...",
+      "noPlayersFound": "No players match your search.",
+      "resetToLoaded": "Reset changes",
+      "clearAll": "Start empty",
+      "noLinkedPlayer": "No player profile is linked to your account yet.",
+      "signInHint": "Sign in to load your own profile",
+      "profileLoaded": "Loaded {{name}}'s profile.",
+      "profileLoadError": "Could not load the selected player profile."
+    },
+    "stats": {
+      "projectedPoints": "Projected Points",
+      "projectedRank": "Projected Rank",
+      "completions": "Completions",
+      "hardestDemon": "Hardest Demon",
+      "noChange": "No change",
+      "unranked": "Unranked",
+      "outOfPlayers": "Out of {{total}} ranked players",
+      "topOne": "Top 1 in BGDL!",
+      "sameRank": "Same rank (#{{rank}})",
+      "wasRank": "was #{{rank}}",
+      "ptsBehind": "{{points}} pts behind #{{rank}} {{name}}",
+      "tierBreakdown": "Main {{main}} · Ext {{extended}} · Beg {{beginner}}",
+      "none": "None",
+      "demonMeta": "#{{position}} · {{points}} pts",
+      "newHardest": "New hardest!"
+    },
+    "simulated": {
+      "title": "Simulated Completions",
+      "count": "{{count}}",
+      "filterPlaceholder": "Filter simulated demons...",
+      "emptyTitle": "No demons in simulation",
+      "emptyDescription": "Add demons from the list catalog or load a player profile above to preview projected points and rank.",
+      "emptyFilterDescription": "No simulated demons match your search.",
+      "addedBadge": "Added",
+      "removedNotice": "{{count}} removed from loaded profile",
+      "mockBaselineNote": "Includes {{points}} baseline pts from other list demons in this player's profile.",
+      "removeAria": "Remove {{name}} from simulation",
+      "pointsBadge": "+{{points}} pts"
+    },
+    "catalog": {
+      "title": "Add List Demons",
+      "searchPlaceholder": "Search demon, creator, or #rank...",
+      "clearSearch": "Clear search",
+      "allTiers": "All",
+      "mainTier": "Main",
+      "extendedTier": "Extended",
+      "beginnerTier": "Beginner",
+      "hideAdded": "Hide added",
+      "addButton": "Add",
+      "addedButton": "Added",
+      "removeButton": "Remove",
+      "removedFromProfile": "Removed",
+      "emptyTitle": "No matching demons",
+      "emptyDescription": "Try another search query or switch list tier filters.",
+      "loadingError": "Could not load the demon list."
+    },
+    "standings": {
+      "title": "Projected Leaderboard Position",
+      "youBadge": "Simulated",
+      "customPlayerName": "Simulated Profile",
+      "emptyNote": "Add at least one demon to preview your projected placement on the BGDL leaderboard."
     }
   },
   "rules": {
