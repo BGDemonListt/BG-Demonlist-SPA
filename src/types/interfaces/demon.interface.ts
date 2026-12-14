@@ -1,5 +1,13 @@
-import type { DemonDifficulty, LevelLength } from '../enums';
+import type { DemonDifficulty, LevelLength, ListTier } from '../enums';
 import type { IPlayerSummary } from './player.interface';
+
+export interface IFetchDemonsParams {
+  tier?: ListTier;
+  name?: string;
+  tagIds?: string[];
+  page?: number;
+  pageSize?: number;
+}
 
 export interface ISkillsetTag {
   id: string;

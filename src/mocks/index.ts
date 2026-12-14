@@ -2,6 +2,7 @@ export * from './auth.mock';
 export * from './badges.mock';
 export * from './delay';
 export * from './demons.mock';
+export * from './demons.service.mock';
 export * from './events.mock';
 export * from './players.mock';
 export * from './records.mock';

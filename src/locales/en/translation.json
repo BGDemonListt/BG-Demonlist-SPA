@@ -22,6 +22,53 @@
     "discordSubtitle": "If you want to find people to chat with, get tips, or just talk Geometry Dash — Discord is the place.",
     "joinButton": "Join Server"
   },
+  "demonList": {
+    "title": "Demon List",
+    "searchPlaceholder": "Search level",
+    "clearSearch": "Clear search",
+    "filterButton": "Filter",
+    "filterBySkillset": "Filter by skillset",
+    "clearFilters": "Clear filters",
+    "emptyTitle": "No levels found",
+    "emptyDescription": "Try another level name, switch list tiers, or clear the selected skillset filters.",
+    "tiers": {
+      "ariaLabel": "Demon List tiers",
+      "main": "Main List",
+      "extended": "Extended List",
+      "beginner": "Beginner List"
+    }
+  },
+  "levelDetail": {
+    "stats": {
+      "rank": "Rank",
+      "points": "Points on completion",
+      "victorsCount": "Bulgarian victors",
+      "firstVictor": "First Bulgarian victor"
+    },
+    "info": {
+      "levelId": "Level ID",
+      "copyId": "Copy Level ID",
+      "song": "Song",
+      "length": "Level Length",
+      "createdIn": "Created in",
+      "requirement": "{{percent}}% required"
+    },
+    "copiedId": "Copied level ID {{id}} to clipboard!",
+    "copyFailed": "Could not copy level ID.",
+    "noVideo": "No showcase video available.",
+    "records": {
+      "sectionTitle": "Records",
+      "colRecord": "Record",
+      "colPlayer": "Player",
+      "colCompleted": "Completed",
+      "colVideo": "Video",
+      "emptyTitle": "No accepted records yet",
+      "emptyDescription": "Be the first Bulgarian player to claim an official completion on this demon!"
+    },
+    "notFoundTitle": "Level not found",
+    "notFoundDescription": "This level is not on the BG Demonlist or has been removed.",
+    "backToList": "Back to Demon List"
+  },
   "rules": {
     "pageTitle": "BGDL Rules & Guidelines",
     "introText": "This section describes the rules BGDL follows for verifying record submissions and placing levels on the Demon List. Guidelines may evolve over time and any updates take effect immediately upon publication. If you have questions or need clarification, feel free to contact the BGDL staff team.",

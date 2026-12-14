@@ -1,0 +1,69 @@
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import Card from '../../../components/card/Card';
+import { buildPlayerProfileRoute, type IDemonDetails } from '../../../types';
+import { formatPoints } from '../../../utils';
+
+interface LevelStatsBarProps {
+  demon: IDemonDetails;
+}
+
+export function LevelStatsBar({ demon }: LevelStatsBarProps) {
+  const { t } = useTranslation();
+  const victors = demon.victors ?? [];
+  const firstVictor = victors[0]?.player ?? null;
+
+  return (
+    <Card
+      variant="box"
+      className="px-6 sm:px-10 py-6 sm:py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center"
+    >
+      <div className="flex flex-col items-center justify-center gap-1.5">
+        <span className="text-xs sm:text-sm font-light text-white/90">
+          {t('levelDetail.stats.rank')}
+        </span>
+        <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red">
+          #{demon.position}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center justify-center gap-1.5">
+        <span className="text-xs sm:text-sm font-light text-white/90">
+          {t('levelDetail.stats.points')}
+        </span>
+        <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red">
+          {formatPoints(demon.points)}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center justify-center gap-1.5">
+        <span className="text-xs sm:text-sm font-light text-white/90">
+          {t('levelDetail.stats.victorsCount')}
+        </span>
+        <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red">
+          {victors.length}
+        </span>
+      </div>
+
+      <div className="flex flex-col items-center justify-center gap-1.5 min-w-0">
+        <span className="text-xs sm:text-sm font-light text-white/90">
+          {t('levelDetail.stats.firstVictor')}
+        </span>
+        {firstVictor ? (
+          <Link
+            to={buildPlayerProfileRoute(firstVictor.id)}
+            className="text-2xl sm:text-[32px] font-semibold leading-8 text-red hover:underline truncate max-w-full"
+          >
+            {firstVictor.name}
+          </Link>
+        ) : (
+          <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-text-gray">
+            —
+          </span>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+export default LevelStatsBar;

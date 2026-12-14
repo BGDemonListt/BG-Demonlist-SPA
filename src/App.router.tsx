@@ -13,7 +13,9 @@ import Login from './pages/auth/login/Login';
 import ProcessDiscordLink from './pages/auth/process-discord-link/ProcessDiscordLink';
 import ProcessOAuth2 from './pages/auth/process-oauth2/ProcessOAuth2';
 import Register from './pages/auth/register/Register';
+import DemonList from './pages/demon-list/DemonList';
 import Home from './pages/home/Home';
+import LevelDetail from './pages/level-detail/LevelDetail';
 import NotFound from './pages/not-found/NotFound';
 import Rules from './pages/rules/Rules';
 import { RoutePage } from './types';
@@ -22,6 +24,8 @@ export const router = createBrowserRouter(
   createRoutesFromChildren(
     <Route path={RoutePage.HOME} element={<App />}>
       <Route index element={<Home />} />
+      <Route path={RoutePage.DEMON_LIST} element={<DemonList />} />
+      <Route path={RoutePage.LEVEL_DETAIL} element={<LevelDetail />} />
       <Route path={RoutePage.RULES} element={<Rules />} />
 
       {/* Guest-only auth pages */}

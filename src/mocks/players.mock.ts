@@ -1,9 +1,10 @@
 import { BulgarianRegion, type IPlayerDetails, type IPlayerSummary } from '../types';
+import { demonDetailsToSummary } from '../utils';
 import { MOCK_BADGES } from './badges.mock';
-import { MOCK_DEMONS, toDemonSummary } from './demons.mock';
+import { MOCK_DEMONS } from './demons.mock';
 import { REGION_BY_CODE } from './regions.mock';
 
-const demonSummaries = MOCK_DEMONS.map(toDemonSummary);
+const demonSummaries = MOCK_DEMONS.map(demonDetailsToSummary);
 const byId = (id: string) => demonSummaries.find((d) => d.id === id)!;
 
 export const MOCK_PLAYERS: IPlayerDetails[] = [

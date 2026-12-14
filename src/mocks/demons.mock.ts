@@ -1,4 +1,4 @@
-import { DemonDifficulty, LevelLength, type IDemonDetails, type IDemonSummary } from '../types';
+import { DemonDifficulty, LevelLength, type IDemonDetails } from '../types';
 import { TAG_BY_ID } from './tags.mock';
 
 export const MOCK_DEMONS: IDemonDetails[] = [
@@ -336,16 +336,3 @@ export const MOCK_DEMONS: IDemonDetails[] = [
   },
 ];
 
-export function toDemonSummary(demon: IDemonDetails): IDemonSummary {
-  return {
-    id: demon.id,
-    levelId: demon.levelId,
-    name: demon.levelTitle,
-    position: demon.position,
-    points: demon.points,
-    creator: demon.creatorName,
-    youtubeUrl: demon.youtubeUrl,
-    thumbnailUrl: demon.thumbnailUrl,
-    skillsetTags: demon.skillsetTags,
-  };
-}
