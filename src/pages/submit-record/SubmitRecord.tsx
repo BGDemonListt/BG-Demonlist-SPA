@@ -4,16 +4,17 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
-import { Checkbox, TextArea, TextInput } from '../../components/form-inputs';
+import QueryError from '../../components/query-error/QueryError';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import { RoutePage } from '../../types';
 import DemonSelectDropdown from './components/DemonSelectDropdown';
 import FormFieldSection from './components/FormFieldSection';
+import RecordEvidenceFields from './components/RecordEvidenceFields';
 import { useSubmitRecordForm } from './hooks/useSubmitRecordForm';
 
 export function SubmitRecord() {
   const { t } = useTranslation();
-  const { user, demons, isDemonsLoading, isSubmitting, form, onSubmit } =
+  const { user, demons, isDemonsLoading, isDemonsError, retryDemons, isSubmitting, form, onSubmit } =
     useSubmitRecordForm();
   const {
     register,
@@ -52,7 +53,7 @@ export function SubmitRecord() {
             title={t('submitRecord.levelLabel')}
             helpText={t('submitRecord.levelHelp')}
           >
-            <Controller
+            {isDemonsError ? <QueryError onRetry={retryDemons} /> : <Controller
               name="demonId"
               control={control}
               render={({ field }) => (
@@ -64,69 +65,10 @@ export function SubmitRecord() {
                   isLoading={isDemonsLoading}
                 />
               )}
-            />
+            />}
           </FormFieldSection>
 
-          <FormFieldSection
-            title={t('submitRecord.videoLabel')}
-            helpText={t('submitRecord.videoHelp')}
-          >
-            <TextInput
-              type="url"
-              placeholder={t('submitRecord.videoPlaceholder')}
-              aria-label={t('submitRecord.videoLabel')}
-              error={errors.youtubeUrl?.message}
-              className="h-[52px]"
-              {...register('youtubeUrl')}
-            />
-          </FormFieldSection>
-
-          <FormFieldSection
-            title={t('submitRecord.rawFootageLabel')}
-            helpText={t('submitRecord.rawFootageHelp')}
-          >
-            <TextInput
-              type="url"
-              placeholder={t('submitRecord.rawFootagePlaceholder')}
-              aria-label={t('submitRecord.rawFootageLabel')}
-              error={errors.rawFootageUrl?.message}
-              className="h-[52px]"
-              {...register('rawFootageUrl')}
-            />
-          </FormFieldSection>
-
-          <FormFieldSection
-            title={t('submitRecord.notesLabel')}
-            helpText={t('submitRecord.notesHelp')}
-          >
-            <TextArea
-              rows={4}
-              placeholder={t('submitRecord.notesPlaceholder')}
-              aria-label={t('submitRecord.notesLabel')}
-              error={errors.description?.message}
-              {...register('description')}
-            />
-          </FormFieldSection>
-
-          <div className="pt-1">
-            <Checkbox
-              id="acceptedRules"
-              error={errors.acceptedRules?.message}
-              label={
-                <span>
-                  {t('submitRecord.rulesPrefix')}{' '}
-                  <Link
-                    to={RoutePage.RULES}
-                    className="text-blue-400 hover:underline font-medium"
-                  >
-                    {t('submitRecord.rulesLinkText')}
-                  </Link>{' '}
-                  {t('submitRecord.rulesSuffix')}
-                </span>
-              }
-              {...register('acceptedRules')}
-            />
-          </div>
+          <RecordEvidenceFields register={register} errors={errors} />
 
           <div className="flex justify-center pt-1">
             <Button
@@ -134,6 +76,7 @@ export function SubmitRecord() {
               variant="primary"
               size="lg"
               isLoading={isSubmitting}
+              disabled={!user?.playerId || isDemonsLoading || isDemonsError}
               className="min-w-[200px]"
             >
               {t('submitRecord.submitButton')}

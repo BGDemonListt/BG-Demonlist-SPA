@@ -30,3 +30,12 @@ export const AuthProviderType = {
 
 export type AuthProviderType =
   (typeof AuthProviderType)[keyof typeof AuthProviderType];
+
+export const BadgeRule = {
+  MANUAL: 'MANUAL',
+  TOP_PLAYER: 'TOP_PLAYER',
+  TOP_DEMON: 'TOP_DEMON',
+  TEN_MAIN_LIST: 'TEN_MAIN_LIST',
+} as const;
+
+export type BadgeRule = (typeof BadgeRule)[keyof typeof BadgeRule];

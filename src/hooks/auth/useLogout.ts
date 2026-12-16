@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockLogout } from '../../mocks';
-import { FETCH_ME_QUERY_KEY } from './useFetchMe';
+import { clearSession } from '../../lib/session';
 
 const logoutRequest = async (): Promise<void> => {
   if (FEATURE_FLAGS.USE_MOCK_API) {
@@ -19,8 +19,7 @@ export const useLogout = () => {
   return useMutation<void, Error, void>({
     mutationFn: logoutRequest,
     onSuccess: () => {
-      queryClient.setQueryData([FETCH_ME_QUERY_KEY], null);
-      queryClient.invalidateQueries({ queryKey: [FETCH_ME_QUERY_KEY] });
+      clearSession(queryClient);
     },
   });
 };

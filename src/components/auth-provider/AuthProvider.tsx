@@ -3,9 +3,10 @@ import { AuthContext, type AuthContextValue } from '../../contexts/AuthContext';
 import { useFetchMe } from '../../hooks/auth/useFetchMe';
 import { useLogout } from '../../hooks/auth/useLogout';
 import { Role } from '../../types';
+import QueryError from '../query-error/QueryError';
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const { data: session, isLoading, refetch } = useFetchMe();
+  const { data: session, isLoading, isError, refetch } = useFetchMe();
   const { mutateAsync: logoutAsync } = useLogout();
 
   const logout = useCallback(async () => {
@@ -29,6 +30,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     };
   }, [session, isLoading, logout, refreshSession]);
 
+  if (isError) return <QueryError onRetry={() => void refetch()} />;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

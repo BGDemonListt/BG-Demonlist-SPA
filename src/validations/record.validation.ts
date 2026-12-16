@@ -17,14 +17,14 @@ export function createSubmitRecordSchema(t: TFunction) {
       .string()
       .trim()
       .min(1, t('submitRecord.validation.videoRequired'))
+      .max(255, t('submitRecord.validation.urlMax'))
       .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
     rawFootageUrl: z
       .string()
       .trim()
-      .refine(
-        (val) => val === '' || isValidHttpUrl(val),
-        t('submitRecord.validation.invalidUrl'),
-      ),
+      .min(1, t('submitRecord.validation.rawFootageRequired'))
+      .max(255, t('submitRecord.validation.urlMax'))
+      .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
     description: z
       .string()
       .trim()

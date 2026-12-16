@@ -1,5 +1,6 @@
 export * from './auth.mock';
 export * from './badges.mock';
+export * from './community.service.mock';
 export * from './delay';
 export * from './demons.mock';
 export * from './demons.service.mock';
@@ -12,3 +13,9 @@ export * from './records.service.mock';
 export * from './regions.mock';
 export * from './tags.mock';
 export * from './users.mock';
+export * from './claims.service.mock';
+export * from './demon-options.service.mock';
+export * from './demon-records.service.mock';
+export * from './stats.service.mock';
+export * from './oauth.mock';
+export * from './password.mock';

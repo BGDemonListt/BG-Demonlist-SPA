@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockFetchMe } from '../../mocks';
@@ -17,8 +18,9 @@ const fetchMe = async (): Promise<IAuthenticationResponse | null> => {
       { disableErrorLogging: true },
     );
     return response.data;
-  } catch {
-    return null;
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) return null;
+    throw error;
   }
 };
 
@@ -28,5 +30,6 @@ export const useFetchMe = () => {
     queryFn: fetchMe,
     staleTime: 5 * 60 * 1000,
     retry: false,
+    refetchOnWindowFocus: 'always',
   });
 };

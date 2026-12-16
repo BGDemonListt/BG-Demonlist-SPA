@@ -40,7 +40,7 @@ export function ProfileEditModals({
         <EditRegionModal user={user} regions={regions} onClose={onClose} />
       )}
       {activeModal === 'password' && (
-        <ChangePasswordModal user={user} onClose={onClose} />
+        <ChangePasswordModal onClose={onClose} />
       )}
     </Modal>
   );

@@ -16,6 +16,9 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     badgeColor: '#9b59b6',
     startedAt: '2026-11-01T00:00:00Z',
     endsAt: '2026-12-01T23:59:59Z',
+    demonId: null,
+    badgeId: null,
+    active: true,
     progressPercent: 72,
   },
   {
@@ -33,6 +36,9 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     badgeColor: '#f9133e',
     startedAt: '2026-11-01T00:00:00Z',
     endsAt: '2026-12-01T23:59:59Z',
+    demonId: null,
+    badgeId: null,
+    active: true,
     progressPercent: 72,
   },
   {
@@ -49,6 +55,9 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
     badgeLabel: 'HARDEST LEVEL',
     badgeColor: '#eb4f3f',
     startedAt: '2026-10-27T00:00:00Z',
-    endsAt: null,
+    endsAt: '2027-10-27T00:00:00Z',
+    demonId: null,
+    badgeId: null,
+    active: true,
   },
 ];

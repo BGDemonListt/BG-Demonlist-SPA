@@ -16,6 +16,7 @@ import Register from './pages/auth/register/Register';
 import DemonList from './pages/demon-list/DemonList';
 import Calculator from './pages/calculator/Calculator';
 import Home from './pages/home/Home';
+import Events from './pages/events/Events';
 import Leaderboard from './pages/leaderboard/Leaderboard';
 import LevelDetail from './pages/level-detail/LevelDetail';
 import NotFound from './pages/not-found/NotFound';
@@ -35,6 +36,7 @@ export const router = createBrowserRouter(
       <Route path={RoutePage.PLAYER_PROFILE} element={<Profile />} />
       <Route path={RoutePage.CALCULATOR} element={<Calculator />} />
       <Route path={RoutePage.RULES} element={<Rules />} />
+      <Route path={RoutePage.EVENTS} element={<Events />} />
 
       {/* Guest-only auth pages */}
       <Route element={<GuestOnlyRoute />}>

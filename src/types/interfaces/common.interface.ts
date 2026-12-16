@@ -6,6 +6,13 @@ export interface IPageResponse<T> {
   totalPages: number;
 }
 
+export interface IStatsResponse {
+  totalPlayers: number;
+  totalDemons: number;
+  totalAcceptedRecords: number;
+  totalPoints: number;
+}
+
 export interface IExceptionResponse {
   message: string;
   dateTime?: string;

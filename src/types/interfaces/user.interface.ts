@@ -1,4 +1,5 @@
 import type { AuthProviderType, BulgarianRegion, Role } from '../enums';
+import type { IRegion } from './player.interface';
 
 export interface IDiscordProfile {
   id: string;
@@ -14,7 +15,7 @@ export interface IPublicUser {
   points: number;
   email: string;
   role: Role;
-  region?: BulgarianRegion | null;
+  region?: IRegion | null;
   discord: IDiscordProfile | null;
 }
 
@@ -45,4 +46,9 @@ export interface IRegisterRequest {
 export interface IProfileUpdateRequest {
   name?: string;
   region?: BulgarianRegion;
+}
+
+export interface IChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
 }

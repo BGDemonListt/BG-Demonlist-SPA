@@ -3,9 +3,8 @@ import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import { FEATURE_FLAGS } from '../../../constants';
 import { useAuth } from '../../../contexts/AuthContext';
-import { useFetchDemons } from '../../../hooks/demons/useFetchDemons';
+import { useFetchDemonOptions } from '../../../hooks/demons/useFetchDemonOptions';
 import { useCreateRecord } from '../../../hooks/records/useCreateRecord';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
@@ -22,11 +21,7 @@ export function useSubmitRecordForm() {
   const { user } = useAuth();
   const { emitToast } = useToastNotification();
 
-  const { data: demonsPage, isLoading: isDemonsLoading } = useFetchDemons({
-    page: 1,
-    pageSize: 200,
-  });
-  const demons = useMemo(() => demonsPage?.content ?? [], [demonsPage?.content]);
+  const { data: demons = [], isLoading: isDemonsLoading, isError: isDemonsError, refetch } = useFetchDemonOptions();
   const createRecord = useCreateRecord();
 
   const preselectedDemonId = useMemo(() => {
@@ -58,19 +53,17 @@ export function useSubmitRecordForm() {
   }, [preselectedDemonId, getValues, setValue]);
 
   const onSubmit = async (values: SubmitRecordFormValues) => {
-    if (!user) return;
-    if (!FEATURE_FLAGS.USE_MOCK_API && !user.playerId) {
+    if (!user?.playerId) {
       emitToast(t('submitRecord.missingPlayerError'), 'error');
       return;
     }
 
     try {
       await createRecord.mutateAsync({
-        playerId: user.playerId ?? user.id,
         demonId: values.demonId,
         progress: 100,
         youtubeUrl: values.youtubeUrl.trim(),
-        rawFootageUrl: values.rawFootageUrl.trim() || undefined,
+        rawFootageUrl: values.rawFootageUrl.trim(),
         description: values.description.trim() || undefined,
       });
       emitToast(t('submitRecord.successToast'), 'success');
@@ -86,6 +79,8 @@ export function useSubmitRecordForm() {
     user,
     demons,
     isDemonsLoading,
+    isDemonsError,
+    retryDemons: () => void refetch(),
     isSubmitting: createRecord.isPending,
     form,
     onSubmit,

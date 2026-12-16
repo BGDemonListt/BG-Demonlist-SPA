@@ -44,7 +44,7 @@ export function EditRegionModal({
     formState: { errors },
   } = useForm<UpdateRegionFormValues>({
     resolver: zodResolver(createUpdateRegionSchema(t)),
-    defaultValues: { region: user.region ?? undefined },
+    defaultValues: { region: user.region?.code },
   });
 
   const selected = useWatch({ control, name: 'region' });
