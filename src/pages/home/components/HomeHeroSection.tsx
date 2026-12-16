@@ -1,9 +1,13 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
 import Skeleton from '../../../components/skeleton/Skeleton';
 import { RoutePage, type IStatsResponse } from '../../../types';
 import { formatPoints } from '../../../utils';
+
+const HERO_VIDEO_SRC = '/videos/home-hero-bg.mp4';
+const HERO_POSTER_SRC = '/videos/home-hero-poster.jpg';
 
 interface HomeHeroSectionProps {
   stats?: IStatsResponse;
@@ -15,6 +19,15 @@ export function HomeHeroSection({
   isStatsLoading,
 }: HomeHeroSectionProps) {
   const { t, i18n } = useTranslation();
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    void video.play().catch(() => {});
+  }, []);
 
   const statItems = stats
     ? [
@@ -38,23 +51,32 @@ export function HomeHeroSection({
     : [];
 
   return (
-    <section className="relative overflow-hidden border-b border-box-outline/60">
-      <img
-        src="/events/event-subterminal.png"
-        alt=""
+    <section className="relative -mt-[88px] sm:-mt-[98px] overflow-hidden rounded-b-[24px]">
+      <video
+        ref={videoRef}
+        src={HERO_VIDEO_SRC}
+        poster={HERO_POSTER_SRC}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        disablePictureInPicture
+        disableRemotePlayback
+        tabIndex={-1}
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-105 pointer-events-none select-none"
+        onEnded={(event) => {
+          event.currentTarget.currentTime = 0;
+          void event.currentTarget.play().catch(() => {});
+        }}
+        className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-gradient-to-b from-dark-bg/70 via-[#14141a]/65 to-dark-bg"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,rgba(249,19,62,0.12)_0%,transparent_65%)]"
+        className="absolute inset-0 pointer-events-none bg-[linear-gradient(180deg,rgba(20,20,26,0)_0%,rgba(20,20,26,0.7)_44.59%,rgba(20,20,26,0.95)_100%)]"
       />
 
-      <div className="bgdl-container relative z-10 pt-14 sm:pt-20 pb-10 sm:pb-14 flex flex-col items-center text-center">
+      <div className="bgdl-container relative z-10 pt-[144px] sm:pt-[180px] lg:pt-[220px] pb-8 sm:pb-10 flex flex-col items-center text-center">
         <h1 className="text-white font-bold text-3xl sm:text-5xl lg:text-[62px] leading-[1.1] max-w-4xl tracking-tight">
           {t('home.hero.title')}
         </h1>
