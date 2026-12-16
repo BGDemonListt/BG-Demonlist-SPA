@@ -47,36 +47,28 @@ export function useRouletteGame(allDemons: IDemonSummary[]) {
     skipAnim: boolean,
   ) => {
     clearSpinTimer();
+    setState((prev) => ({
+      ...prev,
+      currentPercent: nextPercent,
+      activeDemon: winner,
+      queue,
+      history,
+      status: 'active',
+    }));
+
     if (skipAnim) {
       setIsSpinning(false);
       setWheelStrip([]);
-      setState((prev) => ({
-        ...prev,
-        currentPercent: nextPercent,
-        activeDemon: winner,
-        queue,
-        history,
-        status: 'active',
-      }));
       return;
     }
 
     setWheelStrip(buildWheelStrip(filteredPool, winner));
     setSpinId((prev) => prev + 1);
     setIsSpinning(true);
-    setState((prev) => ({
-      ...prev,
-      currentPercent: nextPercent,
-      activeDemon: null,
-      queue,
-      history,
-      status: 'active',
-    }));
 
     spinTimerRef.current = window.setTimeout(() => {
       spinTimerRef.current = null;
       setIsSpinning(false);
-      setState((prev) => ({ ...prev, activeDemon: winner, status: 'active' }));
     }, SPIN_DURATION_MS);
   };
 

@@ -78,6 +78,19 @@ export function parseRouletteState(raw: string): IRouletteSavedState | null {
       Array.isArray(parsed.history) &&
       Array.isArray(parsed.queue)
     ) {
+      let activeDemon = parsed.activeDemon ?? null;
+      let queue = parsed.queue;
+      let status = parsed.status ?? (activeDemon ? 'active' : 'idle');
+
+      // Recover from any legacy/interrupted save where status was 'active' without an activeDemon
+      if (status === 'active' && !activeDemon) {
+        if (queue.length > 0) {
+          [activeDemon, ...queue] = queue;
+        } else {
+          status = 'idle';
+        }
+      }
+
       return {
         version: 2,
         settings: {
@@ -91,10 +104,10 @@ export function parseRouletteState(raw: string): IRouletteSavedState | null {
           ROULETTE_TOTAL_ROUNDS,
           Math.max(1, Math.floor(parsed.currentPercent)),
         ),
-        activeDemon: parsed.activeDemon ?? null,
-        queue: parsed.queue,
+        activeDemon,
+        queue,
         history: parsed.history,
-        status: parsed.status ?? (parsed.activeDemon ? 'active' : 'idle'),
+        status,
       };
     }
     return null;
