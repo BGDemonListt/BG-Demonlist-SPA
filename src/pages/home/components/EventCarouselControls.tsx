@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ICommunityEvent } from '../../../types';
+import BadgeIcon from '../../../components/badge-icon/BadgeIcon';
+import type { IBadge, ICommunityEvent } from '../../../types';
 import { cn } from '../../../utils';
 
 interface EventCarouselControlsProps {
@@ -10,6 +11,7 @@ interface EventCarouselControlsProps {
   timeLabel: string;
   progressPercent: number;
   badgeImage?: string;
+  badge?: IBadge;
   badgeLabel: string;
   onPrev: () => void;
   onNext: () => void;
@@ -23,6 +25,7 @@ export function EventCarouselControls({
   timeLabel,
   progressPercent,
   badgeImage,
+  badge,
   badgeLabel,
   onPrev,
   onNext,
@@ -58,13 +61,17 @@ export function EventCarouselControls({
             </div>
           )}
 
-          {badgeImage && (
+          {badgeImage ? (
             <img
               src={badgeImage}
               alt={badgeLabel}
               className="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-lg shrink-0"
             />
-          )}
+          ) : badge ? (
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-content-box/90 border border-box-outline flex items-center justify-center shadow-lg shrink-0">
+              <BadgeIcon badge={badge} size={28} />
+            </div>
+          ) : null}
         </div>
       </div>
 

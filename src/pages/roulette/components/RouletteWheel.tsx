@@ -1,12 +1,52 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useDemonThumbnail } from '../../../hooks/demons/useDemonThumbnail';
 import type { IDemonSummary } from '../../../types';
-import { cn, getYouTubeThumbnailUrl } from '../../../utils';
+import { cn } from '../../../utils';
 import { WHEEL_LANDING_INDEX } from '../utils/rouletteStorage';
 
 const CARD_WIDTH = 240;
 const CARD_GAP = 14;
 const SLOT_STEP = CARD_WIDTH + CARD_GAP;
 const SPIN_ANIMATION_MS = 2150;
+
+function RouletteWheelCard({
+  demon,
+  isWinner,
+}: {
+  demon: IDemonSummary;
+  isWinner: boolean;
+}) {
+  const { imgSrc, handleImageError } = useDemonThumbnail(demon);
+
+  return (
+    <div
+      style={{ width: `${CARD_WIDTH}px` }}
+      className={cn(
+        'relative shrink-0 h-[84px] rounded-xl border-2 overflow-hidden bg-content-box flex items-center justify-center px-3 transition-colors',
+        isWinner
+          ? 'border-red shadow-[0_0_20px_rgba(249,19,62,0.28)]'
+          : 'border-box-outline',
+      )}
+    >
+      {imgSrc && (
+        <img
+          src={imgSrc}
+          alt=""
+          aria-hidden="true"
+          onError={handleImageError}
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
+        />
+      )}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-dark-bg/85 via-dark-bg/45 to-dark-bg/55 pointer-events-none"
+      />
+      <span className="relative z-10 text-white font-semibold text-base sm:text-lg text-center truncate drop-shadow">
+        {demon.name}
+      </span>
+    </div>
+  );
+}
 
 interface RouletteWheelProps {
   demons: IDemonSummary[];
@@ -94,39 +134,15 @@ export function RouletteWheel({
         }}
       >
         {previewItems.map((demon, idx) => {
-          const thumb =
-            demon.thumbnailUrl ||
-            getYouTubeThumbnailUrl(demon.youtubeUrl, 'hqdefault');
           const isWinner =
             wheelStrip.length > 0 && idx === WHEEL_LANDING_INDEX && !isSpinning;
 
           return (
-            <div
+            <RouletteWheelCard
               key={`${demon.id}-${idx}`}
-              style={{ width: `${CARD_WIDTH}px` }}
-              className={cn(
-                'relative shrink-0 h-[84px] rounded-xl border-2 overflow-hidden bg-content-box flex items-center justify-center px-3 transition-colors',
-                isWinner
-                  ? 'border-red shadow-[0_0_20px_rgba(249,19,62,0.28)]'
-                  : 'border-box-outline',
-              )}
-            >
-              {thumb && (
-                <img
-                  src={thumb}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
-                />
-              )}
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-dark-bg/85 via-dark-bg/45 to-dark-bg/55 pointer-events-none"
-              />
-              <span className="relative z-10 text-white font-semibold text-base sm:text-lg text-center truncate drop-shadow">
-                {demon.name}
-              </span>
-            </div>
+              demon={demon}
+              isWinner={isWinner}
+            />
           );
         })}
       </div>

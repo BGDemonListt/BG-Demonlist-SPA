@@ -2,23 +2,31 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockUpdateRecord } from '../../mocks';
-import type { IRecordSubmission, IRecordSubmissionRequest } from '../../types';
+import type { IRecordModerationRequest, IRecordSubmission } from '../../types';
 import { FETCH_DEMON_RECORDS_QUERY_KEY } from '../demons/useFetchDemonRecords';
+import { FETCH_ALL_PLAYERS_QUERY_KEY } from '../players/useFetchAllPlayers';
+import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
+import { FETCH_PLAYER_LOOKUP_QUERY_KEY } from '../players/useFetchPlayerLookup';
 import { FETCH_PLAYERS_QUERY_KEY } from '../players/useFetchPlayers';
 import { FETCH_STATS_QUERY_KEY } from '../stats/useFetchStats';
 import { FETCH_ADMIN_RECORDS_QUERY_KEY } from './useFetchAdminRecords';
 import { FETCH_MY_RECORDS_QUERY_KEY } from './useFetchMyRecords';
 
 const updateRecordRequest = async (
-  payload: IRecordSubmissionRequest,
+  payload: IRecordModerationRequest,
 ): Promise<IRecordSubmission> => {
+  const moderationBody: IRecordModerationRequest = {
+    id: payload.id,
+    status: payload.status,
+  };
+
   if (FEATURE_FLAGS.USE_MOCK_API) {
-    return mockUpdateRecord(payload);
+    return mockUpdateRecord(moderationBody);
   }
 
   const response = await axiosInstance.put<IRecordSubmission>(
     '/api/v1/records',
-    payload,
+    moderationBody,
   );
   return response.data;
 };
@@ -26,14 +34,17 @@ const updateRecordRequest = async (
 export const useUpdateRecord = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<IRecordSubmission, Error, IRecordSubmissionRequest>({
+  return useMutation<IRecordSubmission, Error, IRecordModerationRequest>({
     mutationFn: updateRecordRequest,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [FETCH_ADMIN_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_PLAYERS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_STATS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_ADMIN_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYERS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_ALL_PLAYERS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYER_DETAILS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYER_LOOKUP_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_STATS_QUERY_KEY] });
     },
   });
 };

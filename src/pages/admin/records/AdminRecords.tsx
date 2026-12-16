@@ -50,12 +50,6 @@ export function AdminRecords() {
     try {
       await updateRecord.mutateAsync({
         id: record.id,
-        playerId: record.holder.id,
-        demonId: record.demon.id,
-        progress: record.progress,
-        youtubeUrl: record.youtubeUrl,
-        rawFootageUrl: record.rawFootageUrl ?? '',
-        description: record.description ?? '',
         status: nextStatus,
       });
       emitToast(t('admin.records.updatedToast'), 'success');

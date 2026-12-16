@@ -3,29 +3,12 @@ import {
   LevelLength,
   type IDemonDetails,
   type IDemonRequest,
+  type IGDLevelLookup,
   type ISkillsetTag,
 } from '../types';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
 import { MOCK_SKILLSET_TAGS } from './tags.mock';
-
-export interface IGDLevelLookup {
-  id: number;
-  name: string;
-  creatorPlayerId: number;
-  description: string;
-  demonDifficulty?: DemonDifficulty | null;
-  length?: LevelLength | null;
-  gameVersion?: number | null;
-  creatorName?: string | null;
-  songId?: number | null;
-  song?: {
-    id?: number;
-    name?: string;
-    authorName?: string;
-    downloadUrl?: string;
-  } | null;
-}
 
 export async function mockLookupGdLevel(levelId: string): Promise<IGDLevelLookup> {
   await mockDelay(250);
@@ -44,8 +27,8 @@ export async function mockLookupGdLevel(levelId: string): Promise<IGDLevelLookup
       songId: existing.musicId,
       song: {
         id: existing.musicId,
-        name: existing.musicName,
-        authorName: existing.musicCreatorName,
+        title: existing.musicName,
+        artist: existing.musicCreatorName,
         downloadUrl: existing.musicUrl,
       },
     };
@@ -63,8 +46,8 @@ export async function mockLookupGdLevel(levelId: string): Promise<IGDLevelLookup
     songId: 467339,
     song: {
       id: 467339,
-      name: 'At the Speed of Light',
-      authorName: 'Dimrain47',
+      title: 'At the Speed of Light',
+      artist: 'Dimrain47',
       downloadUrl: 'https://www.newgrounds.com/audio/listen/467339',
     },
   };

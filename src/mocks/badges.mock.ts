@@ -1,4 +1,4 @@
-import type { IBadge } from '../types';
+import { BadgeRule, type IBadge } from '../types';
 
 export const MOCK_BADGES: IBadge[] = [
   {
@@ -7,6 +7,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Hardest Level',
     description: 'Beat the current #1 demon on the Bulgarian Demonlist.',
     color: '#f9133e',
+    rule: BadgeRule.TOP_DEMON,
     icon: 'flame',
   },
   {
@@ -15,6 +16,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Top Player',
     description: 'Reached #1 on the Bulgarian Leaderboard.',
     color: '#3fc3eb',
+    rule: BadgeRule.TOP_PLAYER,
     icon: 'crown',
   },
   {
@@ -23,6 +25,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Veteran',
     description: 'Active Bulgarian Geometry Dash community veteran.',
     color: '#eb953f',
+    rule: BadgeRule.MANUAL,
     icon: 'shield',
   },
   {
@@ -31,6 +34,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Verifier',
     description: 'First Bulgarian victor of a Top 10 demon.',
     color: '#36ed84',
+    rule: BadgeRule.MANUAL,
     icon: 'swords',
   },
   {
@@ -39,6 +43,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Extended of the Month',
     description: 'Winner of the Extended Demon of the Month event.',
     color: '#ba68c8',
+    rule: BadgeRule.MANUAL,
     icon: 'trophy',
   },
   {
@@ -47,6 +52,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: 'Creator',
     description: 'Contributed a rated demon to the community.',
     color: '#4fc3f7',
+    rule: BadgeRule.MANUAL,
     icon: 'star',
   },
   {
@@ -55,6 +61,7 @@ export const MOCK_BADGES: IBadge[] = [
     name: '10 Main List',
     description: 'Completed at least 10 Main List demons.',
     color: '#f1c40f',
+    rule: BadgeRule.TEN_MAIN_LIST,
     icon: 'medal',
   },
 ];

@@ -3,6 +3,9 @@ import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockDeleteRecord } from '../../mocks';
 import { FETCH_DEMON_RECORDS_QUERY_KEY } from '../demons/useFetchDemonRecords';
+import { FETCH_ALL_PLAYERS_QUERY_KEY } from '../players/useFetchAllPlayers';
+import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
+import { FETCH_PLAYER_LOOKUP_QUERY_KEY } from '../players/useFetchPlayerLookup';
 import { FETCH_PLAYERS_QUERY_KEY } from '../players/useFetchPlayers';
 import { FETCH_STATS_QUERY_KEY } from '../stats/useFetchStats';
 import { FETCH_ADMIN_RECORDS_QUERY_KEY } from './useFetchAdminRecords';
@@ -22,11 +25,14 @@ export const useDeleteRecord = () => {
   return useMutation<void, Error, string>({
     mutationFn: deleteRecordRequest,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [FETCH_ADMIN_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_PLAYERS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_STATS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_ADMIN_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_RECORDS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYERS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_ALL_PLAYERS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYER_DETAILS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_PLAYER_LOOKUP_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_STATS_QUERY_KEY] });
     },
   });
 };

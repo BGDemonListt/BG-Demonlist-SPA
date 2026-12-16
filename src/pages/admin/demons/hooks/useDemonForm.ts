@@ -7,14 +7,32 @@ import { useUpdateDemon } from '../../../../hooks/demons/useUpdateDemon';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
 import {
   DemonDifficulty,
-  LevelLength,
   type IDemonDetails,
+  type IDemonRequest,
 } from '../../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
 import {
   createAdminDemonSchema,
   type AdminDemonFormValues,
 } from '../../../../validations';
+
+const NEWGROUNDS_MAX_SONG_ID = 10_000_000;
+
+function resolveGdMusicUrl(
+  downloadUrl: string | null | undefined,
+  songId: number | null | undefined,
+): string | null {
+  if (
+    downloadUrl &&
+    (downloadUrl.startsWith('http://') || downloadUrl.startsWith('https://'))
+  ) {
+    return downloadUrl;
+  }
+  if (songId != null && songId > 0 && songId < NEWGROUNDS_MAX_SONG_ID) {
+    return `https://www.newgrounds.com/audio/listen/${songId}`;
+  }
+  return null;
+}
 
 export function useDemonForm(
   editingDemon: IDemonDetails | null,
@@ -45,12 +63,12 @@ export function useDemonForm(
       requirement: editingDemon?.requirement ?? 100,
       position: editingDemon?.position ?? 1,
       difficulty: editingDemon?.difficulty ?? DemonDifficulty.EXTREME,
-      length: editingDemon?.length ?? LevelLength.LONG,
+      length: editingDemon?.length ?? '',
       durationLabel: editingDemon?.durationLabel ?? '',
       gameVersion:
         typeof editingDemon?.gameVersion === 'number'
           ? editingDemon.gameVersion
-          : 22,
+          : '',
       skillsetTagIds: editingDemon?.skillsetTags.map((tag) => tag.id) ?? [],
     },
   });
@@ -63,21 +81,30 @@ export function useDemonForm(
     }
     try {
       const gd = await lookupGd.mutateAsync(rawId);
-      form.setValue('levelTitle', gd.name || '');
-      form.setValue('creatorName', gd.creatorName || '');
-      form.setValue('creatorId', gd.creatorPlayerId || 0);
-      form.setValue('description', gd.description || '');
-      if (gd.demonDifficulty) form.setValue('difficulty', gd.demonDifficulty);
-      if (gd.length) form.setValue('length', gd.length);
-      if (gd.gameVersion) form.setValue('gameVersion', gd.gameVersion);
-      if (gd.song?.name) form.setValue('musicName', gd.song.name);
-      if (gd.song?.id ?? gd.songId) {
-        form.setValue('musicId', gd.song?.id ?? gd.songId ?? 0);
+      const opts = { shouldValidate: true };
+      form.setValue('levelTitle', gd.name || '', opts);
+      form.setValue('creatorName', gd.creatorName || '', opts);
+      if (gd.creatorPlayerId > 0) {
+        form.setValue('creatorId', gd.creatorPlayerId, opts);
       }
-      if (gd.song?.authorName) {
-        form.setValue('musicCreatorName', gd.song.authorName);
+      if (gd.description) {
+        form.setValue('description', gd.description, opts);
       }
-      if (gd.song?.downloadUrl) form.setValue('musicUrl', gd.song.downloadUrl);
+      if (gd.demonDifficulty) form.setValue('difficulty', gd.demonDifficulty, opts);
+      if (gd.length) form.setValue('length', gd.length, opts);
+      if (gd.gameVersion && gd.gameVersion > 0) {
+        form.setValue('gameVersion', gd.gameVersion, opts);
+      }
+      const songId = gd.song?.id ?? gd.songId;
+      if (songId != null && songId > 0) {
+        form.setValue('musicId', songId, opts);
+      }
+      if (gd.song?.title) form.setValue('musicName', gd.song.title, opts);
+      if (gd.song?.artist) {
+        form.setValue('musicCreatorName', gd.song.artist, opts);
+      }
+      const musicUrl = resolveGdMusicUrl(gd.song?.downloadUrl, songId);
+      if (musicUrl) form.setValue('musicUrl', musicUrl, opts);
       emitToast(t('admin.demons.autofilledToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) {
@@ -87,15 +114,19 @@ export function useDemonForm(
   };
 
   const onSubmit = async (values: AdminDemonFormValues) => {
-    const payload = {
+    const payload: IDemonRequest = {
       ...values,
       levelPassword: values.levelPassword.trim() || null,
       overrideThumbnail: values.overrideThumbnail.trim() || null,
       overrideThumbnailEnabled: Boolean(
         values.overrideThumbnailEnabled && values.overrideThumbnail.trim(),
       ),
+      length: values.length || null,
+      durationLabel: values.durationLabel.trim() || null,
       gameVersion:
-        values.gameVersion && values.gameVersion >= 1 ? values.gameVersion : null,
+        typeof values.gameVersion === 'number' && values.gameVersion >= 1
+          ? values.gameVersion
+          : null,
     };
     try {
       if (editingDemon) {

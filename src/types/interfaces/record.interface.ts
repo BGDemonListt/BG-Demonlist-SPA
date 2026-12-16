@@ -30,3 +30,17 @@ export interface IRecordSubmissionRequest {
   description?: string;
   status?: RecordSubmissionStatus;
 }
+
+export interface IAdminRecordCreateRequest {
+  playerId: string;
+  demonId: string;
+  progress: number;
+  youtubeUrl: string;
+  rawFootageUrl: string;
+  description?: string;
+}
+
+export interface IRecordModerationRequest {
+  id: string;
+  status: RecordSubmissionStatus;
+}

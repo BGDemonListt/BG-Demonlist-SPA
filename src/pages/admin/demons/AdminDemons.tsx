@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
@@ -34,10 +34,21 @@ export function AdminDemons() {
     page,
     size: 20,
   });
-  const { data: editingDetails, isFetching: isLoadingDetails } =
-    useFetchDemonByLevelId(editLevelId);
+  const {
+    data: editingDetails,
+    isFetching: isLoadingDetails,
+    isError: isDetailsError,
+    error: detailsError,
+    refetch: refetchDetails,
+  } = useFetchDemonByLevelId(editLevelId);
   const deleteDemon = useDeleteDemon();
   const toggleThumbnail = useToggleDemonThumbnail();
+
+  useEffect(() => {
+    if (isDetailsError && editLevelId !== undefined && !wasErrorToasted(detailsError)) {
+      emitToast(extractApiErrorMessage(detailsError), 'error');
+    }
+  }, [isDetailsError, detailsError, editLevelId, emitToast]);
 
   const handleToggleThumbnail = async (levelId: number, enabled: boolean) => {
     try {
@@ -106,7 +117,11 @@ export function AdminDemons() {
                 isBusy={deleteDemon.isPending || toggleThumbnail.isPending}
                 onEdit={() => {
                   setCreateOpen(false);
-                  setEditLevelId(demon.levelId);
+                  if (editLevelId === demon.levelId) {
+                    void refetchDetails();
+                  } else {
+                    setEditLevelId(demon.levelId);
+                  }
                 }}
                 onToggleThumbnail={() =>
                   void handleToggleThumbnail(demon.levelId, !demon.overrideThumbnailEnabled)
