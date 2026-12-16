@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Card from '../../../components/card/Card';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import type { IDemonDetails } from '../../../types';
+import { formatGdGameVersion } from '../../../utils';
 
 interface LevelInfoGridProps {
   demon: IDemonDetails;
@@ -102,7 +103,7 @@ export function LevelInfoGrid({ demon }: LevelInfoGridProps) {
             {t('levelDetail.info.createdIn')}
           </p>
           <p className="text-sm font-light text-text-gray leading-5">
-            {demon.gameVersion || '2.1'}
+            {formatGdGameVersion(demon.gameVersion)}
             {demon.requirement < 100
               ? ` · ${t('levelDetail.info.requirement', { percent: demon.requirement })}`
               : ''}

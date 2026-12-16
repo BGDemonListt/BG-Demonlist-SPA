@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { useDemonThumbnail } from '../../hooks/demons/useDemonThumbnail';
 import { Link } from 'react-router';
 import { buildLevelDetailRoute, type IDemonSummary } from '../../types';
-import { cn, getYouTubeThumbnailUrl } from '../../utils';
+import { cn } from '../../utils';
 import SkillsetTagPill from '../skillset-tag-pill/SkillsetTagPill';
 
 interface DemonBannerCardProps {
@@ -23,21 +24,7 @@ export function DemonBannerCard({
   titleAs: TitleTag = 'h2',
   className,
 }: DemonBannerCardProps) {
-  const [failedUrls, setFailedUrls] = useState<string[]>([]);
-
-  const candidates = [
-    demon.thumbnailUrl || null,
-    getYouTubeThumbnailUrl(demon.youtubeUrl, 'maxresdefault'),
-    getYouTubeThumbnailUrl(demon.youtubeUrl, 'hqdefault'),
-  ].filter((url, idx, arr): url is string => Boolean(url) && arr.indexOf(url) === idx);
-
-  const imgSrc = candidates.find((url) => !failedUrls.includes(url)) ?? null;
-
-  const handleImageError = () => {
-    if (imgSrc && !failedUrls.includes(imgSrc)) {
-      setFailedUrls((prev) => [...prev, imgSrc]);
-    }
-  };
+  const { imgSrc, handleImageError } = useDemonThumbnail(demon);
 
   const content = (
     <div

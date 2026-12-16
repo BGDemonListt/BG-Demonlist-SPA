@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchRegions } from '../../hooks/players/useFetchRegions';
-import { useFetchMyRecords } from '../../hooks/records/useFetchMyRecords';
 import { getRegionDisplayName } from '../../utils';
 import AccountConnectionsCard from './components/AccountConnectionsCard';
 import ProfileEditModals, {
   type ActiveSettingsModal,
 } from './components/ProfileEditModals';
-import RecordStatusList from './components/RecordStatusList';
+import RecordHistory from './components/RecordHistory';
 
 export function ProfileSettings() {
   const { t, i18n } = useTranslation();
@@ -18,18 +17,12 @@ export function ProfileSettings() {
   const [activeModal, setActiveModal] = useState<ActiveSettingsModal>(null);
 
   const { data: regions = [] } = useFetchRegions();
-  const { data: records = [], isLoading: isRecordsLoading } = useFetchMyRecords(
-    user?.playerId ?? null,
-    Boolean(user),
-  );
 
   if (!user) {
     return null;
   }
 
-  const currentRegionObj = user.region
-    ? regions.find((r) => r.code === user.region) ?? null
-    : null;
+  const currentRegionObj = user.region;
   const regionLabel = currentRegionObj
     ? getRegionDisplayName(currentRegionObj, i18n.language)
     : t('settings.regionUnset');
@@ -79,7 +72,7 @@ export function ProfileSettings() {
       />
 
       {/* Record Submission Status History */}
-      <RecordStatusList records={records} isLoading={isRecordsLoading} />
+      <RecordHistory key={user.id} playerId={user.playerId} />
 
       {/* Edit Modals */}
       <ProfileEditModals

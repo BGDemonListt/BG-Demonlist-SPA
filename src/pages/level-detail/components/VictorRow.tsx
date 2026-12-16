@@ -11,7 +11,7 @@ interface VictorRowProps {
 }
 
 export function VictorRow({ victor, rank, language }: VictorRowProps) {
-  const isFirst = rank === 1;
+  const isFirst = victor.isFirstVictor;
   const relativeTime = formatRelativeTime(victor.completedAt, language);
 
   return (
@@ -31,6 +31,7 @@ export function VictorRow({ victor, rank, language }: VictorRowProps) {
           )}
         >
           #{rank}
+          <span className="block text-xs text-text-gray">{victor.progress}%</span>
         </span>
         <span className="md:hidden text-xs text-text-gray">{relativeTime}</span>
       </div>
@@ -49,7 +50,7 @@ export function VictorRow({ victor, rank, language }: VictorRowProps) {
               <span
                 key={badge.id}
                 title={badge.name}
-                style={{ color: badge.color }}
+                style={{ color: badge.color ?? undefined }}
                 className="inline-flex items-center justify-center"
               >
                 <Award size={15} />

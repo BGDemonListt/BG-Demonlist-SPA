@@ -6,11 +6,9 @@ import Card from '../../components/card/Card';
 import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchDemonByLevelId } from '../../hooks/demons/useFetchDemonByLevelId';
+import LevelRecords from './components/LevelRecords';
 import { RoutePage } from '../../types';
 import { demonDetailsToSummary } from '../../utils';
-import LevelMediaAndInfo from './components/LevelMediaAndInfo';
-import LevelStatsBar from './components/LevelStatsBar';
-import LevelVictorsTable from './components/LevelVictorsTable';
 
 export function LevelDetail() {
   const { t } = useTranslation();
@@ -68,11 +66,7 @@ export function LevelDetail() {
         titleAs="h1"
       />
 
-      <LevelStatsBar demon={demon} />
-
-      <LevelMediaAndInfo demon={demon} />
-
-      <LevelVictorsTable demon={demon} />
+      <LevelRecords key={demon.id} demon={demon} />
     </div>
   );
 }

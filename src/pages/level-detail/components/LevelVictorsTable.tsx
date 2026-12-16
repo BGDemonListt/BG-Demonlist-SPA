@@ -3,16 +3,25 @@ import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
 import Card from '../../../components/card/Card';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
-import { RoutePage, type IDemonDetails } from '../../../types';
+import Pagination from '../../../components/pagination/Pagination';
+import QueryError from '../../../components/query-error/QueryError';
+import Skeleton from '../../../components/skeleton/Skeleton';
+import { RoutePage, type IDemonDetails, type IDemonRecordsResponse } from '../../../types';
 import VictorRow from './VictorRow';
 
 interface LevelVictorsTableProps {
   demon: IDemonDetails;
+  data?: IDemonRecordsResponse;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  page: number;
+  onPageChange: (page: number) => void;
 }
 
-export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
+export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, page, onPageChange }: LevelVictorsTableProps) {
   const { t, i18n } = useTranslation();
-  const victors = demon.victors ?? [];
+  const records = data?.records.content ?? [];
 
   return (
     <section className="flex flex-col gap-5">
@@ -31,7 +40,9 @@ export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
       />
 
       <Card variant="box" className="p-4 sm:p-7 flex flex-col gap-3">
-        {victors.length === 0 ? (
+        {isError ? <QueryError onRetry={onRetry} /> : isLoading ? (
+          <Skeleton className="h-32 w-full rounded-xl" />
+        ) : records.length === 0 ? (
           <div className="py-10 text-center flex flex-col items-center gap-3">
             <p className="text-base font-semibold text-white">
               {t('levelDetail.records.emptyTitle')}
@@ -52,11 +63,16 @@ export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
             </div>
 
             <div className="flex flex-col gap-2.5">
-              {victors.map((victor, index) => (
+              {records.map((record, index) => (
                 <VictorRow
-                  key={victor.id}
-                  victor={victor}
-                  rank={index + 1}
+                  key={record.id}
+                  victor={{
+                    ...record,
+                    player: record.holder,
+                    completedAt: record.createdAt,
+                    isFirstVictor: record.progress === 100 && record.holder.id === data?.firstVictor?.id,
+                  }}
+                  rank={((data?.records.page ?? page) - 1) * (data?.records.size ?? 20) + index + 1}
                   language={i18n.language}
                 />
               ))}
@@ -64,6 +80,7 @@ export function LevelVictorsTable({ demon }: LevelVictorsTableProps) {
           </>
         )}
       </Card>
+      <Pagination currentPage={page} totalPages={data?.records.totalPages ?? 0} onPageChange={onPageChange} />
     </section>
   );
 }

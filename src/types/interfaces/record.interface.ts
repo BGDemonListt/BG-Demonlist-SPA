@@ -2,13 +2,18 @@ import type { RecordSubmissionStatus } from '../enums';
 import type { IDemonBase } from './demon.interface';
 import type { IPlayerSummary } from './player.interface';
 
+export interface IFetchMyRecordsParams {
+  page?: number;
+  size?: number;
+}
+
 export interface IRecordSubmission {
   id: string;
   recordNumber?: number;
   progress: number;
   youtubeUrl: string;
-  rawFootageUrl?: string;
-  description?: string;
+  rawFootageUrl?: string | null;
+  description?: string | null;
   status: RecordSubmissionStatus;
   holder: IPlayerSummary;
   demon: IDemonBase;
@@ -17,11 +22,11 @@ export interface IRecordSubmission {
 
 export interface IRecordSubmissionRequest {
   id?: string;
-  playerId: string;
+  playerId?: string;
   demonId: string;
   progress: number;
   youtubeUrl: string;
-  rawFootageUrl?: string;
+  rawFootageUrl: string;
   description?: string;
   status?: RecordSubmissionStatus;
 }

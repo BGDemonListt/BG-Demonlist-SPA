@@ -9,6 +9,8 @@ export function demonDetailsToSummary(demon: IDemonDetails): IDemonSummary {
     points: demon.points,
     creator: demon.creatorName,
     youtubeUrl: demon.youtubeUrl,
+    overrideThumbnail: demon.overrideThumbnail ?? null,
+    overrideThumbnailEnabled: demon.overrideThumbnailEnabled ?? false,
     thumbnailUrl: demon.thumbnailUrl,
     skillsetTags: demon.skillsetTags,
   };

@@ -5,6 +5,7 @@ import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
+import QueryError from '../../components/query-error/QueryError';
 import { PLAYERS_PAGE_SIZE } from '../../constants';
 import { useFetchPlayers } from '../../hooks/players/useFetchPlayers';
 import { useFetchRegions } from '../../hooks/players/useFetchRegions';
@@ -29,7 +30,7 @@ export function Leaderboard() {
   } = useLeaderboardFilters();
 
   const { data: regions = [] } = useFetchRegions();
-  const { data, isLoading, isPlaceholderData } = useFetchPlayers({
+  const { data, isLoading, isPlaceholderData, isError, refetch } = useFetchPlayers({
     page: currentPage,
     name: urlSearch,
     region: selectedRegion,
@@ -69,7 +70,7 @@ export function Leaderboard() {
           </div>
 
           <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-5">
-            {isLoading ? (
+            {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
               <div className="flex flex-col gap-2.5">
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <Skeleton key={idx} className="h-[52px] w-full rounded-xl" />

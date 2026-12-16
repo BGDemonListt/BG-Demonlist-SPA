@@ -1,19 +1,8 @@
 import { DEMONS_PAGE_SIZE, LIST_TIER_RANGES } from '../constants';
-import {
-  ListTier,
-  RecordSubmissionStatus,
-  type IDemonDetails,
-  type IDemonSummary,
-  type IDemonVictor,
-  type IFetchDemonsParams,
-  type IPageResponse,
-  type ISkillsetTag,
-} from '../types';
+import { DemonSort, ListTier, TagMatch, type IDemonSummary, type IFetchDemonsParams, type IPageResponse } from '../types';
 import { demonDetailsToSummary } from '../utils';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
-import { MOCK_RECORDS } from './records.mock';
-import { MOCK_SKILLSET_TAGS } from './tags.mock';
 
 export function getTierRange(tier?: ListTier) {
   switch (tier) {
@@ -35,17 +24,28 @@ export async function mockFetchDemons(
 
   const {
     tier,
+    minPosition,
+    maxPosition,
     name = '',
     tagIds = [],
+    tagMatch = TagMatch.ANY,
+    sort = DemonSort.POSITION,
     page = 1,
+    size,
     pageSize = DEMONS_PAGE_SIZE,
   } = params;
 
-  const range = getTierRange(tier);
+  const effectiveSize = size ?? pageSize;
+  const tierRange = getTierRange(tier);
+  const effectiveMin = minPosition ?? tierRange?.min;
+  const effectiveMax = maxPosition ?? tierRange?.max;
   const normalizedQuery = name.trim().toLowerCase();
 
   const filtered = MOCK_DEMONS.filter((demon) => {
-    if (range && (demon.position < range.min || demon.position > range.max)) {
+    if (effectiveMin !== undefined && demon.position < effectiveMin) {
+      return false;
+    }
+    if (effectiveMax !== undefined && demon.position > effectiveMax) {
       return false;
     }
 
@@ -63,68 +63,33 @@ export async function mockFetchDemons(
 
     if (tagIds.length > 0) {
       const demonTagIds = new Set(demon.skillsetTags.map((tag) => tag.id));
-      const hasAllSelected = tagIds.every((id) => demonTagIds.has(id));
-      if (!hasAllSelected) {
+      const matched =
+        tagMatch === TagMatch.ALL
+          ? tagIds.every((id) => demonTagIds.has(id))
+          : tagIds.some((id) => demonTagIds.has(id));
+      if (!matched) {
         return false;
       }
     }
 
     return true;
-  }).sort((a, b) => a.position - b.position);
+  }).sort((a, b) =>
+    sort === DemonSort.NEWEST ? b.levelId - a.levelId : a.position - b.position,
+  );
 
   const safePage = Math.max(1, page);
   const totalElements = filtered.length;
-  const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
-  const start = (safePage - 1) * pageSize;
+  const totalPages = Math.max(1, Math.ceil(totalElements / effectiveSize));
+  const start = (safePage - 1) * effectiveSize;
   const content = filtered
-    .slice(start, start + pageSize)
+    .slice(start, start + effectiveSize)
     .map(demonDetailsToSummary);
 
   return {
     content,
     page: safePage,
-    size: pageSize,
+    size: effectiveSize,
     totalElements,
     totalPages,
   };
-}
-
-export async function mockFetchDemonByLevelId(
-  levelId: number,
-): Promise<IDemonDetails> {
-  await mockDelay(180);
-
-  const demon = MOCK_DEMONS.find((item) => item.levelId === levelId);
-  if (!demon) {
-    throw new Error('Demon not found.');
-  }
-
-  const acceptedRecords = MOCK_RECORDS.filter(
-    (record) =>
-      record.demon.id === demon.id &&
-      record.status === RecordSubmissionStatus.ACCEPTED,
-  ).sort((a, b) => {
-    const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-    const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-    return timeA - timeB;
-  });
-
-  const victors: IDemonVictor[] = acceptedRecords.map((record, index) => ({
-    id: record.id,
-    player: record.holder,
-    progress: record.progress,
-    youtubeUrl: record.youtubeUrl,
-    completedAt: record.createdAt || new Date().toISOString(),
-    isFirstVictor: index === 0,
-  }));
-
-  return {
-    ...demon,
-    victors,
-  };
-}
-
-export async function mockFetchSkillsetTags(): Promise<ISkillsetTag[]> {
-  await mockDelay(120);
-  return [...MOCK_SKILLSET_TAGS];
 }

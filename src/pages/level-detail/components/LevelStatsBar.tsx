@@ -1,17 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Card from '../../../components/card/Card';
-import { buildPlayerProfileRoute, type IDemonDetails } from '../../../types';
+import { buildPlayerProfileRoute, type IDemonDetails, type IPlayerSummary } from '../../../types';
 import { formatPoints } from '../../../utils';
 
 interface LevelStatsBarProps {
   demon: IDemonDetails;
+  totalVictors?: number;
+  firstVictor?: IPlayerSummary | null;
 }
 
-export function LevelStatsBar({ demon }: LevelStatsBarProps) {
+export function LevelStatsBar({ demon, totalVictors, firstVictor }: LevelStatsBarProps) {
   const { t } = useTranslation();
-  const victors = demon.victors ?? [];
-  const firstVictor = victors[0]?.player ?? null;
 
   return (
     <Card
@@ -41,7 +41,7 @@ export function LevelStatsBar({ demon }: LevelStatsBarProps) {
           {t('levelDetail.stats.victorsCount')}
         </span>
         <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red">
-          {victors.length}
+          {totalVictors ?? '—'}
         </span>
       </div>
 
