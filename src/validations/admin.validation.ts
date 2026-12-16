@@ -1,0 +1,120 @@
+import type { TFunction } from 'i18next';
+import { z } from 'zod';
+import { MAX_DEMON_SKILLSET_TAGS } from '../constants';
+import { BulgarianRegion, DemonDifficulty, LevelLength } from '../types';
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+const REGION_VALUES = Object.values(BulgarianRegion) as [
+  BulgarianRegion,
+  ...BulgarianRegion[],
+];
+const DIFFICULTY_VALUES = Object.values(DemonDifficulty) as [
+  DemonDifficulty,
+  ...DemonDifficulty[],
+];
+const LENGTH_VALUES = Object.values(LevelLength) as [
+  LevelLength,
+  ...LevelLength[],
+];
+
+export function createAdminRecordSchema(t: TFunction) {
+  return z.object({
+    playerId: z.string().min(1, t('admin.validation.playerRequired')),
+    demonId: z.string().min(1, t('submitRecord.validation.demonRequired')),
+    progress: z.coerce
+      .number()
+      .int()
+      .min(1, t('admin.validation.progressRange'))
+      .max(100, t('admin.validation.progressRange')),
+    youtubeUrl: z
+      .string()
+      .trim()
+      .min(1, t('submitRecord.validation.videoRequired'))
+      .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
+    rawFootageUrl: z
+      .string()
+      .trim()
+      .refine(
+        (v) => v === '' || isValidHttpUrl(v),
+        t('submitRecord.validation.invalidUrl'),
+      ),
+    description: z.string().trim().max(500, t('submitRecord.validation.notesMax')),
+  });
+}
+
+export function createAdminDemonSchema(t: TFunction) {
+  return z.object({
+    levelId: z.coerce.number().int().positive(t('admin.validation.levelIdPositive')),
+    levelTitle: z.string().trim().min(1, t('admin.validation.required')).max(120),
+    creatorName: z.string().trim().min(1, t('admin.validation.required')).max(100),
+    creatorId: z.coerce.number().int().min(0),
+    description: z.string().trim().max(500),
+    levelPassword: z.string().trim().max(40),
+    youtubeUrl: z
+      .string()
+      .trim()
+      .min(1, t('submitRecord.validation.videoRequired'))
+      .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
+    musicName: z.string().trim().max(120),
+    musicId: z.coerce.number().int().min(0),
+    musicCreatorName: z.string().trim().max(100),
+    musicUrl: z
+      .string()
+      .trim()
+      .refine(
+        (v) => v === '' || isValidHttpUrl(v),
+        t('submitRecord.validation.invalidUrl'),
+      ),
+    requirement: z.coerce.number().int().min(1).max(100),
+    position: z.coerce.number().int().min(1, t('admin.validation.positionMin')),
+    difficulty: z.enum(DIFFICULTY_VALUES),
+    length: z.enum(LENGTH_VALUES).optional(),
+    durationLabel: z.string().trim().max(40),
+    gameVersion: z.coerce.number().int().min(0).optional(),
+    skillsetTagIds: z
+      .array(z.string())
+      .max(MAX_DEMON_SKILLSET_TAGS, t('admin.validation.maxTags')),
+  });
+}
+
+export function createSkillsetTagSchema(t: TFunction) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(2, t('admin.validation.tagNameMin'))
+      .max(40, t('admin.validation.tagNameMax')),
+  });
+}
+
+export function createUnownedPlayerSchema(t: TFunction) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(2, t('auth.validation.nameMin'))
+      .max(50, t('auth.validation.nameMax')),
+    region: z.union([z.enum(REGION_VALUES), z.literal('')]),
+  });
+}
+
+export type AdminRecordFormValues = z.infer<
+  ReturnType<typeof createAdminRecordSchema>
+>;
+export type AdminDemonFormValues = z.infer<
+  ReturnType<typeof createAdminDemonSchema>
+>;
+export type SkillsetTagFormValues = z.infer<
+  ReturnType<typeof createSkillsetTagSchema>
+>;
+export type UnownedPlayerFormValues = z.infer<
+  ReturnType<typeof createUnownedPlayerSchema>
+>;

@@ -1,13 +1,21 @@
 import {
   createBrowserRouter,
   createRoutesFromChildren,
+  Navigate,
   Route,
 } from 'react-router';
 import App from './App';
 import {
+  AdminRoute,
   GuestOnlyRoute,
   ProtectedRoute,
 } from './components/authorize-route/AuthorizeRoute';
+import AdminLayout from './pages/admin/AdminLayout';
+import AdminClaims from './pages/admin/claims/AdminClaims';
+import AdminDemons from './pages/admin/demons/AdminDemons';
+import AdminRecords from './pages/admin/records/AdminRecords';
+import AdminTags from './pages/admin/tags/AdminTags';
+import AdminUsers from './pages/admin/users/AdminUsers';
 import ForgottenPassword from './pages/auth/forgotten-password/ForgottenPassword';
 import Login from './pages/auth/login/Login';
 import ProcessDiscordLink from './pages/auth/process-discord-link/ProcessDiscordLink';
@@ -64,6 +72,18 @@ export const router = createBrowserRouter(
           path={RoutePage.PROCESS_DISCORD_LINK}
           element={<ProcessDiscordLink />}
         />
+      </Route>
+
+      {/* Admin panel routes */}
+      <Route element={<AdminRoute />}>
+        <Route path={RoutePage.ADMIN} element={<AdminLayout />}>
+          <Route index element={<Navigate to={RoutePage.ADMIN_RECORDS} replace />} />
+          <Route path={RoutePage.ADMIN_RECORDS} element={<AdminRecords />} />
+          <Route path={RoutePage.ADMIN_DEMONS} element={<AdminDemons />} />
+          <Route path={RoutePage.ADMIN_TAGS} element={<AdminTags />} />
+          <Route path={RoutePage.ADMIN_CLAIMS} element={<AdminClaims />} />
+          <Route path={RoutePage.ADMIN_USERS} element={<AdminUsers />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFound />} />

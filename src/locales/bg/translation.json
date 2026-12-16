@@ -515,5 +515,106 @@
       "discordMissingParams": "Невалидни параметри за свързване с Discord.",
       "discordLinkedSuccess": "Discord акаунтът е свързан успешно!"
     }
+  },
+  "admin": {
+    "title": "Админ панел",
+    "tabs": {
+      "records": "Рекорди",
+      "demons": "Демони",
+      "tags": "Умения (Tags)",
+      "claims": "Заявки и играчи",
+      "users": "Потребители"
+    },
+    "filters": {
+      "all": "Всички"
+    },
+    "actions": {
+      "approve": "Одобри",
+      "reject": "Отхвърли",
+      "edit": "Редактирай",
+      "delete": "Изтрий"
+    },
+    "validation": {
+      "required": "Това поле е задължително.",
+      "playerRequired": "Моля, избери играч.",
+      "progressRange": "Прогресът трябва да е между 1% и 100%.",
+      "levelIdPositive": "Въведи валидно положително GD Level ID.",
+      "positionMin": "Позицията трябва да е поне 1.",
+      "maxTags": "Можеш да избереш най-много 4 skillset тага.",
+      "tagNameMin": "Името трябва да е поне 2 символа.",
+      "tagNameMax": "Името може да е най-много 40 символа."
+    },
+    "records": {
+      "searchPlaceholder": "Търси рекорд по играч, ниво или номер...",
+      "empty": "Няма намерени рекорди за избрания филтър.",
+      "videoLink": "Видео",
+      "rawLink": "Raw footage",
+      "addAcceptedTitle": "Добави одобрен рекорд",
+      "addAcceptedButton": "Добави рекорд",
+      "playerLabel": "Играч",
+      "selectPlayer": "Избери играч...",
+      "progressLabel": "Прогрес %",
+      "addedToast": "Одобреният рекорд е добавен успешно!",
+      "updatedToast": "Статусът на рекорда е обновен!",
+      "deletedToast": "Рекордът беше изтрит."
+    },
+    "demons": {
+      "addButton": "Добави демон",
+      "createTitle": "Добавяне на демон",
+      "editTitle": "Редактиране на демон",
+      "autofillButton": "Попълни от GD",
+      "autofilledToast": "Данните за нивото са попълнени автоматично!",
+      "titleLabel": "Име на нивото",
+      "creatorLabel": "Създател",
+      "positionLabel": "Позиция",
+      "youtubeLabel": "YouTube видео",
+      "difficultyLabel": "Трудност",
+      "requirementLabel": "Изискване (%)",
+      "songNameLabel": "Име на песента",
+      "songAuthorLabel": "Автор на песента",
+      "passwordLabel": "Парола на нивото",
+      "skillsetLabel": "Skillset тагове (макс. 4)",
+      "createdToast": "Демонът е добавен успешно!",
+      "updatedToast": "Демонът е обновен успешно!",
+      "deletedToast": "Демонът беше изтрит."
+    },
+    "tags": {
+      "subtitle": "Общо {{count}} налични skillset тага",
+      "addButton": "Нов таг",
+      "createTitle": "Създаване на skillset таг",
+      "editTitle": "Преименуване на skillset таг",
+      "nameLabel": "Име на тага",
+      "empty": "Все още няма създадени skillset тагове.",
+      "createdToast": "Тагът е създаден успешно!",
+      "updatedToast": "Тагът е обновен успешно!",
+      "deletedToast": "Тагът беше изтрит."
+    },
+    "claims": {
+      "searchPlaceholder": "Търси заявка по потребител или играч...",
+      "empty": "Няма намерени заявки за профил.",
+      "decidedToast": "Решението по заявката е запазено!",
+      "unownedTitle": "Неприсвоени профили на играчи",
+      "createPlayerTitle": "Създай профил на играч",
+      "createPlayerButton": "Нов играч",
+      "playerCreatedToast": "Неприсвоеният профил е създаден!",
+      "noUnowned": "Няма неприсвоени играчи."
+    },
+    "users": {
+      "searchPlaceholder": "Търси потребител по име или имейл...",
+      "empty": "Няма намерени потребители.",
+      "enabled": "Активен",
+      "disabled": "Деактивиран",
+      "linkedProfile": "Свързан профил",
+      "noPlayerLinked": "Без свързан играч",
+      "promote": "Направи админ",
+      "demote": "Премахни админ",
+      "enable": "Активирай",
+      "disable": "Деактивирай",
+      "assignButton": "Свържи играч",
+      "assignPlayerTitle": "Свържи играч към {{name}}",
+      "playerAssignedToast": "Играчът беше свързан успешно!",
+      "updatedToast": "Потребителят е обновен успешно!",
+      "deletedToast": "Потребителят беше изтрит."
+    }
   }
 }

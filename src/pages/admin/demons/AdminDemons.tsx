@@ -1,0 +1,135 @@
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import Button from '../../../components/button/Button';
+import Card from '../../../components/card/Card';
+import Pagination from '../../../components/pagination/Pagination';
+import QueryError from '../../../components/query-error/QueryError';
+import SearchInput from '../../../components/search-input/SearchInput';
+import Skeleton from '../../../components/skeleton/Skeleton';
+import { useDeleteDemon } from '../../../hooks/demons/useDeleteDemon';
+import { useFetchDemonByLevelId } from '../../../hooks/demons/useFetchDemonByLevelId';
+import { useFetchDemons } from '../../../hooks/demons/useFetchDemons';
+import { useToastNotification } from '../../../hooks/useToastNotification';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import AdminDemonRow from './components/AdminDemonRow';
+import DemonFormModal from './components/DemonFormModal';
+
+export function AdminDemons() {
+  const { t } = useTranslation();
+  const { emitToast } = useToastNotification();
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editLevelId, setEditLevelId] = useState<number | undefined>(undefined);
+
+  const { data, isLoading, isError, refetch } = useFetchDemons({
+    name: search,
+    page,
+    size: 20,
+  });
+  const { data: editingDetails, isFetching: isLoadingDetails } =
+    useFetchDemonByLevelId(editLevelId);
+  const deleteDemon = useDeleteDemon();
+
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteDemon.mutateAsync(id);
+      emitToast(t('admin.demons.deletedToast'), 'info');
+    } catch (error) {
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
+    }
+  };
+
+  const demons = data?.content ?? [];
+  const isModalOpen =
+    createOpen || (editLevelId !== undefined && Boolean(editingDetails) && !isLoadingDetails);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
+        <SearchInput
+          value={search}
+          onChange={(val) => {
+            setSearch(val);
+            setPage(1);
+          }}
+          onClear={() => {
+            setSearch('');
+            setPage(1);
+          }}
+          placeholder={t('demonList.searchPlaceholder')}
+          clearAriaLabel={t('demonList.clearSearch')}
+          className="flex-1"
+        />
+
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          leftIcon={<Plus size={16} />}
+          onClick={() => {
+            setEditLevelId(undefined);
+            setCreateOpen(true);
+          }}
+          className="h-[56px] shrink-0"
+        >
+          {t('admin.demons.addButton')}
+        </Button>
+      </div>
+
+      <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
+        {isError ? (
+          <QueryError onRetry={() => void refetch()} />
+        ) : isLoading ? (
+          <div className="flex flex-col gap-3">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <Skeleton key={idx} className="h-[72px] w-full rounded-xl" />
+            ))}
+          </div>
+        ) : demons.length === 0 ? (
+          <p className="py-10 text-center text-sm text-text-gray">
+            {t('demonList.emptyTitle')}
+          </p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {demons.map((demon) => (
+              <AdminDemonRow
+                key={demon.id}
+                demon={demon}
+                isBusy={deleteDemon.isPending}
+                onEdit={() => {
+                  setCreateOpen(false);
+                  setEditLevelId(demon.levelId);
+                }}
+                onDelete={() => void handleDelete(demon.id)}
+              />
+            ))}
+          </div>
+        )}
+
+        <Pagination
+          currentPage={page}
+          totalPages={data?.totalPages ?? 1}
+          onPageChange={setPage}
+        />
+      </Card>
+
+      {isModalOpen && (
+        <DemonFormModal
+          key={editingDetails?.id ?? 'new'}
+          isOpen={isModalOpen}
+          editingDemon={createOpen ? null : editingDetails ?? null}
+          onClose={() => {
+            setCreateOpen(false);
+            setEditLevelId(undefined);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export default AdminDemons;

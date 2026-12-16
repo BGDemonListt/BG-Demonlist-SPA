@@ -515,5 +515,106 @@
       "discordMissingParams": "Invalid Discord link callback parameters.",
       "discordLinkedSuccess": "Discord account linked successfully!"
     }
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "tabs": {
+      "records": "Records",
+      "demons": "Demons",
+      "tags": "Skillset Tags",
+      "claims": "Claims & Players",
+      "users": "Users"
+    },
+    "filters": {
+      "all": "All"
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "validation": {
+      "required": "This field is required.",
+      "playerRequired": "Please select a player.",
+      "progressRange": "Progress must be between 1% and 100%.",
+      "levelIdPositive": "Enter a valid positive GD Level ID.",
+      "positionMin": "Position must be at least 1.",
+      "maxTags": "You can select at most 4 skillset tags.",
+      "tagNameMin": "Name must be at least 2 characters.",
+      "tagNameMax": "Name can be at most 40 characters."
+    },
+    "records": {
+      "searchPlaceholder": "Search records by player, level, or number...",
+      "empty": "No records found for this filter.",
+      "videoLink": "Video",
+      "rawLink": "Raw footage",
+      "addAcceptedTitle": "Add Accepted Record",
+      "addAcceptedButton": "Add Accepted Record",
+      "playerLabel": "Player",
+      "selectPlayer": "Select a player...",
+      "progressLabel": "Progress %",
+      "addedToast": "Accepted record added successfully!",
+      "updatedToast": "Record status updated!",
+      "deletedToast": "Record deleted."
+    },
+    "demons": {
+      "addButton": "Add Demon",
+      "createTitle": "Create Demon",
+      "editTitle": "Edit Demon",
+      "autofillButton": "Auto-fill from GD",
+      "autofilledToast": "Level fields auto-filled from GD!",
+      "titleLabel": "Level Title",
+      "creatorLabel": "Creator",
+      "positionLabel": "Position",
+      "youtubeLabel": "YouTube Showcase URL",
+      "difficultyLabel": "Difficulty",
+      "requirementLabel": "Requirement (%)",
+      "songNameLabel": "Song Name",
+      "songAuthorLabel": "Song Author",
+      "passwordLabel": "Level Password",
+      "skillsetLabel": "Skillset Tags (max 4)",
+      "createdToast": "Demon created successfully!",
+      "updatedToast": "Demon updated successfully!",
+      "deletedToast": "Demon deleted."
+    },
+    "tags": {
+      "subtitle": "{{count}} skillset tags available",
+      "addButton": "Add Tag",
+      "createTitle": "Create Skillset Tag",
+      "editTitle": "Rename Skillset Tag",
+      "nameLabel": "Tag Name",
+      "empty": "No skillset tags created yet.",
+      "createdToast": "Skillset tag created!",
+      "updatedToast": "Skillset tag updated!",
+      "deletedToast": "Skillset tag deleted."
+    },
+    "claims": {
+      "searchPlaceholder": "Search claims by requester or player...",
+      "empty": "No claim requests found.",
+      "decidedToast": "Claim decision saved!",
+      "unownedTitle": "Unowned Player Profiles",
+      "createPlayerTitle": "Create Unowned Player",
+      "createPlayerButton": "Create Player",
+      "playerCreatedToast": "Unowned player profile created!",
+      "noUnowned": "No unowned players found."
+    },
+    "users": {
+      "searchPlaceholder": "Search users by username or email...",
+      "empty": "No users found.",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "linkedProfile": "Linked player profile",
+      "noPlayerLinked": "No player linked",
+      "promote": "Make Admin",
+      "demote": "Remove Admin",
+      "enable": "Enable",
+      "disable": "Disable",
+      "assignButton": "Assign Player",
+      "assignPlayerTitle": "Assign Player to {{name}}",
+      "playerAssignedToast": "Player assigned successfully!",
+      "updatedToast": "User updated successfully!",
+      "deletedToast": "User deleted."
+    }
   }
 }
