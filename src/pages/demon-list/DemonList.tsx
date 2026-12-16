@@ -7,6 +7,7 @@ import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
+import QueryError from '../../components/query-error/QueryError';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
 import { cn } from '../../utils';
@@ -34,7 +35,7 @@ export function DemonList() {
   } = useDemonListFilters();
 
   const { data: tags = [], isLoading: isTagsLoading } = useFetchSkillsetTags();
-  const { data, isLoading, isPlaceholderData } = useFetchDemons({
+  const { data, isLoading, isPlaceholderData, isError, refetch } = useFetchDemons({
     tier: activeTier,
     name: urlSearch,
     tagIds: selectedTagIds,
@@ -90,7 +91,7 @@ export function DemonList() {
         />
       )}
 
-      {isLoading ? (
+      {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
         <div className="flex flex-col gap-4">
           {Array.from({ length: 5 }).map((_, idx) => (
             <Skeleton key={idx} className="h-[160px] w-full rounded-2xl" />

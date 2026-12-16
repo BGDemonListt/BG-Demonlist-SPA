@@ -2,25 +2,40 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
+import QueryError from '../../../components/query-error/QueryError';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Skeleton from '../../../components/skeleton/Skeleton';
 import {
   buildLevelDetailRoute,
   Locale,
   RoutePage,
+  type IBadge,
   type ICommunityEvent,
+  type IDemonOption,
 } from '../../../types';
-import { formatEventTimeLabel, getEventProgressPercent } from '../../../utils';
+import {
+  formatEventTimeLabel,
+  getEventProgressPercent,
+  resolveApiFileUrl,
+} from '../../../utils';
 import EventCarouselControls from './EventCarouselControls';
 
 interface HomeEventsCarouselProps {
   events: ICommunityEvent[];
+  demons: IDemonOption[];
+  badges: IBadge[];
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
 }
 
 export function HomeEventsCarousel({
   events,
+  demons,
+  badges,
   isLoading,
+  isError,
+  onRetry,
 }: HomeEventsCarouselProps) {
   const { t, i18n } = useTranslation();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -45,6 +60,15 @@ export function HomeEventsCarousel({
 
   const safeIndex = count > 0 ? activeIndex % count : 0;
   const activeEvent = events[safeIndex] ?? null;
+  const linkedDemon = activeEvent?.demonId
+    ? demons.find((d) => d.id === activeEvent.demonId)
+    : undefined;
+  const linkedBadge = activeEvent?.badgeId
+    ? badges.find((b) => b.id === activeEvent.badgeId)
+    : undefined;
+  const targetLevelId = linkedDemon?.levelId ?? activeEvent?.demonLevelId;
+  const badgeImageSrc =
+    activeEvent?.badgeImage ?? resolveApiFileUrl(linkedBadge?.iconPath);
 
   return (
     <section className="flex flex-col gap-5">
@@ -59,8 +83,12 @@ export function HomeEventsCarousel({
         }
       />
 
-      {isLoading || !activeEvent ? (
+      {isError ? (
+        <QueryError onRetry={onRetry} />
+      ) : isLoading ? (
         <Skeleton className="h-[320px] sm:h-[350px] w-full rounded-2xl" />
+      ) : !activeEvent ? (
+        <p className="text-text-gray text-center py-8">{t('events.empty')}</p>
       ) : (
         <div
           onMouseEnter={() => setIsPaused(true)}
@@ -81,17 +109,25 @@ export function HomeEventsCarousel({
 
           <div className="relative z-10 my-auto py-4 flex flex-col items-center text-center gap-4 max-w-3xl mx-auto">
             <h3 className="text-white font-semibold text-2xl sm:text-4xl leading-tight">
-              {isBg ? activeEvent.titleBg : activeEvent.titleEn}
+              {isBg
+                ? activeEvent.titleBg || activeEvent.titleEn
+                : activeEvent.titleEn || activeEvent.titleBg}
             </h3>
-            <p className="text-text-gray text-sm sm:text-base max-w-2xl leading-relaxed">
-              {isBg ? activeEvent.descriptionBg : activeEvent.descriptionEn}
-            </p>
-            <Link
-              to={buildLevelDetailRoute(activeEvent.demonLevelId)}
-              className={getButtonClasses('primary', 'md', 'mt-1')}
-            >
-              {t('events.viewLevel')}
-            </Link>
+            {(activeEvent.descriptionBg || activeEvent.descriptionEn) && (
+              <p className="text-text-gray text-sm sm:text-base max-w-2xl leading-relaxed">
+                {isBg
+                  ? activeEvent.descriptionBg || activeEvent.descriptionEn
+                  : activeEvent.descriptionEn || activeEvent.descriptionBg}
+              </p>
+            )}
+            {targetLevelId && (
+              <Link
+                to={buildLevelDetailRoute(targetLevelId)}
+                className={getButtonClasses('primary', 'md', 'mt-1')}
+              >
+                {t('events.viewLevel')}
+              </Link>
+            )}
           </div>
 
           <EventCarouselControls
@@ -100,8 +136,8 @@ export function HomeEventsCarousel({
             isBg={isBg}
             timeLabel={formatEventTimeLabel(activeEvent, nowMs, t)}
             progressPercent={getEventProgressPercent(activeEvent, nowMs)}
-            badgeImage={activeEvent.badgeImage}
-            badgeLabel={activeEvent.badgeLabel}
+            badgeImage={badgeImageSrc ?? undefined}
+            badgeLabel={activeEvent.badgeLabel ?? linkedBadge?.name ?? ''}
             onPrev={() => setActiveIndex((prev) => (prev - 1 + count) % count)}
             onNext={() => setActiveIndex((prev) => (prev + 1) % count)}
             onSelect={setActiveIndex}

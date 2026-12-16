@@ -1,5 +1,7 @@
 import {
   RecordSubmissionStatus,
+  type IFetchMyRecordsParams,
+  type IPageResponse,
   type IRecordSubmission,
   type IRecordSubmissionRequest,
 } from '../types';
@@ -8,7 +10,6 @@ import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
 import { MOCK_RECORDS } from './records.mock';
-import { REGION_BY_CODE } from './regions.mock';
 
 const mockRecordsStore: IRecordSubmission[] = [...MOCK_RECORDS];
 
@@ -22,23 +23,35 @@ function getNextRecordNumber(): number {
 
 export async function mockFetchMyRecords(
   playerId: string | null,
-): Promise<IRecordSubmission[]> {
+  params: IFetchMyRecordsParams = {},
+): Promise<IPageResponse<IRecordSubmission>> {
   await mockDelay(160);
 
+  const { page = 1, size = 20 } = params;
   const session = getStoredMockSession();
   const effectivePlayerId = playerId ?? session?.user.playerId ?? session?.user.id;
 
   if (!effectivePlayerId) {
-    return [];
+    return { content: [], page: 1, size, totalElements: 0, totalPages: 0 };
   }
 
-  return mockRecordsStore
+  const filtered = mockRecordsStore
     .filter((rec) => rec.holder.id === effectivePlayerId)
     .sort((a, b) => {
       const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return timeB - timeA;
     });
+
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * size;
+  return {
+    content: filtered.slice(start, start + size),
+    page: safePage,
+    size,
+    totalElements: filtered.length,
+    totalPages: Math.max(1, Math.ceil(filtered.length / size)),
+  };
 }
 
 export async function mockCreateRecord(
@@ -54,16 +67,17 @@ export async function mockCreateRecord(
   }
 
   const session = getStoredMockSession();
-  const existingPlayer = MOCK_PLAYERS.find((p) => p.id === request.playerId);
+  const effectivePlayerId = request.playerId ?? session?.user.playerId ?? session?.user.id;
+  const existingPlayer = MOCK_PLAYERS.find((p) => p.id === effectivePlayerId);
 
   const holder = existingPlayer
     ? toPlayerSummary(existingPlayer)
     : {
-        id: request.playerId || session?.user.id || 'player-guest',
+        id: effectivePlayerId || 'player-guest',
         name: session?.user.name ?? 'Player',
         points: session?.user.points ?? 0,
         position: null,
-        region: session?.user.region ? REGION_BY_CODE[session.user.region] : null,
+        region: session?.user.region ?? null,
       };
 
   const recordNumber = getNextRecordNumber();

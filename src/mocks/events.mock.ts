@@ -1,9 +1,3 @@
-import badgeExtended from '../assets/events/badge-extended.png';
-import badgeHardest from '../assets/events/badge-hardest.png';
-import badgeNovice from '../assets/events/badge-novice.png';
-import eventCataclysm from '../assets/events/event-cataclysm.png';
-import eventLucid from '../assets/events/event-lucid.png';
-import eventSubterminal from '../assets/events/event-subterminal.png';
 import type { ICommunityEvent } from '../types';
 
 const nowMs = Date.now();
@@ -26,15 +20,18 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
       'Първият играч, който мине нивото през месеца, печели специалния бадж „Extended Demon of the Month“.',
     descriptionEn:
       'The first player to beat this level during the month earns the special "Extended Demon of the Month" badge.',
+    demonId: 'demon-64',
+    badgeId: 'badge-extended-month',
     demonLevelId: 60291847,
     demonName: 'Lucid Nightmares',
     youtubeUrl: 'https://www.youtube.com/watch?v=K2j7H4wP9Lx',
-    bannerImage: eventLucid,
-    badgeImage: badgeExtended,
+    bannerImage: '/events/event-lucid.png',
+    badgeImage: '/events/badge-extended.png',
     badgeLabel: 'EXTENDED OF THE MONTH',
     badgeColor: '#9b59b6',
     startedAt: mockMonthStart,
     endsAt: mockCountdownEnd,
+    active: true,
     progressPercent: 72,
   },
   {
@@ -45,15 +42,18 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
       'Първият играч, който мине нивото през месеца, печели специалния бадж „Novice Demon of the Month“. (За да участваш трябва да си под 500 точки на ранглистата)',
     descriptionEn:
       'The first player to beat this level during the month earns the "Novice Demon of the Month" badge. (Must be under 500 leaderboard points to participate)',
+    demonId: 'demon-168',
+    badgeId: 'badge-veteran',
     demonLevelId: 3979721,
     demonName: 'Cataclysm',
     youtubeUrl: 'https://www.youtube.com/watch?v=L9q8N3tM5Bv',
-    bannerImage: eventCataclysm,
-    badgeImage: badgeNovice,
+    bannerImage: '/events/event-cataclysm.png',
+    badgeImage: '/events/badge-novice.png',
     badgeLabel: 'NOVICE OF THE MONTH',
     badgeColor: '#f9133e',
     startedAt: mockMonthStart,
     endsAt: mockCountdownEnd,
+    active: true,
     progressPercent: 72,
   },
   {
@@ -64,14 +64,17 @@ export const MOCK_EVENTS: ICommunityEvent[] = [
       'Играчът, който успее да детронира текущия топ демон - Subterminal Point, получава баджа Hardest Level.',
     descriptionEn:
       'The player who dethrones the current #1 demon - Subterminal Point - claims the Hardest Level badge.',
+    demonId: 'demon-1',
+    badgeId: 'badge-hardest-level',
     demonLevelId: 108475291,
     demonName: 'Subterminal Point',
     youtubeUrl: 'https://www.youtube.com/watch?v=9t4H8M2N7k0',
-    bannerImage: eventSubterminal,
-    badgeImage: badgeHardest,
+    bannerImage: '/events/event-subterminal.png',
+    badgeImage: '/events/badge-hardest.png',
     badgeLabel: 'HARDEST LEVEL',
     badgeColor: '#eb4f3f',
     startedAt: mockOngoingStart,
     endsAt: null,
+    active: true,
   },
 ];

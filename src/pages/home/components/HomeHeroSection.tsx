@@ -1,46 +1,46 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import heroBg from '../../../assets/events/event-subterminal.png';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
-import { RoutePage } from '../../../types';
+import Skeleton from '../../../components/skeleton/Skeleton';
+import { RoutePage, type IStatsResponse } from '../../../types';
+import { formatPoints } from '../../../utils';
 
 interface HomeHeroSectionProps {
-  playersCount: number;
-  demonsCount: number;
-  totalPoints: number;
+  stats?: IStatsResponse;
+  isStatsLoading: boolean;
 }
 
 export function HomeHeroSection({
-  playersCount,
-  demonsCount,
-  totalPoints,
+  stats,
+  isStatsLoading,
 }: HomeHeroSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
-  const stats = [
-    {
-      value: `${Math.max(50, playersCount)}+`,
-      label: t('home.hero.stats.players'),
-    },
-    {
-      value: `${Math.max(300, demonsCount)}+`,
-      label: t('home.hero.stats.demons'),
-    },
-    {
-      value: '500+',
-      label: t('home.hero.stats.records'),
-    },
-    {
-      value: `${Math.max(10000, Math.round(totalPoints))}+`,
-      label: t('home.hero.stats.points'),
-    },
-  ];
+  const statItems = stats
+    ? [
+        {
+          value: stats.totalPlayers.toLocaleString(i18n.language),
+          label: t('home.hero.stats.players'),
+        },
+        {
+          value: stats.totalDemons.toLocaleString(i18n.language),
+          label: t('home.hero.stats.demons'),
+        },
+        {
+          value: stats.totalAcceptedRecords.toLocaleString(i18n.language),
+          label: t('home.hero.stats.records'),
+        },
+        {
+          value: formatPoints(stats.totalPoints),
+          label: t('home.hero.stats.points'),
+        },
+      ]
+    : [];
 
   return (
     <section className="relative overflow-hidden border-b border-box-outline/60">
-      {/* Ambient GD Gameplay Backdrop */}
       <img
-        src={heroBg}
+        src="/events/event-subterminal.png"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-105 pointer-events-none select-none"
@@ -70,21 +70,24 @@ export function HomeHeroSection({
           {t('home.hero.cta')}
         </Link>
 
-        {/* 4 Stat Pills Row */}
         <div className="w-full max-w-5xl grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-12 sm:mt-16">
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs"
-            >
-              <span className="text-red font-semibold text-xl sm:text-2xl leading-none">
-                {stat.value}
-              </span>
-              <span className="text-white font-light text-xs sm:text-sm leading-tight">
-                {stat.label}
-              </span>
-            </div>
-          ))}
+          {isStatsLoading
+            ? Array.from({ length: 4 }).map((_, idx) => (
+                <Skeleton key={idx} className="h-[68px] w-full rounded-xl" />
+              ))
+            : statItems.map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs"
+                >
+                  <span className="text-red font-semibold text-xl sm:text-2xl leading-none">
+                    {stat.value}
+                  </span>
+                  <span className="text-white font-light text-xs sm:text-sm leading-tight">
+                    {stat.label}
+                  </span>
+                </div>
+              ))}
         </div>
       </div>
     </section>

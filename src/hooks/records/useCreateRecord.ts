@@ -7,6 +7,7 @@ import type {
   IRecordSubmissionRequest,
 } from '../../types';
 import { FETCH_MY_RECORDS_QUERY_KEY } from './useFetchMyRecords';
+import { FETCH_ME_QUERY_KEY } from '../auth/useFetchMe';
 
 const createRecordRequest = async (
   payload: IRecordSubmissionRequest,
@@ -15,9 +16,16 @@ const createRecordRequest = async (
     return mockCreateRecord(payload);
   }
 
+  const { demonId, progress, youtubeUrl, rawFootageUrl, description } = payload;
   const response = await axiosInstance.post<IRecordSubmission>(
     '/api/v1/records',
-    payload,
+    {
+      demonId,
+      progress,
+      youtubeUrl,
+      rawFootageUrl,
+      description,
+    },
   );
   return response.data;
 };
@@ -29,6 +37,7 @@ export const useCreateRecord = () => {
     mutationFn: createRecordRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
+      queryClient.invalidateQueries({ queryKey: [FETCH_ME_QUERY_KEY] });
     },
   });
 };

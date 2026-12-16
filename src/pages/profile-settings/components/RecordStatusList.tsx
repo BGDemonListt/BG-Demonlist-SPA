@@ -11,11 +11,13 @@ import RecordStatusRow from './RecordStatusRow';
 interface RecordStatusListProps {
   records: IRecordSubmission[];
   isLoading: boolean;
+  startNumber?: number;
 }
 
 export function RecordStatusList({
   records,
   isLoading,
+  startNumber = 0,
 }: RecordStatusListProps) {
   const { t } = useTranslation();
 
@@ -52,7 +54,7 @@ export function RecordStatusList({
               <RecordStatusRow
                 key={record.id}
                 record={record}
-                displayNumber={record.recordNumber ?? records.length - index}
+                displayNumber={record.recordNumber ?? startNumber + index + 1}
               />
             ))}
           </div>

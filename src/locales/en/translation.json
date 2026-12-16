@@ -65,15 +65,24 @@
     "recentDemons": {
       "title": "Recently Added Levels",
       "viewList": "To Demon List"
-    }
+    },
+    "noDemons": "No demons have been added yet."
   },
   "events": {
     "title": "Events",
     "viewLevel": "View Level",
+    "search": "Search events...",
+    "clearSearch": "Clear event search",
+    "empty": "No events found.",
     "ended": "Ended",
     "timeRemaining": "Time remaining: {{days}}d {{hours}}h {{minutes}}m",
     "activeForMonths": "Active for: {{count}} month",
-    "activeForDays": "Active for: {{count}} days"
+    "activeForDays": "Active for: {{count}} days",
+    "status": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "ended": "Ended"
+    }
   },
   "roulette": {
     "title": "Roulette",
@@ -156,7 +165,7 @@
       "sectionTitle": "Records",
       "colRecord": "Record",
       "colPlayer": "Player",
-      "colCompleted": "Completed",
+      "colCompleted": "Submitted",
       "colVideo": "Video",
       "emptyTitle": "No accepted records yet",
       "emptyDescription": "Be the first Bulgarian player to claim an official completion on this demon!"
@@ -215,11 +224,15 @@
       "editRegionTitle": "Select Region",
       "searchRegionPlaceholder": "Search region...",
       "changePasswordTitle": "Change Password",
-      "passwordDescription": "We will send a secure password reset link to your email address ({{email}}).",
-      "sendResetLink": "Send Reset Link"
+      "passwordDescription": "Enter your current and new password. You will need to sign in again after saving. Google-only accounts can use Forgotten password to set a local password first.",
+      "sendResetLink": "Send Reset Link",
+      "currentPassword": "Current password"
     },
     "validation": {
-      "regionRequired": "Please select a region."
+      "regionRequired": "Please select a region.",
+      "currentPasswordRequired": "Enter your current password.",
+      "newPasswordMin": "Use at least 8 characters.",
+      "newPasswordMaxBytes": "Password must be at most 72 UTF-8 bytes."
     },
     "discordTitle": "Discord Account",
     "discordDescription": "Link your Discord account for faster verification and community role sync.",
@@ -246,7 +259,9 @@
       "pending": "Submitted"
     },
     "noRecordsTitle": "No submitted records yet",
-    "noRecordsDescription": "Submit your first completion record and track its review status here."
+    "noRecordsDescription": "Submit your first completion record and track its review status here.",
+    "passwordChanged": "Password changed. Please sign in again.",
+    "claimSearch": "Search player profiles..."
   },
   "submitRecord": {
     "title": "Submit Record",
@@ -277,7 +292,9 @@
       "videoRequired": "A video proof URL is required.",
       "invalidUrl": "Please enter a valid URL starting with http:// or https://.",
       "notesMax": "Additional notes cannot exceed 500 characters.",
-      "rulesRequired": "You must confirm that the record follows the BGDL rules."
+      "rulesRequired": "You must confirm that the record follows the BGDL rules.",
+      "rawFootageRequired": "Raw footage is required.",
+      "urlMax": "URLs must be at most 255 characters."
     }
   },
   "calculator": {
@@ -425,7 +442,9 @@
       "description": "An unexpected error occurred. Try refreshing the page, or contact us at {{email}} if the problem persists.",
       "go-home": "Go to homepage",
       "refresh": "Refresh page"
-    }
+    },
+    "loadFailed": "Unable to load this data. Please try again.",
+    "retry": "Try again"
   },
   "auth": {
     "or": "or",

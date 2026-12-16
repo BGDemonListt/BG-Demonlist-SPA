@@ -7,16 +7,37 @@ export function formatPoints(points?: number | null): string {
   return points.toFixed(2);
 }
 
-export function resolveRegionFlagUrl(flagPath?: string | null): string | null {
-  if (!flagPath) return null;
-  if (flagPath.startsWith('http://') || flagPath.startsWith('https://')) {
-    return flagPath;
+export function resolveApiFileUrl(filePath?: string | null): string | null {
+  if (!filePath) return null;
+  if (filePath.startsWith('http://') || filePath.startsWith('https://')) {
+    return filePath;
   }
+  const normalized = filePath.startsWith('/') ? filePath : `/${filePath}`;
   if (FEATURE_FLAGS.USE_MOCK_API || !BASE_API_URL) {
-    return flagPath.startsWith('/') ? flagPath : `/${flagPath}`;
+    return normalized;
   }
-  const normalized = flagPath.startsWith('/') ? flagPath : `/${flagPath}`;
-  return `${BASE_API_URL.replace(/\/$/, '')}/files${normalized}`;
+  return `${BASE_API_URL}/files${normalized}`;
+}
+
+export function resolveRegionFlagUrl(flagPath?: string | null): string | null {
+  return resolveApiFileUrl(flagPath);
+}
+
+export function formatGdGameVersion(
+  gameVersion?: number | string | null,
+): string {
+  if (gameVersion === null || gameVersion === undefined || gameVersion === '') {
+    return '—';
+  }
+  if (typeof gameVersion === 'string') {
+    return gameVersion;
+  }
+  if (!Number.isFinite(gameVersion) || gameVersion <= 0) {
+    return '—';
+  }
+  const major = Math.floor(gameVersion / 10);
+  const minor = gameVersion % 10;
+  return `${major}.${minor}`;
 }
 
 export function formatRelativeTime(isoDate: string, locale: string): string {

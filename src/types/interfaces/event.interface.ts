@@ -2,16 +2,38 @@ export interface ICommunityEvent {
   id: string;
   titleBg: string;
   titleEn: string;
-  descriptionBg: string;
-  descriptionEn: string;
-  demonLevelId: number;
-  demonName: string;
-  youtubeUrl: string;
+  descriptionBg: string | null;
+  descriptionEn: string | null;
+  demonId: string | null;
+  badgeId: string | null;
+  startedAt: string;
+  endsAt: string | null;
+  active: boolean;
+  /** Optional UI / mock metadata fields */
+  demonLevelId?: number;
+  demonName?: string;
+  youtubeUrl?: string;
   bannerImage?: string;
   badgeImage?: string;
-  badgeLabel: string;
-  badgeColor: string;
-  endsAt: string | null;
-  startedAt: string;
+  badgeLabel?: string;
+  badgeColor?: string;
   progressPercent?: number;
+}
+
+export interface IEventRequest {
+  titleBg: string;
+  titleEn: string;
+  descriptionBg?: string | null;
+  descriptionEn?: string | null;
+  demonId?: string | null;
+  badgeId?: string | null;
+  startedAt: string;
+  endsAt: string;
+  active: boolean;
+}
+
+export interface IFetchEventsParams {
+  search?: string;
+  page?: number;
+  size?: number;
 }

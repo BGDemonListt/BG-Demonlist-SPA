@@ -1,11 +1,10 @@
 import { Settings } from 'lucide-react';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
 import { RoutePage, type IPlayerDetails } from '../../../types';
-import { getYouTubeThumbnailUrl } from '../../../utils';
+import { useDemonThumbnail } from '../../../hooks/demons/useDemonThumbnail';
 
 interface ProfileHeroBannerProps {
   player: IPlayerDetails;
@@ -17,26 +16,10 @@ export function ProfileHeroBanner({
   isOwnProfile,
 }: ProfileHeroBannerProps) {
   const { t } = useTranslation();
-  const [failedUrls, setFailedUrls] = useState<string[]>([]);
-
-  const candidates = player.hardestDemon
-    ? [
-        player.hardestDemon.thumbnailUrl || null,
-        getYouTubeThumbnailUrl(player.hardestDemon.youtubeUrl, 'maxresdefault'),
-        getYouTubeThumbnailUrl(player.hardestDemon.youtubeUrl, 'hqdefault'),
-      ].filter(
-        (url, idx, arr): url is string =>
-          Boolean(url) && arr.indexOf(url) === idx,
-      )
-    : [];
-
-  const imgSrc = candidates.find((url) => !failedUrls.includes(url)) ?? null;
-
-  const handleImageError = () => {
-    if (imgSrc && !failedUrls.includes(imgSrc)) {
-      setFailedUrls((prev) => [...prev, imgSrc]);
-    }
-  };
+  const { imgSrc, handleImageError } = useDemonThumbnail(player.hardestDemon);
+  const memberSinceYear = player.createdAt
+    ? new Date(player.createdAt).getFullYear()
+    : player.memberSinceYear;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box min-h-[150px] sm:min-h-[172px] flex items-center justify-between gap-4 px-6 sm:px-9 py-6">
@@ -69,11 +52,11 @@ export function ProfileHeroBanner({
           <h1 className="text-white font-semibold text-2xl sm:text-4xl lg:text-[42px] leading-tight truncate">
             {player.name}
           </h1>
-          {player.memberSinceYear && (
+          {memberSinceYear && (
             <p className="text-xs sm:text-sm text-text-gray mt-1.5">
               {t('profile.memberSince')}{' '}
               <span className="text-red font-medium">
-                {t('profile.memberSinceYear', { year: player.memberSinceYear })}
+                {t('profile.memberSinceYear', { year: memberSinceYear })}
               </span>
             </p>
           )}

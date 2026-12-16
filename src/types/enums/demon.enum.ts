@@ -6,6 +6,20 @@ export const ListTier = {
 
 export type ListTier = (typeof ListTier)[keyof typeof ListTier];
 
+export const DemonSort = {
+  POSITION: 'POSITION',
+  NEWEST: 'NEWEST',
+} as const;
+
+export type DemonSort = (typeof DemonSort)[keyof typeof DemonSort];
+
+export const TagMatch = {
+  ANY: 'ANY',
+  ALL: 'ALL',
+} as const;
+
+export type TagMatch = (typeof TagMatch)[keyof typeof TagMatch];
+
 export const DemonDifficulty = {
   EASY: 'EASY',
   MEDIUM: 'MEDIUM',

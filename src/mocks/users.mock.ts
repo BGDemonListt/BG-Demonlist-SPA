@@ -7,6 +7,7 @@ import {
   type IPlayerClaimRequest,
 } from '../types';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
+import { REGION_BY_CODE } from './regions.mock';
 
 export const MOCK_USERS: IAdminUser[] = [
   {
@@ -16,7 +17,7 @@ export const MOCK_USERS: IAdminUser[] = [
     points: 3776.09,
     email: 'admin@bgdl.bg',
     role: Role.ADMIN,
-    region: BulgarianRegion.SOFIA_CITY,
+    region: REGION_BY_CODE[BulgarianRegion.SOFIA_CITY],
     discord: {
       id: '123456789012345678',
       username: 'iceblivionx',
@@ -36,7 +37,7 @@ export const MOCK_USERS: IAdminUser[] = [
     points: 3325.45,
     email: 'kiril@bgdl.bg',
     role: Role.USER,
-    region: BulgarianRegion.PLOVDIV,
+    region: REGION_BY_CODE[BulgarianRegion.PLOVDIV],
     discord: null,
     enabled: true,
     provider: AuthProviderType.GOOGLE,
@@ -51,7 +52,7 @@ export const MOCK_USERS: IAdminUser[] = [
     points: 0,
     email: 'dasher@bgdl.bg',
     role: Role.USER,
-    region: BulgarianRegion.VARNA,
+    region: REGION_BY_CODE[BulgarianRegion.VARNA],
     discord: null,
     enabled: true,
     provider: AuthProviderType.LOCAL,

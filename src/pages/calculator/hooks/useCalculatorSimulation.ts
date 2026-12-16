@@ -17,7 +17,7 @@ export function useCalculatorSimulation() {
     isLoading: isDemonsLoading,
     isError: isDemonsError,
   } = useFetchAllDemons();
-  const { data: allPlayers = [], isLoading: isPlayersLoading } =
+  const { data: allPlayers = [], isLoading: isPlayersLoading, isError: isPlayersError, refetch: refetchPlayers } =
     useFetchAllPlayers();
 
   const baseDemons = useMemo(
@@ -71,6 +71,8 @@ export function useCalculatorSimulation() {
     isDemonsError,
     allPlayers,
     isPlayersLoading,
+    isPlayersError,
+    retryPlayers: () => void refetchPlayers(),
     loadedProfile,
     isLoadingProfile: profileLoader.isLoadingProfile,
     isAuthenticated: profileLoader.isAuthenticated,

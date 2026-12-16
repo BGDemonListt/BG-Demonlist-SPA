@@ -2,6 +2,7 @@ import { type PropsWithChildren } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { RoutePage } from '../../types';
+import { getSafeRedirectPath } from '../../utils';
 import Spinner from '../spinner/Spinner';
 
 function FullPageLoader() {
@@ -30,11 +31,16 @@ export function ProtectedRoute({ children }: PropsWithChildren) {
 
 export function GuestOnlyRoute({ children }: PropsWithChildren) {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+  const redirectTo = getSafeRedirectPath(
+    new URLSearchParams(location.search).get('redirect'),
+    RoutePage.HOME,
+  );
 
   if (isLoading) return <FullPageLoader />;
 
   if (isAuthenticated) {
-    return <Navigate to={RoutePage.HOME} replace />;
+    return <Navigate to={redirectTo} replace />;
   }
 
   return children ? <>{children}</> : <Outlet />;

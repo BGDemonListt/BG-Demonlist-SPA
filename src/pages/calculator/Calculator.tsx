@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import SectionBanner from '../../components/section-banner/SectionBanner';
+import QueryError from '../../components/query-error/QueryError';
 import CalculatorStatsBar from './components/CalculatorStatsBar';
 import DemonCatalogPanel from './components/DemonCatalogPanel';
 import ProfileSimulatorBar from './components/ProfileSimulatorBar';
@@ -15,6 +16,8 @@ export function Calculator() {
     isDemonsError,
     allPlayers,
     isPlayersLoading,
+    isPlayersError,
+    retryPlayers,
     loadedProfile,
     isLoadingProfile,
     isAuthenticated,
@@ -79,11 +82,11 @@ export function Calculator() {
         />
       </div>
 
-      <StandingsPreviewCard
+      {isPlayersError ? <QueryError onRetry={retryPlayers} /> : !isPlayersLoading && <StandingsPreviewCard
         standingsWindow={metrics.standingsWindow}
         nextRankGap={metrics.nextRankGap}
         projectedRank={metrics.projectedRank}
-      />
+      />}
     </div>
   );
 }

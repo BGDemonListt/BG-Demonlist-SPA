@@ -3,12 +3,12 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import FormErrorWrapper from '../../../components/form-error-wrapper/FormErrorWrapper';
 import { useClickOutside } from '../../../hooks/browser/useClickOutside';
-import type { IDemonSummary } from '../../../types';
+import type { IDemonOption } from '../../../types';
 import { cn } from '../../../utils';
 import DemonSelectMenu from './DemonSelectMenu';
 
 interface DemonSelectDropdownProps {
-  demons: IDemonSummary[];
+  demons: IDemonOption[];
   value: string;
   onChange: (demonId: string) => void;
   error?: string;
@@ -67,9 +67,6 @@ export function DemonSelectDropdown({
                 </span>
                 <span className="text-white font-medium truncate">
                   {selectedDemon.name}
-                </span>
-                <span className="text-xs text-text-gray truncate hidden sm:inline">
-                  — {selectedDemon.creator}
                 </span>
               </span>
             ) : (

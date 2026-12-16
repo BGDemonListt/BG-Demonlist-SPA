@@ -1,11 +1,11 @@
 import { Check, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { IDemonSummary } from '../../../types';
+import type { IDemonOption } from '../../../types';
 import { cn } from '../../../utils';
 
 interface DemonSelectMenuProps {
-  demons: IDemonSummary[];
+  demons: IDemonOption[];
   selectedId: string;
   onSelect: (demonId: string) => void;
 }
@@ -24,7 +24,6 @@ export function DemonSelectMenu({
     return demons.filter(
       (d) =>
         d.name.toLowerCase().includes(q) ||
-        d.creator.toLowerCase().includes(q) ||
         String(d.position) === q ||
         String(d.levelId).includes(q),
     );
@@ -81,9 +80,6 @@ export function DemonSelectMenu({
                     #{demon.position}
                   </span>
                   <span className="font-medium truncate">{demon.name}</span>
-                  <span className="text-xs text-text-gray truncate">
-                    {demon.creator}
-                  </span>
                 </span>
                 {isSelected && <Check size={15} className="text-red shrink-0" />}
               </button>
