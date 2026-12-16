@@ -94,6 +94,8 @@ export function useDemonForm(
       overrideThumbnailEnabled: Boolean(
         values.overrideThumbnailEnabled && values.overrideThumbnail.trim(),
       ),
+      gameVersion:
+        values.gameVersion && values.gameVersion >= 1 ? values.gameVersion : null,
     };
     try {
       if (editingDemon) {

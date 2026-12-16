@@ -11,8 +11,10 @@ import {
   ProtectedRoute,
 } from './components/authorize-route/AuthorizeRoute';
 import AdminLayout from './pages/admin/AdminLayout';
+import AdminBadges from './pages/admin/badges/AdminBadges';
 import AdminClaims from './pages/admin/claims/AdminClaims';
 import AdminDemons from './pages/admin/demons/AdminDemons';
+import AdminEvents from './pages/admin/events/AdminEvents';
 import AdminRecords from './pages/admin/records/AdminRecords';
 import AdminTags from './pages/admin/tags/AdminTags';
 import AdminUsers from './pages/admin/users/AdminUsers';
@@ -81,6 +83,8 @@ export const router = createBrowserRouter(
           <Route path={RoutePage.ADMIN_RECORDS} element={<AdminRecords />} />
           <Route path={RoutePage.ADMIN_DEMONS} element={<AdminDemons />} />
           <Route path={RoutePage.ADMIN_TAGS} element={<AdminTags />} />
+          <Route path={RoutePage.ADMIN_EVENTS} element={<AdminEvents />} />
+          <Route path={RoutePage.ADMIN_BADGES} element={<AdminBadges />} />
           <Route path={RoutePage.ADMIN_CLAIMS} element={<AdminClaims />} />
           <Route path={RoutePage.ADMIN_USERS} element={<AdminUsers />} />
         </Route>

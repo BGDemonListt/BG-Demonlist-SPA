@@ -37,3 +37,7 @@ export interface IFetchEventsParams {
   page?: number;
   size?: number;
 }
+
+export interface IFetchAdminEventsParams extends IFetchEventsParams {
+  active?: boolean | null;
+}

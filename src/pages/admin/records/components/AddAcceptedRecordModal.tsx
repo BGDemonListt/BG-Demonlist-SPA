@@ -123,24 +123,17 @@ export function AddAcceptedRecordModal({
           error={errors.rawFootageUrl?.message}
           {...register('rawFootageUrl')}
         />
-
         <TextArea
-          rows={3}
+          rows={2}
           label={t('submitRecord.notesLabel')}
           error={errors.description?.message}
           {...register('description')}
         />
-
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             {t('settings.cancel')}
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            isLoading={createAccepted.isPending}
-          >
+          <Button type="submit" variant="primary" size="sm" isLoading={createAccepted.isPending}>
             {t('admin.records.addAcceptedButton')}
           </Button>
         </div>

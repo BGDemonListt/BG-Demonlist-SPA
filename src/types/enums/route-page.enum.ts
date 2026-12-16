@@ -21,6 +21,8 @@ export const RoutePage = {
   ADMIN_TAGS: '/admin/tags',
   ADMIN_CLAIMS: '/admin/claims',
   ADMIN_USERS: '/admin/users',
+  ADMIN_EVENTS: '/admin/events',
+  ADMIN_BADGES: '/admin/badges',
 } as const;
 
 export type RoutePage = (typeof RoutePage)[keyof typeof RoutePage];

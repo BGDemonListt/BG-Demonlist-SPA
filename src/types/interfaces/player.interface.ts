@@ -20,6 +20,14 @@ export interface IBadge {
   icon?: 'crown' | 'flame' | 'trophy' | 'shield' | 'star' | 'swords' | 'medal';
 }
 
+export interface IBadgeRequest {
+  code: string;
+  name: string;
+  description?: string | null;
+  iconPath?: string | null;
+  color?: string | null;
+}
+
 export interface IFetchPlayersParams {
   page?: number;
   name?: string;

@@ -8,15 +8,20 @@ import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchBadges } from '../../hooks/badges/useFetchBadges';
 import { useFetchDemonOptions } from '../../hooks/demons/useFetchDemonOptions';
 import { useFetchEvents } from '../../hooks/events/useFetchEvents';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import EventBannerCard from './components/EventBannerCard';
 
 export function Events() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [page, setPage] = useState(1);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
-  const { data, isLoading, isError, refetch } = useFetchEvents({ search, page });
+  const { data, isLoading, isError, refetch } = useFetchEvents({
+    search: debouncedSearch,
+    page,
+  });
   const { data: demons = [] } = useFetchDemonOptions();
   const { data: badges = [] } = useFetchBadges();
 

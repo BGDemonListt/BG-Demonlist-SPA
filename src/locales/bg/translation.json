@@ -522,8 +522,24 @@
       "records": "Рекорди",
       "demons": "Демони",
       "tags": "Умения (Tags)",
+      "events": "Събития",
+      "badges": "Баджове",
       "claims": "Заявки и играчи",
       "users": "Потребители"
+    },
+    "confirmDelete": {
+      "recordTitle": "Изтриване на рекорд",
+      "recordDescription": "Сигурен ли си, че искаш да изтриеш рекорда на {{player}} за {{demon}}?",
+      "demonTitle": "Изтриване на демон",
+      "demonDescription": "Сигурен ли си, че искаш да изтриеш „{{name}}“ от листа?",
+      "tagTitle": "Изтриване на таг",
+      "tagDescription": "Сигурен ли си, че искаш да изтриеш skillset тага „{{name}}“?",
+      "userTitle": "Изтриване на потребител",
+      "userDescription": "Сигурен ли си, че искаш да изтриеш потребителя „{{name}}“?",
+      "eventTitle": "Изтриване на събитие",
+      "eventDescription": "Сигурен ли си, че искаш да изтриеш събитието „{{title}}“?",
+      "badgeTitle": "Изтриване на бадж",
+      "badgeDescription": "Сигурен ли си, че искаш да изтриеш баджа „{{name}}“?"
     },
     "filters": {
       "all": "Всички"
@@ -544,7 +560,10 @@
       "thumbnailMax": "URL адресът на thumbnail-а може да е до 2048 символа.",
       "thumbnailRequiredWhenEnabled": "Въведи URL адрес, за да активираш override thumbnail.",
       "tagNameMin": "Името трябва да е поне 2 символа.",
-      "tagNameMax": "Името може да е най-много 40 символа."
+      "tagNameMax": "Името може да е най-много 50 символа.",
+      "endAfterStart": "Крайната дата трябва да е след началната дата.",
+      "badgeCodePattern": "Кодът трябва да съдържа само главни латински букви, цифри и '_' (напр. HARDEST_LEVEL).",
+      "badgeColorHex": "Цветът трябва да е валиден hex код (напр. #f9133e)."
     },
     "records": {
       "searchPlaceholder": "Търси рекорд по играч, ниво или номер...",
@@ -624,6 +643,50 @@
       "playerAssignedToast": "Играчът беше свързан успешно!",
       "updatedToast": "Потребителят е обновен успешно!",
       "deletedToast": "Потребителят беше изтрит."
+    },
+    "events": {
+      "active": "Активно",
+      "inactive": "Неактивно",
+      "addButton": "Ново събитие",
+      "createTitle": "Създаване на събитие",
+      "editTitle": "Редактиране на събитие",
+      "titleBgLabel": "Заглавие (BG)",
+      "titleEnLabel": "Заглавие (EN)",
+      "descriptionBgLabel": "Описание (BG)",
+      "descriptionEnLabel": "Описание (EN)",
+      "demonLabel": "Свързан демон (по желание)",
+      "badgeLabel": "Награден бадж (по желание)",
+      "noneOption": "Без",
+      "startedAtLabel": "Начало",
+      "endsAtLabel": "Край",
+      "activeLabel": "Събитието е активно (видимо за играчите)",
+      "empty": "Няма намерени събития за избрания филтър.",
+      "createdToast": "Събитието е създадено успешно!",
+      "updatedToast": "Събитието е обновено успешно!",
+      "deletedToast": "Събитието беше изтрито."
+    },
+    "badges": {
+      "subtitle": "Общо {{count}} налични баджа",
+      "addButton": "Нов бадж",
+      "createTitle": "Създаване на бадж",
+      "editTitle": "Редактиране на бадж",
+      "previewHint": "Преглед на баджа",
+      "codeLabel": "Код (UPPER_SNAKE_CASE)",
+      "nameLabel": "Име на баджа",
+      "descriptionLabel": "Описание",
+      "iconPathLabel": "Път до икона (по желание)",
+      "colorLabel": "Hex цвят (по желание)",
+      "managePlayersTitle": "Управление на бадж за играч",
+      "playerHasBadge": "{{name}} вече притежава този бадж.",
+      "playerMissingBadge": "{{name}} все още не притежава този бадж.",
+      "awardButton": "Присъди",
+      "revokeButton": "Отнеми",
+      "awardedToast": "Баджът е присъден успешно!",
+      "revokedToast": "Баджът беше отнет от играча.",
+      "empty": "Все още няма създадени баджове.",
+      "createdToast": "Баджът е създаден успешно!",
+      "updatedToast": "Баджът е обновен успешно!",
+      "deletedToast": "Баджът беше изтрит."
     }
   }
 }

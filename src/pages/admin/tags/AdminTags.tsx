@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
+import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import QueryError from '../../../components/query-error/QueryError';
 import Skeleton from '../../../components/skeleton/Skeleton';
 import SkillsetTagPill from '../../../components/skillset-tag-pill/SkillsetTagPill';
@@ -21,15 +22,16 @@ export function AdminTags() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTag, setEditingTag] = useState<ISkillsetTag | null>(null);
+  const [deletingTag, setDeletingTag] = useState<ISkillsetTag | null>(null);
 
-  const handleDelete = async (id: string) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingTag) return;
     try {
-      await deleteTag.mutateAsync(id);
+      await deleteTag.mutateAsync(deletingTag.id);
       emitToast(t('admin.tags.deletedToast'), 'info');
+      setDeletingTag(null);
     } catch (error) {
-      if (!wasErrorToasted(error)) {
-        emitToast(extractApiErrorMessage(error), 'error');
-      }
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
   };
 
@@ -63,9 +65,7 @@ export function AdminTags() {
             ))}
           </div>
         ) : tags.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">
-            {t('admin.tags.empty')}
-          </p>
+          <p className="py-10 text-center text-sm text-text-gray">{t('admin.tags.empty')}</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {tags.map((tag) => (
@@ -90,7 +90,7 @@ export function AdminTags() {
                     type="button"
                     disabled={deleteTag.isPending}
                     aria-label={t('admin.actions.delete')}
-                    onClick={() => void handleDelete(tag.id)}
+                    onClick={() => setDeletingTag(tag)}
                     className="p-2 rounded-lg text-text-gray hover:text-red hover:bg-box-red transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Trash2 size={15} />
@@ -113,6 +113,16 @@ export function AdminTags() {
           }}
         />
       )}
+      <ConfirmModal
+        isOpen={Boolean(deletingTag)}
+        title={t('admin.confirmDelete.tagTitle')}
+        description={t('admin.confirmDelete.tagDescription', {
+          name: deletingTag?.name ?? '',
+        })}
+        isLoading={deleteTag.isPending}
+        onClose={() => setDeletingTag(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
     </div>
   );
 }

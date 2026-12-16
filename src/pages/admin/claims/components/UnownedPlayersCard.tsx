@@ -9,6 +9,7 @@ import RegionFlag from '../../../../components/region-flag/RegionFlag';
 import SearchInput from '../../../../components/search-input/SearchInput';
 import Skeleton from '../../../../components/skeleton/Skeleton';
 import { useFetchPlayerLookup } from '../../../../hooks/players/useFetchPlayerLookup';
+import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { buildPlayerProfileRoute } from '../../../../types';
 import { formatPoints } from '../../../../utils';
 
@@ -19,9 +20,10 @@ interface UnownedPlayersCardProps {
 export function UnownedPlayersCard({ onCreateClick }: UnownedPlayersCardProps) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
+  const debouncedName = useDebouncedValue(name, 250);
   const [page, setPage] = useState(1);
   const { data, isLoading } = useFetchPlayerLookup({
-    name,
+    name: debouncedName,
     unownedOnly: true,
     page,
     size: 10,

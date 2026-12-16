@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
+import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
@@ -10,9 +11,11 @@ import Skeleton from '../../../components/skeleton/Skeleton';
 import { useDeleteRecord } from '../../../hooks/records/useDeleteRecord';
 import { useFetchAdminRecords } from '../../../hooks/records/useFetchAdminRecords';
 import { useUpdateRecord } from '../../../hooks/records/useUpdateRecord';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RecordSubmissionStatus, type IRecordSubmission } from '../../../types';
-import { cn, extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import AdminFilterPills from '../components/AdminFilterPills';
 import AddAcceptedRecordModal from './components/AddAcceptedRecordModal';
 import AdminRecordRow from './components/AdminRecordRow';
 
@@ -30,21 +33,20 @@ export function AdminRecords() {
     RecordSubmissionStatus.PENDING,
   );
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [page, setPage] = useState(1);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [deletingRecord, setDeletingRecord] = useState<IRecordSubmission | null>(null);
 
   const { data, isLoading, isError, refetch } = useFetchAdminRecords({
     status,
-    search,
+    search: debouncedSearch,
     page,
   });
   const updateRecord = useUpdateRecord();
   const deleteRecord = useDeleteRecord();
 
-  const handleSetStatus = async (
-    record: IRecordSubmission,
-    nextStatus: RecordSubmissionStatus,
-  ) => {
+  const handleSetStatus = async (record: IRecordSubmission, nextStatus: RecordSubmissionStatus) => {
     try {
       await updateRecord.mutateAsync({
         id: record.id,
@@ -58,20 +60,18 @@ export function AdminRecords() {
       });
       emitToast(t('admin.records.updatedToast'), 'success');
     } catch (error) {
-      if (!wasErrorToasted(error)) {
-        emitToast(extractApiErrorMessage(error), 'error');
-      }
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingRecord) return;
     try {
-      await deleteRecord.mutateAsync(id);
+      await deleteRecord.mutateAsync(deletingRecord.id);
       emitToast(t('admin.records.deletedToast'), 'info');
+      setDeletingRecord(null);
     } catch (error) {
-      if (!wasErrorToasted(error)) {
-        emitToast(extractApiErrorMessage(error), 'error');
-      }
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
   };
 
@@ -81,50 +81,26 @@ export function AdminRecords() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-        <div className="flex flex-wrap items-center gap-2">
-          {STATUS_FILTERS.map((filter) => (
-            <button
-              key={filter ?? 'ALL'}
-              type="button"
-              onClick={() => {
-                setStatus(filter);
-                setPage(1);
-              }}
-              className={cn(
-                'h-10 px-4 rounded-xl border text-xs sm:text-sm font-semibold transition-colors cursor-pointer',
-                status === filter
-                  ? 'bg-box-red border-red text-white'
-                  : 'bg-box border-box-outline text-text-gray hover:text-white',
-              )}
-            >
-              {filter
-                ? t(`settings.recordStatus.${filter.toLowerCase()}`)
-                : t('admin.filters.all')}
-            </button>
-          ))}
-        </div>
-
-        <Button
-          type="button"
-          variant="primary"
-          size="sm"
-          leftIcon={<Plus size={15} />}
-          onClick={() => setAddModalOpen(true)}
-        >
+        <AdminFilterPills
+          options={STATUS_FILTERS.map((filter) => ({
+            key: filter ?? 'ALL',
+            value: filter,
+            label: filter
+              ? t(`settings.recordStatus.${filter.toLowerCase()}`)
+              : t('admin.filters.all'),
+          }))}
+          selected={status}
+          onSelect={(next) => { setStatus(next); setPage(1); }}
+        />
+        <Button type="button" variant="primary" size="sm" leftIcon={<Plus size={15} />} onClick={() => setAddModalOpen(true)}>
           {t('admin.records.addAcceptedButton')}
         </Button>
       </div>
 
       <SearchInput
         value={search}
-        onChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        onClear={() => {
-          setSearch('');
-          setPage(1);
-        }}
+        onChange={(value) => { setSearch(value); setPage(1); }}
+        onClear={() => { setSearch(''); setPage(1); }}
         placeholder={t('admin.records.searchPlaceholder')}
         clearAriaLabel={t('leaderboard.clearSearch')}
       />
@@ -139,9 +115,7 @@ export function AdminRecords() {
             ))}
           </div>
         ) : records.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">
-            {t('admin.records.empty')}
-          </p>
+          <p className="py-10 text-center text-sm text-text-gray">{t('admin.records.empty')}</p>
         ) : (
           <div className="flex flex-col gap-3">
             {records.map((rec) => (
@@ -149,28 +123,27 @@ export function AdminRecords() {
                 key={rec.id}
                 record={rec}
                 isBusy={isBusy}
-                onApprove={() =>
-                  void handleSetStatus(rec, RecordSubmissionStatus.ACCEPTED)
-                }
-                onReject={() =>
-                  void handleSetStatus(rec, RecordSubmissionStatus.REJECTED)
-                }
-                onDelete={() => void handleDelete(rec.id)}
+                onApprove={() => void handleSetStatus(rec, RecordSubmissionStatus.ACCEPTED)}
+                onReject={() => void handleSetStatus(rec, RecordSubmissionStatus.REJECTED)}
+                onDelete={() => setDeletingRecord(rec)}
               />
             ))}
           </div>
         )}
-
-        <Pagination
-          currentPage={page}
-          totalPages={data?.totalPages ?? 1}
-          onPageChange={setPage}
-        />
+        <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 
-      <AddAcceptedRecordModal
-        isOpen={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
+      <AddAcceptedRecordModal isOpen={addModalOpen} onClose={() => setAddModalOpen(false)} />
+      <ConfirmModal
+        isOpen={Boolean(deletingRecord)}
+        title={t('admin.confirmDelete.recordTitle')}
+        description={t('admin.confirmDelete.recordDescription', {
+          player: deletingRecord?.holder.name ?? '',
+          demon: deletingRecord?.demon.levelTitle ?? '',
+        })}
+        isLoading={deleteRecord.isPending}
+        onClose={() => setDeletingRecord(null)}
+        onConfirm={() => void handleConfirmDelete()}
       />
     </div>
   );

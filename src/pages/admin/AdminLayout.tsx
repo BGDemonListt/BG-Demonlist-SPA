@@ -1,4 +1,6 @@
 import {
+  Award,
+  Calendar,
   ClipboardCheck,
   Flame,
   Tags,
@@ -29,6 +31,16 @@ export function AdminLayout() {
       to: RoutePage.ADMIN_TAGS,
       label: t('admin.tabs.tags'),
       icon: Tags,
+    },
+    {
+      to: RoutePage.ADMIN_EVENTS,
+      label: t('admin.tabs.events'),
+      icon: Calendar,
+    },
+    {
+      to: RoutePage.ADMIN_BADGES,
+      label: t('admin.tabs.badges'),
+      icon: Award,
     },
     {
       to: RoutePage.ADMIN_CLAIMS,
