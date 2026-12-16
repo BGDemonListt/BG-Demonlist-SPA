@@ -1,0 +1,87 @@
+name: Deploy Production to Vercel
+
+on:
+  push:
+    branches:
+      - prod
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-production-deploy
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    name: Build & Deploy to Vercel (Production)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          missing=()
+          if [ -z "$VERCEL_TOKEN" ]; then missing+=("VERCEL_TOKEN"); fi
+          if [ -z "$VERCEL_ORG_ID" ]; then missing+=("VERCEL_ORG_ID"); fi
+          if [ -z "$VERCEL_PROJECT_ID" ]; then missing+=("VERCEL_PROJECT_ID"); fi
+
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing required GitHub Secrets: ${missing[*]}"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel environment information
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build project artifacts
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          GH_VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          GH_VITE_USE_MOCK_API: ${{ secrets.VITE_USE_MOCK_API }}
+          GH_VITE_CONTACT_EMAIL: ${{ secrets.VITE_CONTACT_EMAIL }}
+          GH_VITE_DISCORD_INVITE_URL: ${{ secrets.VITE_DISCORD_INVITE_URL }}
+        run: |
+          if [ -n "$GH_VITE_API_URL" ]; then export VITE_API_URL="$GH_VITE_API_URL"; fi
+          if [ -n "$GH_VITE_USE_MOCK_API" ]; then export VITE_USE_MOCK_API="$GH_VITE_USE_MOCK_API"; fi
+          if [ -n "$GH_VITE_CONTACT_EMAIL" ]; then export VITE_CONTACT_EMAIL="$GH_VITE_CONTACT_EMAIL"; fi
+          if [ -n "$GH_VITE_DISCORD_INVITE_URL" ]; then export VITE_DISCORD_INVITE_URL="$GH_VITE_DISCORD_INVITE_URL"; fi
+          vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy project artifacts to Vercel
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          output="$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")"
+          deployment_url="$(printf '%s\n' "$output" | tail -n 1)"
+          echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Vercel Production Deployment"
+            echo "- **Branch:** \`${GITHUB_REF_NAME}\`"
+            echo "- **Commit:** \`${GITHUB_SHA}\`"
+            echo "- **URL:** ${deployment_url}"
+          } >> "$GITHUB_STEP_SUMMARY"
