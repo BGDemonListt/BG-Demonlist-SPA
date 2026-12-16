@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Image, ImageOff, Pencil, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../../components/button/Button';
@@ -10,6 +10,7 @@ interface AdminDemonRowProps {
   demon: IDemonSummary;
   isBusy: boolean;
   onEdit: () => void;
+  onToggleThumbnail: () => void;
   onDelete: () => void;
 }
 
@@ -17,6 +18,7 @@ export function AdminDemonRow({
   demon,
   isBusy,
   onEdit,
+  onToggleThumbnail,
   onDelete,
 }: AdminDemonRowProps) {
   const { t } = useTranslation();
@@ -53,6 +55,31 @@ export function AdminDemonRow({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        {demon.overrideThumbnail && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            title={
+              demon.overrideThumbnailEnabled
+                ? t('admin.demons.disableThumbnail')
+                : t('admin.demons.enableThumbnail')
+            }
+            leftIcon={
+              demon.overrideThumbnailEnabled ? (
+                <Image size={14} className="text-[#2ecc71]" />
+              ) : (
+                <ImageOff size={14} />
+              )
+            }
+            onClick={onToggleThumbnail}
+          >
+            {demon.overrideThumbnailEnabled
+              ? t('admin.demons.thumbnailOn')
+              : t('admin.demons.thumbnailOff')}
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"

@@ -10,6 +10,7 @@ import Skeleton from '../../../components/skeleton/Skeleton';
 import { useDeleteDemon } from '../../../hooks/demons/useDeleteDemon';
 import { useFetchDemonByLevelId } from '../../../hooks/demons/useFetchDemonByLevelId';
 import { useFetchDemons } from '../../../hooks/demons/useFetchDemons';
+import { useToggleDemonThumbnail } from '../../../hooks/demons/useToggleDemonThumbnail';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import AdminDemonRow from './components/AdminDemonRow';
@@ -31,6 +32,18 @@ export function AdminDemons() {
   const { data: editingDetails, isFetching: isLoadingDetails } =
     useFetchDemonByLevelId(editLevelId);
   const deleteDemon = useDeleteDemon();
+  const toggleThumbnail = useToggleDemonThumbnail();
+
+  const handleToggleThumbnail = async (levelId: number, enabled: boolean) => {
+    try {
+      await toggleThumbnail.mutateAsync({ levelId, enabled });
+      emitToast(t('admin.demons.thumbnailToggledToast'), 'success');
+    } catch (error) {
+      if (!wasErrorToasted(error)) {
+        emitToast(extractApiErrorMessage(error), 'error');
+      }
+    }
+  };
 
   const handleDelete = async (id: string) => {
     try {
@@ -99,11 +112,17 @@ export function AdminDemons() {
               <AdminDemonRow
                 key={demon.id}
                 demon={demon}
-                isBusy={deleteDemon.isPending}
+                isBusy={deleteDemon.isPending || toggleThumbnail.isPending}
                 onEdit={() => {
                   setCreateOpen(false);
                   setEditLevelId(demon.levelId);
                 }}
+                onToggleThumbnail={() =>
+                  void handleToggleThumbnail(
+                    demon.levelId,
+                    !demon.overrideThumbnailEnabled,
+                  )
+                }
                 onDelete={() => void handleDelete(demon.id)}
               />
             ))}

@@ -63,6 +63,15 @@ export function createAdminDemonSchema(t: TFunction) {
       .trim()
       .min(1, t('submitRecord.validation.videoRequired'))
       .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
+    overrideThumbnail: z
+      .string()
+      .trim()
+      .max(2048, t('admin.validation.thumbnailMax'))
+      .refine(
+        (v) => v === '' || isValidHttpUrl(v),
+        t('submitRecord.validation.invalidUrl'),
+      ),
+    overrideThumbnailEnabled: z.boolean(),
     musicName: z.string().trim().max(120),
     musicId: z.coerce.number().int().min(0),
     musicCreatorName: z.string().trim().max(100),
@@ -82,7 +91,13 @@ export function createAdminDemonSchema(t: TFunction) {
     skillsetTagIds: z
       .array(z.string())
       .max(MAX_DEMON_SKILLSET_TAGS, t('admin.validation.maxTags')),
-  });
+  }).refine(
+    (data) => !data.overrideThumbnailEnabled || data.overrideThumbnail.length > 0,
+    {
+      path: ['overrideThumbnail'],
+      message: t('admin.validation.thumbnailRequiredWhenEnabled'),
+    },
+  );
 }
 
 export function createSkillsetTagSchema(t: TFunction) {

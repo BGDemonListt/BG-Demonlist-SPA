@@ -84,8 +84,10 @@ export async function mockCreateDemon(
     creatorName: request.creatorName,
     creatorId: request.creatorId,
     description: request.description,
-    levelPassword: request.levelPassword,
+    levelPassword: request.levelPassword ?? '',
     youtubeUrl: request.youtubeUrl,
+    overrideThumbnail: request.overrideThumbnail ?? null,
+    overrideThumbnailEnabled: Boolean(request.overrideThumbnailEnabled),
     musicName: request.musicName,
     musicId: request.musicId,
     musicCreatorName: request.musicCreatorName,
@@ -116,6 +118,20 @@ export async function mockUpdateDemon(
     request.skillsetTagIds.includes(t.id),
   );
   Object.assign(target, { ...request, skillsetTags: tags });
+  return { ...target };
+}
+
+export async function mockToggleDemonThumbnail(
+  levelId: number,
+  enabled: boolean,
+): Promise<IDemonDetails> {
+  await mockDelay(150);
+  const target = MOCK_DEMONS.find((d) => d.levelId === levelId);
+  if (!target) throw new Error('Demon not found.');
+  if (enabled && !target.overrideThumbnail) {
+    throw new Error('An enabled thumbnail override requires an overrideThumbnail URL.');
+  }
+  target.overrideThumbnailEnabled = enabled;
   return { ...target };
 }
 

@@ -2,7 +2,7 @@ import { Sparkles } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
-import { SelectInput, TextInput } from '../../../../components/form-inputs';
+import { Checkbox, SelectInput, TextInput } from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
 import { useFetchSkillsetTags } from '../../../../hooks/demons/useFetchSkillsetTags';
 import { DemonDifficulty, type IDemonDetails } from '../../../../types';
@@ -107,6 +107,23 @@ export function DemonFormModal({
             error={errors.requirement?.message}
             {...register('requirement')}
           />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-3.5 items-end">
+          <TextInput
+            type="url"
+            label={t('admin.demons.overrideThumbnailLabel')}
+            placeholder="https://..."
+            error={errors.overrideThumbnail?.message}
+            {...register('overrideThumbnail')}
+          />
+          <div className="pb-2.5">
+            <Checkbox
+              id="overrideThumbnailEnabled"
+              label={t('admin.demons.overrideThumbnailEnabledLabel')}
+              {...register('overrideThumbnailEnabled')}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">

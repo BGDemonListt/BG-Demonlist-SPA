@@ -87,7 +87,7 @@ export interface IDemonDetails extends IDemonBase {
   creatorName: string;
   creatorId: number;
   description: string;
-  levelPassword: string;
+  levelPassword?: string | null;
   youtubeUrl: string;
   overrideThumbnail?: string | null;
   overrideThumbnailEnabled?: boolean;
@@ -114,7 +114,7 @@ export interface IDemonRequest {
   creatorName: string;
   creatorId: number;
   description: string;
-  levelPassword: string;
+  levelPassword?: string | null;
   youtubeUrl: string;
   overrideThumbnail?: string | null;
   overrideThumbnailEnabled?: boolean;

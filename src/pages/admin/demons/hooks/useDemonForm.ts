@@ -36,6 +36,8 @@ export function useDemonForm(
       description: editingDemon?.description ?? '',
       levelPassword: editingDemon?.levelPassword ?? '',
       youtubeUrl: editingDemon?.youtubeUrl ?? '',
+      overrideThumbnail: editingDemon?.overrideThumbnail ?? '',
+      overrideThumbnailEnabled: Boolean(editingDemon?.overrideThumbnailEnabled),
       musicName: editingDemon?.musicName ?? '',
       musicId: editingDemon?.musicId ?? 0,
       musicCreatorName: editingDemon?.musicCreatorName ?? '',
@@ -85,15 +87,23 @@ export function useDemonForm(
   };
 
   const onSubmit = async (values: AdminDemonFormValues) => {
+    const payload = {
+      ...values,
+      levelPassword: values.levelPassword.trim() || null,
+      overrideThumbnail: values.overrideThumbnail.trim() || null,
+      overrideThumbnailEnabled: Boolean(
+        values.overrideThumbnailEnabled && values.overrideThumbnail.trim(),
+      ),
+    };
     try {
       if (editingDemon) {
         await updateDemon.mutateAsync({
           levelId: editingDemon.levelId,
-          data: values,
+          data: payload,
         });
         emitToast(t('admin.demons.updatedToast'), 'success');
       } else {
-        await createDemon.mutateAsync(values);
+        await createDemon.mutateAsync(payload);
         emitToast(t('admin.demons.createdToast'), 'success');
       }
       onSuccessClose();
