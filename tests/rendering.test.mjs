@@ -14,6 +14,7 @@ import LevelVictorsTable from '../src/pages/level-detail/components/LevelVictors
 import VictorRow from '../src/pages/level-detail/components/VictorRow.tsx';
 import ProfileBadges from '../src/pages/profile/components/ProfileBadges.tsx';
 import ProfileHeroBanner from '../src/pages/profile/components/ProfileHeroBanner.tsx';
+import HomeHeroSection from '../src/pages/home/components/HomeHeroSection.tsx';
 import { page } from './helpers.mjs';
 
 const i18n = createInstance();
@@ -86,4 +87,16 @@ test('metadata does not invent a GD version and file paths use API origin', () =
   assert.equal(formatGdGameVersion(null), '—');
   assert.equal(resolveApiFileUrl('/flags/sofia.png'), 'http://localhost:8080/files/flags/sofia.png');
   assert.equal(resolveApiFileUrl('https://cdn.example.com/flag.png'), 'https://cdn.example.com/flag.png');
+});
+
+test('home hero renders an autoplaying looping muted background video', () => {
+  const html = render(HomeHeroSection, {
+    stats: { totalPlayers: 50, totalDemons: 300, totalAcceptedRecords: 500, totalPoints: 10000 },
+    isStatsLoading: false,
+  });
+  assert.match(html, /<video[^>]*src="\/videos\/home-hero-bg\.mp4"/);
+  assert.match(html, /<video[^>]*poster="\/videos\/home-hero-poster\.jpg"/);
+  assert.match(html, /<video[^>]*autoplay=""/i);
+  assert.match(html, /<video[^>]*loop=""/i);
+  assert.match(html, /<video[^>]*playsinline=""/i);
 });
