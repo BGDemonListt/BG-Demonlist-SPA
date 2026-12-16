@@ -8,6 +8,6 @@ export function useEventStatus(event: ICommunityEvent) {
     return () => window.clearInterval(timer);
   }, []);
   if (now < new Date(event.startedAt).getTime()) return 'upcoming';
-  if (now > new Date(event.endsAt).getTime()) return 'ended';
+  if (event.endsAt && now > new Date(event.endsAt).getTime()) return 'ended';
   return 'ongoing';
 }

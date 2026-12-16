@@ -1,25 +1,54 @@
-import { useTranslation } from 'react-i18next';
-import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard';
-import QueryError from '../../components/query-error/QueryError';
-import SectionBanner from '../../components/section-banner/SectionBanner';
-import Skeleton from '../../components/skeleton/Skeleton';
+import { useFetchBadges } from '../../hooks/badges/useFetchBadges';
+import { useFetchDemonOptions } from '../../hooks/demons/useFetchDemonOptions';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
+import { useFetchEvents } from '../../hooks/events/useFetchEvents';
+import { useFetchStats } from '../../hooks/stats/useFetchStats';
 import { DemonSort } from '../../types';
-import HomeStats from './components/HomeStats';
+import HomeEventsCarousel from './components/HomeEventsCarousel';
+import HomeFeatureCards from './components/HomeFeatureCards';
+import HomeHeroSection from './components/HomeHeroSection';
+import HomeRecentDemons from './components/HomeRecentDemons';
 
-export default function Home() {
-  const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useFetchDemons({ sort: DemonSort.NEWEST, size: 5 });
+export function Home() {
+  const { data: stats, isLoading: isStatsLoading } = useFetchStats();
+  const {
+    data: recentPage,
+    isLoading: isDemonsLoading,
+    isError: isDemonsError,
+    refetch: refetchDemons,
+  } = useFetchDemons({ sort: DemonSort.NEWEST, size: 5 });
+  const {
+    data: eventsPage,
+    isLoading: isEventsLoading,
+    isError: isEventsError,
+    refetch: refetchEvents,
+  } = useFetchEvents({ page: 1, size: 10 });
+  const { data: demonOptions = [] } = useFetchDemonOptions();
+  const { data: badges = [] } = useFetchBadges();
+
   return (
-    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6">
-      <SectionBanner title={t('home.title')} as="h1" />
-      <HomeStats />
-      <SectionBanner title={t('home.recentDemons')} as="h2" />
-      {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
-        <Skeleton className="h-40 w-full rounded-2xl" />
-      ) : data?.content.length ? (
-        data.content.map((demon) => <DemonBannerCard key={demon.id} demon={demon} />)
-      ) : <p className="text-text-gray text-center py-8">{t('home.noDemons')}</p>}
+    <div className="flex flex-col">
+      <HomeHeroSection stats={stats} isStatsLoading={isStatsLoading} />
+
+      <div className="bgdl-container py-10 sm:py-14 flex flex-col gap-12 sm:gap-14">
+        <HomeEventsCarousel
+          events={eventsPage?.content ?? []}
+          demons={demonOptions}
+          badges={badges}
+          isLoading={isEventsLoading}
+          isError={isEventsError}
+          onRetry={() => void refetchEvents()}
+        />
+        <HomeFeatureCards />
+        <HomeRecentDemons
+          demons={recentPage?.content ?? []}
+          isLoading={isDemonsLoading}
+          isError={isDemonsError}
+          onRetry={() => void refetchDemons()}
+        />
+      </div>
     </div>
   );
 }
+
+export default Home;

@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import Card from '../../../components/card/Card';
+import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
+import Pagination from '../../../components/pagination/Pagination';
+import QueryError from '../../../components/query-error/QueryError';
+import SearchInput from '../../../components/search-input/SearchInput';
+import Skeleton from '../../../components/skeleton/Skeleton';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useDeleteUser } from '../../../hooks/users/useDeleteUser';
+import { useFetchAdminUsers } from '../../../hooks/users/useFetchAdminUsers';
+import { useUpdateAdminUser } from '../../../hooks/users/useUpdateAdminUser';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useToastNotification } from '../../../hooks/useToastNotification';
+import { Role, type IAdminUser } from '../../../types';
+import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import AdminFilterPills from '../components/AdminFilterPills';
+import AdminUserRow from './components/AdminUserRow';
+import AssignPlayerModal from './components/AssignPlayerModal';
+
+const ROLE_FILTERS: (Role | null)[] = [null, Role.ADMIN, Role.USER];
+
+export function AdminUsers() {
+  const { t } = useTranslation();
+  const { user: currentUser } = useAuth();
+  const { emitToast } = useToastNotification();
+  const [role, setRole] = useState<Role | null>(null);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 250);
+  const [page, setPage] = useState(1);
+  const [assigningUser, setAssigningUser] = useState<IAdminUser | null>(null);
+  const [deletingUser, setDeletingUser] = useState<IAdminUser | null>(null);
+
+  const { data, isLoading, isError, refetch } = useFetchAdminUsers({
+    role,
+    search: debouncedSearch,
+    page,
+  });
+  const updateUser = useUpdateAdminUser();
+  const deleteUser = useDeleteUser();
+
+  const handleUpdate = async (updated: IAdminUser) => {
+    try {
+      await updateUser.mutateAsync(updated);
+      emitToast(t('admin.users.updatedToast'), 'success');
+    } catch (error) {
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingUser) return;
+    try {
+      await deleteUser.mutateAsync(deletingUser.id);
+      emitToast(t('admin.users.deletedToast'), 'info');
+      setDeletingUser(null);
+    } catch (error) {
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
+    }
+  };
+
+  const users = data?.content ?? [];
+  const isBusy = updateUser.isPending || deleteUser.isPending;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <AdminFilterPills
+        options={ROLE_FILTERS.map((filter) => ({
+          key: filter ?? 'ALL',
+          value: filter,
+          label: filter ?? t('admin.filters.all'),
+        }))}
+        selected={role}
+        onSelect={(next) => {
+          setRole(next);
+          setPage(1);
+        }}
+      />
+
+      <SearchInput
+        value={search}
+        onChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
+        onClear={() => {
+          setSearch('');
+          setPage(1);
+        }}
+        placeholder={t('admin.users.searchPlaceholder')}
+        clearAriaLabel={t('leaderboard.clearSearch')}
+      />
+
+      <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
+        {isError ? (
+          <QueryError onRetry={() => void refetch()} />
+        ) : isLoading ? (
+          <Skeleton className="h-36 w-full rounded-xl" />
+        ) : users.length === 0 ? (
+          <p className="py-10 text-center text-sm text-text-gray">{t('admin.users.empty')}</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {users.map((u) => (
+              <AdminUserRow
+                key={u.id}
+                user={u}
+                isSelf={currentUser?.id === u.id}
+                isBusy={isBusy}
+                onToggleRole={() =>
+                  void handleUpdate({
+                    ...u,
+                    role: u.role === Role.ADMIN ? Role.USER : Role.ADMIN,
+                  })
+                }
+                onToggleEnabled={() => void handleUpdate({ ...u, enabled: !u.enabled })}
+                onAssignPlayer={() => setAssigningUser(u)}
+                onDelete={() => setDeletingUser(u)}
+              />
+            ))}
+          </div>
+        )}
+        <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
+      </Card>
+
+      <AssignPlayerModal user={assigningUser} onClose={() => setAssigningUser(null)} />
+      <ConfirmModal
+        isOpen={Boolean(deletingUser)}
+        title={t('admin.confirmDelete.userTitle')}
+        description={t('admin.confirmDelete.userDescription', {
+          name: deletingUser?.name ?? '',
+        })}
+        isLoading={deleteUser.isPending}
+        onClose={() => setDeletingUser(null)}
+        onConfirm={() => void handleConfirmDelete()}
+      />
+    </div>
+  );
+}
+
+export default AdminUsers;

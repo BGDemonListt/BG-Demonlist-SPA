@@ -1,0 +1,174 @@
+import {
+  PlayerClaimStatus,
+  Role,
+  type IAdminUser,
+  type IPageResponse,
+  type IPlayerClaimRequest,
+  type IPlayerCreateRequest,
+  type IPlayerLookup,
+  type IPlayerSummary,
+} from '../types';
+import { mockDelay } from './delay';
+import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
+import { REGION_BY_CODE } from './regions.mock';
+import { MOCK_PLAYER_CLAIMS, MOCK_USERS } from './users.mock';
+
+export async function mockFetchAdminClaims(params: {
+  status?: PlayerClaimStatus | null;
+  search?: string;
+  page?: number;
+  size?: number;
+} = {}): Promise<IPageResponse<IPlayerClaimRequest>> {
+  await mockDelay(150);
+  const { status = null, search = '', page = 1, size = 20 } = params;
+  const q = search.trim().toLowerCase();
+
+  const filtered = MOCK_PLAYER_CLAIMS.filter((c) => {
+    if (status && c.status !== status) return false;
+    if (!q) return true;
+    return (
+      c.requesterName.toLowerCase().includes(q) ||
+      c.player.name.toLowerCase().includes(q)
+    );
+  });
+
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * size;
+  return {
+    content: filtered.slice(start, start + size),
+    page: safePage,
+    size,
+    totalElements: filtered.length,
+    totalPages: Math.max(1, Math.ceil(filtered.length / size)),
+  };
+}
+
+export async function mockDecidePlayerClaim(
+  id: string,
+  status: typeof PlayerClaimStatus.ACCEPTED | typeof PlayerClaimStatus.REJECTED,
+): Promise<IPlayerClaimRequest> {
+  await mockDelay(200);
+  const target = MOCK_PLAYER_CLAIMS.find((c) => c.id === id);
+  if (!target) throw new Error('Claim request not found.');
+  target.status = status;
+  target.reviewedAt = new Date().toISOString();
+  if (status === PlayerClaimStatus.ACCEPTED) {
+    const requester = MOCK_USERS.find((u) => u.id === target.requesterId);
+    if (requester) requester.playerId = target.player.id;
+  }
+  return { ...target };
+}
+
+export async function mockFetchPlayerLookup(params: {
+  name?: string;
+  unownedOnly?: boolean;
+  page?: number;
+  size?: number;
+} = {}): Promise<IPageResponse<IPlayerLookup>> {
+  await mockDelay(140);
+  const { name = '', unownedOnly = false, page = 1, size = 20 } = params;
+  const q = name.trim().toLowerCase();
+  const ownedIds = new Set(
+    MOCK_USERS.map((u) => u.playerId).filter((id): id is string => Boolean(id)),
+  );
+
+  const filtered: IPlayerLookup[] = MOCK_PLAYERS.filter((p) => {
+    if (unownedOnly && ownedIds.has(p.id)) return false;
+    return !q || p.name.toLowerCase().includes(q);
+  }).map((p) => ({
+    ...toPlayerSummary(p),
+    region: p.region ?? null,
+    owned: ownedIds.has(p.id),
+  }));
+
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * size;
+  return {
+    content: filtered.slice(start, start + size),
+    page: safePage,
+    size,
+    totalElements: filtered.length,
+    totalPages: Math.max(1, Math.ceil(filtered.length / size)),
+  };
+}
+
+export async function mockCreateUnownedPlayer(
+  request: IPlayerCreateRequest,
+): Promise<IPlayerSummary> {
+  await mockDelay(200);
+  const created = {
+    id: `player-${Date.now()}`,
+    name: request.name.trim(),
+    region: request.region ? REGION_BY_CODE[request.region] : null,
+    points: 0,
+    position: null,
+    hardestDemon: null,
+    completedDemons: [],
+    badges: [],
+  };
+  MOCK_PLAYERS.push(created);
+  return toPlayerSummary(created);
+}
+
+export async function mockFetchAdminUsers(params: {
+  search?: string;
+  role?: Role | null;
+  enabled?: boolean | null;
+  page?: number;
+  size?: number;
+} = {}): Promise<IPageResponse<IAdminUser>> {
+  await mockDelay(150);
+  const { search = '', role = null, enabled = null, page = 1, size = 20 } = params;
+  const q = search.trim().toLowerCase();
+
+  const filtered = MOCK_USERS.filter((u) => {
+    if (u.deletedAt) return false;
+    if (role && u.role !== role) return false;
+    if (enabled !== null && u.enabled !== enabled) return false;
+    if (!q) return true;
+    return (
+      u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+    );
+  });
+
+  const safePage = Math.max(1, page);
+  const start = (safePage - 1) * size;
+  return {
+    content: filtered.slice(start, start + size),
+    page: safePage,
+    size,
+    totalElements: filtered.length,
+    totalPages: Math.max(1, Math.ceil(filtered.length / size)),
+  };
+}
+
+export async function mockUpdateAdminUser(
+  id: string,
+  payload: IAdminUser,
+): Promise<IAdminUser> {
+  await mockDelay(180);
+  const target = MOCK_USERS.find((u) => u.id === id);
+  if (!target) throw new Error('User not found.');
+  Object.assign(target, {
+    ...payload,
+    updatedAt: new Date().toISOString(),
+  });
+  return { ...target };
+}
+
+export async function mockAssignPlayerToUser(
+  userId: string,
+  playerId: string,
+): Promise<void> {
+  await mockDelay(180);
+  const target = MOCK_USERS.find((u) => u.id === userId);
+  if (!target) throw new Error('User not found.');
+  target.playerId = playerId;
+  target.updatedAt = new Date().toISOString();
+}
+
+export async function mockDeleteUser(userId: string): Promise<void> {
+  await mockDelay(180);
+  const target = MOCK_USERS.find((u) => u.id === userId);
+  if (target) target.deletedAt = new Date().toISOString();
+}

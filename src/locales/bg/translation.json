@@ -23,6 +23,110 @@
     "discordSubtitle": "Ако искаш да намериш хора за разговори, съвети или просто GD лаф — Discord-ът е мястото.",
     "joinButton": "Присъедини се"
   },
+  "home": {
+    "hero": {
+      "title": "Изправи се срещу най-трудните демони в България",
+      "subtitle": "Открий най-трудните български демони и виж кой стои на върха. Влез, разгледай и провери докъде можеш да стигнеш.",
+      "cta": "Към демон листа",
+      "stats": {
+        "players": "Играчи",
+        "demons": "Демон нива",
+        "records": "Качени рекорда",
+        "points": "Точки"
+      }
+    },
+    "events": {
+      "title": "Евенти",
+      "viewAll": "Виж всички евенти",
+      "prevSlide": "Предишен евент",
+      "nextSlide": "Следващ евент"
+    },
+    "features": {
+      "cta": "Разгледай",
+      "rules": {
+        "titlePrefix": "Запознай се с ",
+        "titleHighlight": "правилата",
+        "titleSuffix": "",
+        "description": "Научи критериите за включване в листата, изискванията към рекордите и начина на оценяване на нивата."
+      },
+      "demons": {
+        "titlePrefix": "",
+        "titleHighlight": "Открий",
+        "titleSuffix": " своя следващ демон",
+        "description": "Разгледай Main, Extended и Beginner списъците и намери следващото ниво, което ще покориш."
+      },
+      "leaderboard": {
+        "titlePrefix": "Изкачвай се в ",
+        "titleHighlight": "класацията",
+        "titleSuffix": "",
+        "description": "Покажи уменията си и събери точки от най-трудните демони. Следи позицията си и се докажи сред най-добрите играчи в България."
+      }
+    },
+    "recentDemons": {
+      "title": "Наскоро добавени нива",
+      "viewList": "Към Демон листа"
+    },
+    "noDemons": "Все още няма добавени демони."
+  },
+  "events": {
+    "title": "Евенти",
+    "viewLevel": "Виж нивото",
+    "search": "Търси събития...",
+    "clearSearch": "Изчисти търсенето",
+    "empty": "Няма намерени събития.",
+    "ended": "Приключил",
+    "timeRemaining": "Оставащо време: {{days}} дни {{hours}} часа {{minutes}} минути",
+    "activeForMonths": "Активно от: {{count}} месец",
+    "activeForDays": "Активно от: {{count}} дни",
+    "status": {
+      "upcoming": "Предстоящо",
+      "ongoing": "В ход",
+      "ended": "Приключило"
+    }
+  },
+  "roulette": {
+    "title": "Рулетка",
+    "start": "Старт",
+    "restart": "Рестартирай",
+    "giveUp": "Откажи се",
+    "newGame": "Нова игра",
+    "spinning": "Изтегляне на следващо ниво...",
+    "roundProgress": "Цел: {{current}}% от {{total}}%",
+    "atLeastPlaceholder": "Поне {{percent}}%",
+    "invalidPercent": "Въведи цяло число между {{min}}% и {{max}}%.",
+    "doneButton": "Готово",
+    "skipButton": "Пропусни",
+    "skippedBadge": "Пропуснато",
+    "idlePrompt": "Избери категориите в настройките и натисни Старт, за да започнеш Demonlist Roulette от 1% до 100%!",
+    "wonTitle": "Поздравления! Завърши рулетката!",
+    "gaveUpTitle": "Резултати от рулетката",
+    "resultsSummary": "Минати нива: {{completed}} · Най-висок %: {{percent}}% · Пропуснати: {{skips}}",
+    "showRemaining": "Покажи оставащите нива",
+    "hideRemaining": "Скрий оставащите нива",
+    "remainingHeading": "Оставащи нива в рулетката",
+    "remainingCount": "{{count}} нива",
+    "settings": {
+      "title": "Настройки",
+      "poolCount": "{{count}} нива",
+      "skipAnimation": "Без анимация на рулетката",
+      "export": "Експорт",
+      "import": "Импорт"
+    },
+    "stats": {
+      "done": "Минати",
+      "best": "Най-висок",
+      "skips": "Пропуски"
+    },
+    "saveModal": {
+      "exportedToast": "Записът на рулетката е изтеглен!",
+      "importedToast": "Играта е заредена успешно!",
+      "invalidFile": "Невалиден файл за запис на рулетка."
+    },
+    "giveUpModal": {
+      "title": "Сигурен ли си, че се отказваш?",
+      "description": "Приключваш рулетката с {{completed}} завършени нива. След това можеш да видиш оставащите нива."
+    }
+  },
   "demonList": {
     "title": "Демон Лист",
     "searchPlaceholder": "Потърси ниво",
@@ -412,25 +516,177 @@
       "discordLinkedSuccess": "Discord акаунтът е свързан успешно!"
     }
   },
-  "home": {
-    "title": "BG Demonlist",
-    "recentDemons": "Последно добавени демони",
-    "noDemons": "Все още няма добавени демони.",
-    "stats": {
-      "players": "Играчи",
+  "admin": {
+    "title": "Админ панел",
+    "tabs": {
+      "records": "Рекорди",
       "demons": "Демони",
-      "records": "Приети рекорди",
-      "points": "Общо точки"
-    }
-  },
-  "events": {
-    "search": "Търси събития...",
-    "clearSearch": "Изчисти търсенето",
-    "empty": "Няма намерени събития.",
-    "status": {
-      "upcoming": "Предстоящо",
-      "ongoing": "В ход",
-      "ended": "Приключило"
+      "tags": "Умения (Tags)",
+      "events": "Събития",
+      "badges": "Баджове",
+      "claims": "Заявки и играчи",
+      "users": "Потребители"
+    },
+    "confirmDelete": {
+      "recordTitle": "Изтриване на рекорд",
+      "recordDescription": "Сигурен ли си, че искаш да изтриеш рекорда на {{player}} за {{demon}}?",
+      "demonTitle": "Изтриване на демон",
+      "demonDescription": "Сигурен ли си, че искаш да изтриеш „{{name}}“ от листа?",
+      "tagTitle": "Изтриване на таг",
+      "tagDescription": "Сигурен ли си, че искаш да изтриеш skillset тага „{{name}}“?",
+      "userTitle": "Изтриване на потребител",
+      "userDescription": "Сигурен ли си, че искаш да изтриеш потребителя „{{name}}“?",
+      "eventTitle": "Изтриване на събитие",
+      "eventDescription": "Сигурен ли си, че искаш да изтриеш събитието „{{title}}“?",
+      "badgeTitle": "Изтриване на бадж",
+      "badgeDescription": "Сигурен ли си, че искаш да изтриеш баджа „{{name}}“?"
+    },
+    "filters": {
+      "all": "Всички"
+    },
+    "actions": {
+      "approve": "Одобри",
+      "reject": "Отхвърли",
+      "edit": "Редактирай",
+      "delete": "Изтрий"
+    },
+    "validation": {
+      "required": "Това поле е задължително.",
+      "playerRequired": "Моля, избери играч.",
+      "progressRange": "Прогресът трябва да е между 1% и 100%.",
+      "levelIdPositive": "Въведи валидно положително GD Level ID.",
+      "positionMin": "Позицията трябва да е поне 1.",
+      "maxTags": "Можеш да избереш най-много 4 skillset тага.",
+      "thumbnailMax": "URL адресът на thumbnail-а може да е до 2048 символа.",
+      "thumbnailRequiredWhenEnabled": "Въведи URL адрес, за да активираш override thumbnail.",
+      "tagNameMin": "Името трябва да е поне 2 символа.",
+      "tagNameMax": "Името може да е най-много 50 символа.",
+      "endAfterStart": "Крайната дата трябва да е след началната дата.",
+      "badgeCodePattern": "Кодът трябва да съдържа само главни латински букви, цифри и '_' (напр. HARDEST_LEVEL).",
+      "badgeColorHex": "Цветът трябва да е валиден hex код (напр. #f9133e)."
+    },
+    "records": {
+      "searchPlaceholder": "Търси рекорд по играч, ниво или номер...",
+      "empty": "Няма намерени рекорди за избрания филтър.",
+      "videoLink": "Видео",
+      "rawLink": "Raw footage",
+      "addAcceptedTitle": "Добави одобрен рекорд",
+      "addAcceptedButton": "Добави рекорд",
+      "playerLabel": "Играч",
+      "selectPlayer": "Избери играч...",
+      "progressLabel": "Прогрес %",
+      "addedToast": "Одобреният рекорд е добавен успешно!",
+      "updatedToast": "Статусът на рекорда е обновен!",
+      "deletedToast": "Рекордът беше изтрит."
+    },
+    "demons": {
+      "addButton": "Добави демон",
+      "createTitle": "Добавяне на демон",
+      "editTitle": "Редактиране на демон",
+      "autofillButton": "Попълни от GD",
+      "autofilledToast": "Данните за нивото са попълнени автоматично!",
+      "titleLabel": "Име на нивото",
+      "creatorLabel": "Създател",
+      "positionLabel": "Позиция",
+      "youtubeLabel": "YouTube видео",
+      "overrideThumbnailLabel": "Override Thumbnail URL (резервен)",
+      "overrideThumbnailEnabledLabel": "Активирай override thumbnail",
+      "thumbnailOn": "Override: ВКЛ",
+      "thumbnailOff": "Override: ИЗКЛ",
+      "enableThumbnail": "Активирай override thumbnail",
+      "disableThumbnail": "Деактивирай override thumbnail",
+      "thumbnailToggledToast": "Настройката за override thumbnail е обновена!",
+      "difficultyLabel": "Трудност",
+      "requirementLabel": "Изискване (%)",
+      "songNameLabel": "Име на песента",
+      "songAuthorLabel": "Автор на песента",
+      "passwordLabel": "Парола на нивото",
+      "skillsetLabel": "Skillset тагове (макс. 4)",
+      "createdToast": "Демонът е добавен успешно!",
+      "updatedToast": "Демонът е обновен успешно!",
+      "deletedToast": "Демонът беше изтрит."
+    },
+    "tags": {
+      "subtitle": "Общо {{count}} налични skillset тага",
+      "addButton": "Нов таг",
+      "createTitle": "Създаване на skillset таг",
+      "editTitle": "Преименуване на skillset таг",
+      "nameLabel": "Име на тага",
+      "empty": "Все още няма създадени skillset тагове.",
+      "createdToast": "Тагът е създаден успешно!",
+      "updatedToast": "Тагът е обновен успешно!",
+      "deletedToast": "Тагът беше изтрит."
+    },
+    "claims": {
+      "searchPlaceholder": "Търси заявка по потребител или играч...",
+      "empty": "Няма намерени заявки за профил.",
+      "decidedToast": "Решението по заявката е запазено!",
+      "unownedTitle": "Неприсвоени профили на играчи",
+      "createPlayerTitle": "Създай профил на играч",
+      "createPlayerButton": "Нов играч",
+      "playerCreatedToast": "Неприсвоеният профил е създаден!",
+      "noUnowned": "Няма неприсвоени играчи."
+    },
+    "users": {
+      "searchPlaceholder": "Търси потребител по име или имейл...",
+      "empty": "Няма намерени потребители.",
+      "enabled": "Активен",
+      "disabled": "Деактивиран",
+      "linkedProfile": "Свързан профил",
+      "noPlayerLinked": "Без свързан играч",
+      "promote": "Направи админ",
+      "demote": "Премахни админ",
+      "enable": "Активирай",
+      "disable": "Деактивирай",
+      "assignButton": "Свържи играч",
+      "assignPlayerTitle": "Свържи играч към {{name}}",
+      "playerAssignedToast": "Играчът беше свързан успешно!",
+      "updatedToast": "Потребителят е обновен успешно!",
+      "deletedToast": "Потребителят беше изтрит."
+    },
+    "events": {
+      "active": "Активно",
+      "inactive": "Неактивно",
+      "addButton": "Ново събитие",
+      "createTitle": "Създаване на събитие",
+      "editTitle": "Редактиране на събитие",
+      "titleBgLabel": "Заглавие (BG)",
+      "titleEnLabel": "Заглавие (EN)",
+      "descriptionBgLabel": "Описание (BG)",
+      "descriptionEnLabel": "Описание (EN)",
+      "demonLabel": "Свързан демон (по желание)",
+      "badgeLabel": "Награден бадж (по желание)",
+      "noneOption": "Без",
+      "startedAtLabel": "Начало",
+      "endsAtLabel": "Край",
+      "activeLabel": "Събитието е активно (видимо за играчите)",
+      "empty": "Няма намерени събития за избрания филтър.",
+      "createdToast": "Събитието е създадено успешно!",
+      "updatedToast": "Събитието е обновено успешно!",
+      "deletedToast": "Събитието беше изтрито."
+    },
+    "badges": {
+      "subtitle": "Общо {{count}} налични баджа",
+      "addButton": "Нов бадж",
+      "createTitle": "Създаване на бадж",
+      "editTitle": "Редактиране на бадж",
+      "previewHint": "Преглед на баджа",
+      "codeLabel": "Код (UPPER_SNAKE_CASE)",
+      "nameLabel": "Име на баджа",
+      "descriptionLabel": "Описание",
+      "iconPathLabel": "Път до икона (по желание)",
+      "colorLabel": "Hex цвят (по желание)",
+      "managePlayersTitle": "Управление на бадж за играч",
+      "playerHasBadge": "{{name}} вече притежава този бадж.",
+      "playerMissingBadge": "{{name}} все още не притежава този бадж.",
+      "awardButton": "Присъди",
+      "revokeButton": "Отнеми",
+      "awardedToast": "Баджът е присъден успешно!",
+      "revokedToast": "Баджът беше отнет от играча.",
+      "empty": "Все още няма създадени баджове.",
+      "createdToast": "Баджът е създаден успешно!",
+      "updatedToast": "Баджът е обновен успешно!",
+      "deletedToast": "Баджът беше изтрит."
     }
   }
 }
