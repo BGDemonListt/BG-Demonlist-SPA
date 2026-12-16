@@ -25,6 +25,7 @@ export function AdminUsers() {
   const { user: currentUser } = useAuth();
   const { emitToast } = useToastNotification();
   const [role, setRole] = useState<Role | null>(null);
+  const [enabledFilter, setEnabledFilter] = useState<boolean | null>(null);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 250);
   const [page, setPage] = useState(1);
@@ -33,6 +34,7 @@ export function AdminUsers() {
 
   const { data, isLoading, isError, refetch } = useFetchAdminUsers({
     role,
+    enabled: enabledFilter,
     search: debouncedSearch,
     page,
   });
@@ -50,9 +52,13 @@ export function AdminUsers() {
 
   const handleConfirmDelete = async () => {
     if (!deletingUser) return;
+    const isRestoring = Boolean(deletingUser.deletedAt);
     try {
       await deleteUser.mutateAsync(deletingUser.id);
-      emitToast(t('admin.users.deletedToast'), 'info');
+      emitToast(
+        isRestoring ? t('admin.users.restoredToast') : t('admin.users.deletedToast'),
+        isRestoring ? 'success' : 'info',
+      );
       setDeletingUser(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
@@ -64,18 +70,32 @@ export function AdminUsers() {
 
   return (
     <div className="flex flex-col gap-5">
-      <AdminFilterPills
-        options={ROLE_FILTERS.map((filter) => ({
-          key: filter ?? 'ALL',
-          value: filter,
-          label: filter ?? t('admin.filters.all'),
-        }))}
-        selected={role}
-        onSelect={(next) => {
-          setRole(next);
-          setPage(1);
-        }}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <AdminFilterPills
+          options={ROLE_FILTERS.map((filter) => ({
+            key: filter ?? 'ALL',
+            value: filter,
+            label: filter ?? t('admin.filters.all'),
+          }))}
+          selected={role}
+          onSelect={(next) => {
+            setRole(next);
+            setPage(1);
+          }}
+        />
+        <AdminFilterPills
+          options={[
+            { key: 'ALL_STATUS', value: null, label: t('admin.filters.all') },
+            { key: 'ENABLED', value: true, label: t('admin.users.enabled') },
+            { key: 'DISABLED', value: false, label: t('admin.users.disabled') },
+          ]}
+          selected={enabledFilter}
+          onSelect={(next) => {
+            setEnabledFilter(next);
+            setPage(1);
+          }}
+        />
+      </div>
 
       <SearchInput
         value={search}
@@ -125,10 +145,23 @@ export function AdminUsers() {
       <AssignPlayerModal user={assigningUser} onClose={() => setAssigningUser(null)} />
       <ConfirmModal
         isOpen={Boolean(deletingUser)}
-        title={t('admin.confirmDelete.userTitle')}
-        description={t('admin.confirmDelete.userDescription', {
-          name: deletingUser?.name ?? '',
-        })}
+        title={
+          deletingUser?.deletedAt
+            ? t('admin.confirmDelete.restoreUserTitle')
+            : t('admin.confirmDelete.userTitle')
+        }
+        description={
+          deletingUser?.deletedAt
+            ? t('admin.confirmDelete.restoreUserDescription', {
+                name: deletingUser.name,
+              })
+            : t('admin.confirmDelete.userDescription', {
+                name: deletingUser?.name ?? '',
+              })
+        }
+        confirmLabel={
+          deletingUser?.deletedAt ? t('admin.actions.restore') : undefined
+        }
         isLoading={deleteUser.isPending}
         onClose={() => setDeletingUser(null)}
         onConfirm={() => void handleConfirmDelete()}

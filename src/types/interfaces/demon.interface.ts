@@ -131,3 +131,24 @@ export interface IDemonRequest {
   gameVersion?: number | null;
   skillsetTagIds: string[];
 }
+
+export interface IGDSong {
+  id: number;
+  title: string;
+  artistId?: number;
+  artist: string;
+  downloadUrl?: string | null;
+}
+
+export interface IGDLevelLookup {
+  id: number;
+  name: string;
+  creatorPlayerId: number;
+  description: string;
+  demonDifficulty?: DemonDifficulty | null;
+  length?: LevelLength | null;
+  gameVersion?: number | null;
+  creatorName?: string | null;
+  songId?: number | null;
+  song?: IGDSong | null;
+}

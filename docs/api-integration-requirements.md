@@ -33,6 +33,11 @@
 | Password changes | Current/new password POST; successful 204 clears session/private caches and returns to login |
 | Auth | Login, registration, session, single shared refresh, logout, reset email/token, Google login, Discord link/unlink |
 | Events | Public paginated/searchable events, bilingual text, linked demon options and badge definitions |
+| Roulette | Full demon catalog via `/demons` pagination (`useFetchAllDemons`), thumbnail override support, local save persistence |
+| Admin Records | `/records` (filtered/paginated), `POST /records/admin`, `PUT /records` (`{ id, status }`), `DELETE /records/{id}`, searchable `/players/all` |
+| Admin Demons & Tags | `POST /demons`, `PUT /demons/{levelId}`, `PATCH /demons/{levelId}/thumbnail`, `DELETE /demons/{id}`, `GET /gd/api/{levelId}`, `/skillset-tags` CRUD |
+| Admin Events & Badges | `/events/admin` + `/events` CRUD, `/badges` CRUD, `PUT/DELETE /badges/{id}/players/{playerId}` (manual badges only; automatic badge codes locked) |
+| Admin Claims & Users | `/player-claims` + `PUT /player-claims/{id}`, `/players/all`, `POST /players`, `/users/all` (role/enabled/search), `PUT /users/{id}`, `PUT /users/{id}/player/{playerId}`, `DELETE /users/{id}` (soft-delete/restore toggle) |
 
 Public record rows include partial accepted runs. `totalVictors` and
 `firstVictor` come from the server, independently of the visible page. Dates
@@ -57,11 +62,8 @@ unknown instead of displaying an invented version.
 - Google sign-in currently returns to home. Preserving an original protected
   destination through an external OAuth round trip would require a separately
   specified redirect/state flow; ordinary email login preserves its destination.
-- The repository still has navigation entries/constants for roulette and admin
-  pages without page implementations. These are separate missing frontend
-  features, not missing API endpoints. The API already provides admin CRUD,
-  moderation and lookup endpoints, plus `/demons/options` for roulette. Roulette
-  persistence can remain local; no server-save endpoint is currently specified.
+- Roulette persistence remains local in `localStorage` and JSON import/export;
+  no server-save endpoint is currently specified.
 - Registration and password-reset validation is inconsistent in the backend:
   password changes enforce 8 characters/72 UTF-8 bytes, while registration/reset
   use different validation paths. The SPA preserves their existing validation

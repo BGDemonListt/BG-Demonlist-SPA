@@ -3,8 +3,10 @@ import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
 import { SelectInput } from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
+import SearchInput from '../../../../components/search-input/SearchInput';
 import { useFetchPlayerLookup } from '../../../../hooks/players/useFetchPlayerLookup';
 import { useAssignPlayerToUser } from '../../../../hooks/users/useAssignPlayerToUser';
+import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
 import type { IAdminUser } from '../../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
@@ -17,9 +19,11 @@ interface AssignPlayerModalProps {
 export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
   const { t } = useTranslation();
   const { emitToast } = useToastNotification();
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedPlayerId, setSelectedPlayerId] = useState('');
   const { data: playersPage } = useFetchPlayerLookup(
-    { unownedOnly: true, page: 1, size: 100 },
+    { name: debouncedSearch, unownedOnly: true, page: 1, size: 50 },
     Boolean(user),
   );
   const assignPlayer = useAssignPlayerToUser();
@@ -33,6 +37,7 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
       });
       emitToast(t('admin.users.playerAssignedToast'), 'success');
       setSelectedPlayerId('');
+      setSearch('');
       onClose();
     } catch (error) {
       if (!wasErrorToasted(error)) {
@@ -48,7 +53,15 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
       title={t('admin.users.assignPlayerTitle', { name: user?.name ?? '' })}
       size="sm"
     >
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          onClear={() => setSearch('')}
+          placeholder={t('leaderboard.searchPlaceholder')}
+          clearAriaLabel={t('leaderboard.clearSearch')}
+        />
+
         <SelectInput
           label={t('admin.records.playerLabel')}
           placeholder={t('admin.records.selectPlayer')}
@@ -60,7 +73,7 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
           }))}
         />
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 pt-1">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             {t('settings.cancel')}
           </Button>

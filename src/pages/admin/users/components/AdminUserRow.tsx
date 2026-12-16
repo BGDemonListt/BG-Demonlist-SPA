@@ -1,4 +1,4 @@
-import { Link2, Shield, Trash2, UserCheck, UserX } from 'lucide-react';
+import { Link2, RotateCcw, Shield, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../../components/button/Button';
@@ -30,9 +30,15 @@ export function AdminUserRow({
 }: AdminUserRowProps) {
   const { t } = useTranslation();
   const isAdmin = user.role === Role.ADMIN;
+  const isDeleted = Boolean(user.deletedAt);
 
   return (
-    <div className="rounded-xl bg-content-box border border-box-outline/80 px-4 sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div
+      className={cn(
+        'rounded-xl bg-content-box border border-box-outline/80 px-4 sm:px-5 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4',
+        isDeleted && 'opacity-70 border-red/40',
+      )}
+    >
       <div className="min-w-0 flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm sm:text-base font-semibold text-white truncate">
@@ -58,6 +64,11 @@ export function AdminUserRow({
           >
             {user.enabled ? t('admin.users.enabled') : t('admin.users.disabled')}
           </span>
+          {isDeleted && (
+            <span className="px-2 py-0.5 rounded-full border text-[11px] font-semibold bg-[#2a0b10] border-red/60 text-red">
+              {t('admin.users.deleted')}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-gray">
@@ -102,7 +113,7 @@ export function AdminUserRow({
           type="button"
           variant="outline"
           size="sm"
-          disabled={isBusy}
+          disabled={isBusy || isDeleted}
           leftIcon={<Link2 size={14} />}
           onClick={onAssignPlayer}
         >
@@ -114,11 +125,16 @@ export function AdminUserRow({
           variant="ghost"
           size="sm"
           disabled={isBusy || isSelf}
-          aria-label={t('admin.actions.delete')}
+          aria-label={isDeleted ? t('admin.actions.restore') : t('admin.actions.delete')}
+          title={isDeleted ? t('admin.actions.restore') : t('admin.actions.delete')}
           onClick={onDelete}
-          className="text-text-gray hover:text-red"
+          className={
+            isDeleted
+              ? 'text-text-gray hover:text-[#2ecc71]'
+              : 'text-text-gray hover:text-red'
+          }
         >
-          <Trash2 size={15} />
+          {isDeleted ? <RotateCcw size={15} /> : <Trash2 size={15} />}
         </Button>
       </div>
     </div>

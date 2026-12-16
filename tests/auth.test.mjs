@@ -63,12 +63,16 @@ test('expired refresh clears auth and private caches without a guest toast', asy
   queryClient.setQueryData(['fetch_me'], session);
   queryClient.setQueryData(['fetch_my_records', 'player'], ['private']);
   queryClient.setQueryData(['fetch_my_player_claims', 'user'], ['private']);
+  queryClient.setQueryData(['fetch_admin_records', 'ALL', '', 1, 20], ['admin']);
+  queryClient.setQueryData(['fetch_admin_users', '', 'ALL', 'ALL', 1, 20], ['admin']);
   axiosInstance.defaults.adapter = async (config) => { throw httpError(config, 401); };
   const { result } = renderHook(useFetchMe);
   assert.equal((await result.refetch()).data, null);
   assert.equal(queryClient.getQueryData(['fetch_me']), null);
   assert.equal(queryClient.getQueryData(['fetch_my_records', 'player']), undefined);
   assert.equal(queryClient.getQueryData(['fetch_my_player_claims', 'user']), undefined);
+  assert.equal(queryClient.getQueryData(['fetch_admin_records', 'ALL', '', 1, 20]), undefined);
+  assert.equal(queryClient.getQueryData(['fetch_admin_users', '', 'ALL', 'ALL', 1, 20]), undefined);
   assert.deepEqual(notices, []);
 });
 

@@ -1,7 +1,12 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Checkbox, SelectInput, TextInput } from '../../../../components/form-inputs';
-import { DemonDifficulty } from '../../../../types';
+import {
+  Checkbox,
+  SelectInput,
+  TextArea,
+  TextInput,
+} from '../../../../components/form-inputs';
+import { DemonDifficulty, LevelLength } from '../../../../types';
 import type { AdminDemonFormInput } from '../../../../validations';
 
 interface DemonMetadataFieldsProps {
@@ -19,10 +24,11 @@ export function DemonMetadataFields({
     <>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <TextInput
-          type="url"
-          label={t('admin.demons.youtubeLabel')}
-          error={errors.youtubeUrl?.message}
-          {...register('youtubeUrl')}
+          type="number"
+          min={1}
+          label={t('admin.demons.creatorIdLabel')}
+          error={errors.creatorId?.message}
+          {...register('creatorId')}
         />
         <SelectInput
           label={t('admin.demons.difficultyLabel')}
@@ -39,6 +45,27 @@ export function DemonMetadataFields({
           label={t('admin.demons.requirementLabel')}
           error={errors.requirement?.message}
           {...register('requirement')}
+        />
+      </div>
+
+      <TextArea
+        rows={2}
+        label={t('admin.demons.descriptionLabel')}
+        error={errors.description?.message}
+        {...register('description')}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <TextInput
+          type="url"
+          label={t('admin.demons.youtubeLabel')}
+          error={errors.youtubeUrl?.message}
+          {...register('youtubeUrl')}
+        />
+        <TextInput
+          label={t('admin.demons.passwordLabel')}
+          error={errors.levelPassword?.message}
+          {...register('levelPassword')}
         />
       </div>
 
@@ -60,14 +87,56 @@ export function DemonMetadataFields({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <TextInput label={t('admin.demons.songNameLabel')} {...register('musicName')} />
+        <TextInput
+          label={t('admin.demons.songNameLabel')}
+          error={errors.musicName?.message}
+          {...register('musicName')}
+        />
         <TextInput
           label={t('admin.demons.songAuthorLabel')}
+          error={errors.musicCreatorName?.message}
           {...register('musicCreatorName')}
         />
         <TextInput
-          label={t('admin.demons.passwordLabel')}
-          {...register('levelPassword')}
+          type="number"
+          min={1}
+          label={t('admin.demons.songIdLabel')}
+          error={errors.musicId?.message}
+          {...register('musicId')}
+        />
+      </div>
+
+      <TextInput
+        type="url"
+        label={t('admin.demons.songUrlLabel')}
+        placeholder="https://www.newgrounds.com/audio/listen/..."
+        error={errors.musicUrl?.message}
+        {...register('musicUrl')}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <SelectInput
+          label={t('admin.demons.lengthLabel')}
+          placeholder={t('admin.events.noneOption')}
+          options={Object.values(LevelLength).map((val) => ({
+            value: val,
+            label: val,
+          }))}
+          {...register('length')}
+        />
+        <TextInput
+          label={t('admin.demons.durationLabel')}
+          placeholder="2m:43s"
+          error={errors.durationLabel?.message}
+          {...register('durationLabel')}
+        />
+        <TextInput
+          type="number"
+          min={1}
+          label={t('admin.demons.gameVersionLabel')}
+          placeholder="22"
+          error={errors.gameVersion?.message}
+          {...register('gameVersion')}
         />
       </div>
     </>

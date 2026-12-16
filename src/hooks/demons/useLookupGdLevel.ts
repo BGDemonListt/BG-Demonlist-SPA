@@ -1,7 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
-import { mockLookupGdLevel, type IGDLevelLookup } from '../../mocks';
+import { mockLookupGdLevel } from '../../mocks';
+import type { IGDLevelLookup } from '../../types';
 
 const lookupGdLevelRequest = async (
   levelId: string,

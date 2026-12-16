@@ -122,7 +122,6 @@ export async function mockFetchAdminUsers(params: {
   const q = search.trim().toLowerCase();
 
   const filtered = MOCK_USERS.filter((u) => {
-    if (u.deletedAt) return false;
     if (role && u.role !== role) return false;
     if (enabled !== null && u.enabled !== enabled) return false;
     if (!q) return true;
@@ -170,5 +169,7 @@ export async function mockAssignPlayerToUser(
 export async function mockDeleteUser(userId: string): Promise<void> {
   await mockDelay(180);
   const target = MOCK_USERS.find((u) => u.id === userId);
-  if (target) target.deletedAt = new Date().toISOString();
+  if (target) {
+    target.deletedAt = target.deletedAt ? null : new Date().toISOString();
+  }
 }

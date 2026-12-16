@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
+import QueryError from '../../components/query-error/QueryError';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
 import { useFetchAllDemons } from '../../hooks/demons/useFetchAllDemons';
@@ -19,7 +20,7 @@ import { getRouletteStats } from './utils/rouletteEngine';
 
 export function Roulette() {
   const { t } = useTranslation();
-  const { data: demons = [], isLoading } = useFetchAllDemons();
+  const { data: demons = [], isLoading, isError, refetch } = useFetchAllDemons();
   const {
     state,
     filteredPool,
@@ -52,6 +53,9 @@ export function Roulette() {
     <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6">
       <SectionBanner title={t('roulette.title')} as="h1" />
 
+      {isError ? (
+        <QueryError onRetry={() => void refetch()} />
+      ) : (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         {/* Main Gameplay Column */}
         <div className="order-2 lg:order-1 min-w-0 w-full flex flex-col gap-5">
@@ -150,6 +154,7 @@ export function Roulette() {
           />
         </aside>
       </div>
+      )}
 
       <RouletteGiveUpModal
         isOpen={giveUpModalOpen}

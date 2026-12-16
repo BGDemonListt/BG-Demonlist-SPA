@@ -1,8 +1,9 @@
 import {
   RecordSubmissionStatus,
+  type IAdminRecordCreateRequest,
   type IPageResponse,
+  type IRecordModerationRequest,
   type IRecordSubmission,
-  type IRecordSubmissionRequest,
 } from '../types';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
@@ -49,7 +50,7 @@ export async function mockFetchAdminRecords(
 }
 
 export async function mockCreateAcceptedRecord(
-  request: IRecordSubmissionRequest,
+  request: IAdminRecordCreateRequest,
 ): Promise<IRecordSubmission> {
   await mockDelay(220);
   const demon = MOCK_DEMONS.find((d) => d.id === request.demonId);
@@ -78,19 +79,13 @@ export async function mockCreateAcceptedRecord(
 }
 
 export async function mockUpdateRecord(
-  request: IRecordSubmissionRequest,
+  request: IRecordModerationRequest,
 ): Promise<IRecordSubmission> {
   await mockDelay(180);
   const target = MOCK_RECORDS.find((r) => r.id === request.id);
   if (!target) throw new Error('Record not found.');
 
-  if (request.status) target.status = request.status;
-  if (typeof request.progress === 'number') target.progress = request.progress;
-  if (request.youtubeUrl) target.youtubeUrl = request.youtubeUrl;
-  if (request.rawFootageUrl !== undefined) {
-    target.rawFootageUrl = request.rawFootageUrl;
-  }
-  if (request.description !== undefined) target.description = request.description;
+  target.status = request.status;
   return { ...target };
 }
 

@@ -1,12 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
 import { SelectInput, TextArea, TextInput } from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
+import SearchInput from '../../../../components/search-input/SearchInput';
 import { useFetchDemonOptions } from '../../../../hooks/demons/useFetchDemonOptions';
 import { useFetchPlayerLookup } from '../../../../hooks/players/useFetchPlayerLookup';
 import { useCreateAcceptedRecord } from '../../../../hooks/records/useCreateAcceptedRecord';
+import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
 import {
@@ -25,8 +28,13 @@ export function AddAcceptedRecordModal({
 }: AddAcceptedRecordModalProps) {
   const { t } = useTranslation();
   const { emitToast } = useToastNotification();
+  const [playerSearch, setPlayerSearch] = useState('');
+  const debouncedPlayerSearch = useDebouncedValue(playerSearch, 250);
   const { data: demons = [] } = useFetchDemonOptions();
-  const { data: playersPage } = useFetchPlayerLookup({ page: 1, size: 100 }, isOpen);
+  const { data: playersPage } = useFetchPlayerLookup(
+    { name: debouncedPlayerSearch, page: 1, size: 50 },
+    isOpen,
+  );
   const createAccepted = useCreateAcceptedRecord();
 
   const {
@@ -58,6 +66,7 @@ export function AddAcceptedRecordModal({
       });
       emitToast(t('admin.records.addedToast'), 'success');
       reset();
+      setPlayerSearch('');
       onClose();
     } catch (error) {
       if (!wasErrorToasted(error)) {
@@ -74,6 +83,14 @@ export function AddAcceptedRecordModal({
       size="lg"
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+        <SearchInput
+          value={playerSearch}
+          onChange={setPlayerSearch}
+          onClear={() => setPlayerSearch('')}
+          placeholder={t('leaderboard.searchPlaceholder')}
+          clearAriaLabel={t('leaderboard.clearSearch')}
+        />
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <SelectInput
             label={t('admin.records.playerLabel')}

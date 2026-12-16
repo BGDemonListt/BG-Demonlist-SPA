@@ -8,7 +8,7 @@ import Modal from '../../../../components/modal/Modal';
 import { useCreateBadge } from '../../../../hooks/badges/useCreateBadge';
 import { useUpdateBadge } from '../../../../hooks/badges/useUpdateBadge';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
-import type { IBadge } from '../../../../types';
+import { BadgeRule, type IBadge } from '../../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
 import { createAdminBadgeSchema, type AdminBadgeFormValues } from '../../../../validations';
 
@@ -23,6 +23,9 @@ export function BadgeFormModal({ isOpen, editingBadge, onClose }: BadgeFormModal
   const { emitToast } = useToastNotification();
   const createBadge = useCreateBadge();
   const updateBadge = useUpdateBadge();
+  const isAutomatic = Boolean(
+    editingBadge?.rule && editingBadge.rule !== BadgeRule.MANUAL,
+  );
 
   const {
     register,
@@ -95,12 +98,18 @@ export function BadgeFormModal({ isOpen, editingBadge, onClose }: BadgeFormModal
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <TextInput label={t('admin.badges.codeLabel')} placeholder="HARDEST_LEVEL" error={errors.code?.message} {...register('code')} />
+          <TextInput
+            label={t('admin.badges.codeLabel')}
+            placeholder="HARDEST_LEVEL"
+            disabled={isAutomatic}
+            error={errors.code?.message}
+            {...register('code')}
+          />
           <TextInput label={t('admin.badges.nameLabel')} placeholder="Hardest Level" error={errors.name?.message} {...register('name')} />
         </div>
         <TextArea rows={2} label={t('admin.badges.descriptionLabel')} error={errors.description?.message} {...register('description')} />
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-3.5 items-end">
-          <TextInput label={t('admin.badges.iconPathLabel')} placeholder="/uploads/badges/icon.png" error={errors.iconPath?.message} {...register('iconPath')} />
+          <TextInput label={t('admin.badges.iconPathLabel')} placeholder="/badges/icon.png" error={errors.iconPath?.message} {...register('iconPath')} />
           <div className="flex items-end gap-2">
             <TextInput label={t('admin.badges.colorLabel')} placeholder="#f9133e" error={errors.color?.message} {...register('color')} />
             <input

@@ -56,8 +56,8 @@ export function createAdminDemonSchema(t: TFunction) {
       levelId: z.coerce.number().int().positive(t('admin.validation.levelIdPositive')),
       levelTitle: z.string().trim().min(1, t('admin.validation.required')).max(120),
       creatorName: z.string().trim().min(1, t('admin.validation.required')).max(100),
-      creatorId: z.coerce.number().int().min(0),
-      description: z.string().trim().max(500),
+      creatorId: z.coerce.number().int().min(1, t('admin.validation.positiveId')),
+      description: z.string().trim().min(1, t('admin.validation.required')).max(2000),
       levelPassword: z.string().trim().max(255),
       youtubeUrl: z
         .string()
@@ -73,22 +73,23 @@ export function createAdminDemonSchema(t: TFunction) {
           t('submitRecord.validation.invalidUrl'),
         ),
       overrideThumbnailEnabled: z.boolean(),
-      musicName: z.string().trim().max(120),
-      musicId: z.coerce.number().int().min(0),
-      musicCreatorName: z.string().trim().max(100),
+      musicName: z.string().trim().min(1, t('admin.validation.required')).max(120),
+      musicId: z.coerce.number().int().min(1, t('admin.validation.positiveId')),
+      musicCreatorName: z.string().trim().min(1, t('admin.validation.required')).max(100),
       musicUrl: z
         .string()
         .trim()
-        .refine(
-          (v) => v === '' || isValidHttpUrl(v),
-          t('submitRecord.validation.invalidUrl'),
-        ),
+        .min(1, t('admin.validation.required'))
+        .refine(isValidHttpUrl, t('submitRecord.validation.invalidUrl')),
       requirement: z.coerce.number().int().min(1).max(100),
       position: z.coerce.number().int().min(1, t('admin.validation.positionMin')),
       difficulty: z.enum(DIFFICULTY_VALUES),
-      length: z.enum(LENGTH_VALUES).optional(),
+      length: z.union([z.enum(LENGTH_VALUES), z.literal('')]),
       durationLabel: z.string().trim().max(64),
-      gameVersion: z.coerce.number().int().min(1).optional(),
+      gameVersion: z.union([
+        z.literal(''),
+        z.coerce.number().int().min(1, t('admin.validation.positiveId')),
+      ]),
       skillsetTagIds: z
         .array(z.string())
         .max(MAX_DEMON_SKILLSET_TAGS, t('admin.validation.maxTags')),

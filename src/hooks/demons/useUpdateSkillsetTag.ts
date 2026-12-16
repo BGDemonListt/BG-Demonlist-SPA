@@ -3,6 +3,8 @@ import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockUpdateSkillsetTag } from '../../mocks';
 import type { ISkillsetTag } from '../../types';
+import { FETCH_ALL_DEMONS_QUERY_KEY } from './useFetchAllDemons';
+import { FETCH_DEMON_BY_LEVEL_ID_QUERY_KEY } from './useFetchDemonByLevelId';
 import { FETCH_DEMONS_QUERY_KEY } from './useFetchDemons';
 import { FETCH_SKILLSET_TAGS_QUERY_KEY } from './useFetchSkillsetTags';
 
@@ -30,10 +32,12 @@ export const useUpdateSkillsetTag = () => {
   return useMutation<ISkillsetTag, Error, { id: string; name: string }>({
     mutationFn: updateTagRequest,
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      void queryClient.invalidateQueries({
         queryKey: [FETCH_SKILLSET_TAGS_QUERY_KEY],
       });
-      queryClient.invalidateQueries({ queryKey: [FETCH_DEMONS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_DEMONS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_ALL_DEMONS_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_BY_LEVEL_ID_QUERY_KEY] });
     },
   });
 };

@@ -1,10 +1,11 @@
-import type {
-  IBadge,
-  IBadgeRequest,
-  ICommunityEvent,
-  IEventRequest,
-  IFetchAdminEventsParams,
-  IPageResponse,
+import {
+  BadgeRule,
+  type IBadge,
+  type IBadgeRequest,
+  type ICommunityEvent,
+  type IEventRequest,
+  type IFetchAdminEventsParams,
+  type IPageResponse,
 } from '../types';
 import { MOCK_BADGES } from './badges.mock';
 import { mockDelay } from './delay';
@@ -95,6 +96,7 @@ export async function mockCreateBadge(req: IBadgeRequest): Promise<IBadge> {
     description: req.description ?? null,
     iconPath: req.iconPath ?? null,
     color: req.color ?? null,
+    rule: BadgeRule.MANUAL,
     icon: 'medal',
   };
   MOCK_BADGES.push(created);
@@ -108,8 +110,16 @@ export async function mockUpdateBadge(
   await mockDelay(180);
   const index = MOCK_BADGES.findIndex((b) => b.id === id);
   if (index === -1) throw new Error('Badge not found.');
+  const existing = MOCK_BADGES[index];
+  if (
+    existing.rule &&
+    existing.rule !== BadgeRule.MANUAL &&
+    req.code !== existing.code
+  ) {
+    throw new Error('Automatic badge codes cannot be changed.');
+  }
   const updated: IBadge = {
-    ...MOCK_BADGES[index],
+    ...existing,
     code: req.code,
     name: req.name,
     description: req.description ?? null,
@@ -144,6 +154,9 @@ export async function mockAwardBadgeToPlayer(
   const badge = MOCK_BADGES.find((b) => b.id === badgeId);
   const player = MOCK_PLAYERS.find((p) => p.id === playerId);
   if (!badge || !player) throw new Error('Badge or player not found.');
+  if (badge.rule && badge.rule !== BadgeRule.MANUAL) {
+    throw new Error('Automatic badges are computed from current standings and completions.');
+  }
   const current = player.badges ?? [];
   if (!current.some((b) => b.id === badgeId)) {
     player.badges = [...current, badge];
@@ -155,7 +168,11 @@ export async function mockRevokeBadgeFromPlayer(
   playerId: string,
 ): Promise<void> {
   await mockDelay(150);
+  const badge = MOCK_BADGES.find((b) => b.id === badgeId);
   const player = MOCK_PLAYERS.find((p) => p.id === playerId);
-  if (!player) throw new Error('Player not found.');
+  if (!badge || !player) throw new Error('Badge or player not found.');
+  if (badge.rule && badge.rule !== BadgeRule.MANUAL) {
+    throw new Error('Automatic badges are computed from current standings and completions.');
+  }
   player.badges = (player.badges ?? []).filter((b) => b.id !== badgeId);
 }
