@@ -3,7 +3,7 @@ import type { IDemonSummary } from '../../../types';
 import { cn, getYouTubeThumbnailUrl } from '../../../utils';
 import { WHEEL_LANDING_INDEX } from '../utils/rouletteStorage';
 
-const CARD_WIDTH = 250;
+const CARD_WIDTH = 240;
 const CARD_GAP = 14;
 const SLOT_STEP = CARD_WIDTH + CARD_GAP;
 
@@ -45,15 +45,15 @@ export function RouletteWheel({
     Math.min(1, Math.max(0, previewItems.length - 1)) * SLOT_STEP +
     CARD_WIDTH / 2;
 
-  const translateX =
+  const offsetPx =
     wheelStrip.length === 0
-      ? `calc(50% - ${idleOffsetPx}px)`
+      ? idleOffsetPx
       : animateToTarget
-        ? `calc(50% - ${targetOffsetPx}px)`
-        : `calc(50% - ${CARD_WIDTH / 2}px)`;
+        ? targetOffsetPx
+        : CARD_WIDTH / 2;
 
   return (
-    <div className="relative w-full rounded-2xl bg-box border-2 border-box-outline py-4 overflow-hidden">
+    <div className="relative w-full max-w-full min-w-0 h-[116px] rounded-2xl bg-box border-2 border-box-outline overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[11px] border-r-[11px] border-t-[14px] border-l-transparent border-r-transparent border-t-red"
@@ -65,22 +65,23 @@ export function RouletteWheel({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-20 sm:w-32 z-10 bg-gradient-to-r from-box via-box/80 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 z-10 bg-gradient-to-r from-box via-box/80 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 w-20 sm:w-32 z-10 bg-gradient-to-l from-box via-box/80 to-transparent"
+        className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 z-10 bg-gradient-to-l from-box via-box/80 to-transparent"
       />
 
+      {/* Absolutely positioned strip contributes 0px intrinsic width and centers on left: 50% */}
       <div
         className={cn(
-          'flex items-center',
+          'absolute top-1/2 left-1/2 flex items-center will-change-transform',
           animateToTarget &&
             'transition-transform duration-[2200ms] ease-[cubic-bezier(0.12,0.85,0.18,1)]',
         )}
         style={{
           gap: `${CARD_GAP}px`,
-          transform: `translateX(${translateX})`,
+          transform: `translate3d(${-offsetPx}px, -50%, 0)`,
         }}
       >
         {previewItems.map((demon, idx) => {

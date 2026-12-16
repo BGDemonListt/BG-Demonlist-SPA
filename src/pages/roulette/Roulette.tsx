@@ -52,9 +52,9 @@ export function Roulette() {
     <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6">
       <SectionBanner title={t('roulette.title')} as="h1" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         {/* Main Gameplay Column */}
-        <div className="order-2 lg:order-1 flex flex-col gap-5">
+        <div className="order-2 lg:order-1 min-w-0 w-full flex flex-col gap-5">
           {!state.settings.skipAnimation &&
             (isLoading ? (
               <Skeleton className="h-[120px] w-full rounded-2xl" />
@@ -134,7 +134,7 @@ export function Roulette() {
         </div>
 
         {/* Matcool-style Settings & Save Sidebar */}
-        <aside className="order-1 lg:order-2 lg:sticky lg:top-6">
+        <aside className="order-1 lg:order-2 min-w-0 w-full lg:sticky lg:top-6">
           <RouletteSettingsCard
             allDemons={demons}
             poolCount={filteredPool.length}
