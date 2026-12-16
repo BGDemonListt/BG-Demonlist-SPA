@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { IDemonSummary } from '../../../types';
 import { cn, getYouTubeThumbnailUrl } from '../../../utils';
 import { WHEEL_LANDING_INDEX } from '../utils/rouletteStorage';
@@ -6,6 +6,7 @@ import { WHEEL_LANDING_INDEX } from '../utils/rouletteStorage';
 const CARD_WIDTH = 240;
 const CARD_GAP = 14;
 const SLOT_STEP = CARD_WIDTH + CARD_GAP;
+const SPIN_ANIMATION_MS = 2150;
 
 interface RouletteWheelProps {
   demons: IDemonSummary[];
@@ -20,37 +21,48 @@ export function RouletteWheel({
   isSpinning,
   spinId,
 }: RouletteWheelProps) {
-  const [animateToTarget, setAnimateToTarget] = useState(false);
+  const stripRef = useRef<HTMLDivElement>(null);
 
   const previewItems = useMemo(
     () => (wheelStrip.length > 0 ? wheelStrip : demons.slice(0, 8)),
     [wheelStrip, demons],
   );
 
-  useEffect(() => {
-    if (spinId === 0) return;
-    let frame2 = 0;
-    const frame1 = window.requestAnimationFrame(() => {
-      setAnimateToTarget(false);
-      frame2 = window.requestAnimationFrame(() => setAnimateToTarget(true));
-    });
-    return () => {
-      window.cancelAnimationFrame(frame1);
-      if (frame2) window.cancelAnimationFrame(frame2);
-    };
-  }, [spinId]);
-
+  const startOffsetPx = CARD_WIDTH / 2;
   const targetOffsetPx = WHEEL_LANDING_INDEX * SLOT_STEP + CARD_WIDTH / 2;
   const idleOffsetPx =
     Math.min(1, Math.max(0, previewItems.length - 1)) * SLOT_STEP +
     CARD_WIDTH / 2;
 
-  const offsetPx =
-    wheelStrip.length === 0
-      ? idleOffsetPx
-      : animateToTarget
-        ? targetOffsetPx
-        : CARD_WIDTH / 2;
+  const restingOffsetPx = wheelStrip.length > 0 ? targetOffsetPx : idleOffsetPx;
+  const restingTransform = `translate3d(${-restingOffsetPx}px, -50%, 0)`;
+
+  useLayoutEffect(() => {
+    const el = stripRef.current;
+    if (!el || spinId === 0 || !isSpinning || wheelStrip.length === 0) {
+      return;
+    }
+
+    if (typeof el.animate !== 'function') {
+      return;
+    }
+
+    const anim = el.animate(
+      [
+        { transform: `translate3d(${-startOffsetPx}px, -50%, 0)` },
+        { transform: `translate3d(${-targetOffsetPx}px, -50%, 0)` },
+      ],
+      {
+        duration: SPIN_ANIMATION_MS,
+        easing: 'cubic-bezier(0.12, 0.85, 0.18, 1)',
+        fill: 'forwards',
+      },
+    );
+
+    return () => {
+      anim.cancel();
+    };
+  }, [spinId, isSpinning, wheelStrip.length, startOffsetPx, targetOffsetPx]);
 
   return (
     <div className="relative w-full max-w-full min-w-0 h-[116px] rounded-2xl bg-box border-2 border-box-outline overflow-hidden">
@@ -74,14 +86,11 @@ export function RouletteWheel({
 
       {/* Absolutely positioned strip contributes 0px intrinsic width and centers on left: 50% */}
       <div
-        className={cn(
-          'absolute top-1/2 left-1/2 flex items-center will-change-transform',
-          animateToTarget &&
-            'transition-transform duration-[2200ms] ease-[cubic-bezier(0.12,0.85,0.18,1)]',
-        )}
+        ref={stripRef}
+        className="absolute top-1/2 left-1/2 flex items-center will-change-transform"
         style={{
           gap: `${CARD_GAP}px`,
-          transform: `translate3d(${-offsetPx}px, -50%, 0)`,
+          transform: restingTransform,
         }}
       >
         {previewItems.map((demon, idx) => {
