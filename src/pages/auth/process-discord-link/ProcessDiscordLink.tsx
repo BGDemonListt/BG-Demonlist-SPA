@@ -31,7 +31,6 @@ export function ProcessDiscordLink() {
 
     mutateAsync({ code, state })
       .then(() => {
-        emitToast(t('auth.oauth.discordLinkedSuccess'), 'success');
         navigate(RoutePage.PROFILE_SETTINGS, { replace: true });
       })
       .catch((error) => {

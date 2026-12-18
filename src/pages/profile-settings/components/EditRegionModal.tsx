@@ -62,7 +62,6 @@ export function EditRegionModal({
         userId: user.id,
         data: { region: values.region },
       });
-      emitToast(t('settings.regionUpdated'), 'success');
       onClose();
     } catch (error) {
       if (!wasErrorToasted(error)) {

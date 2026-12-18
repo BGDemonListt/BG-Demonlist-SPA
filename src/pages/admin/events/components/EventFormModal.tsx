@@ -76,10 +76,8 @@ export function EventFormModal({
     try {
       if (editingEvent) {
         await updateEvent.mutateAsync({ id: editingEvent.id, data: payload });
-        emitToast(t('admin.events.updatedToast'), 'success');
       } else {
         await createEvent.mutateAsync(payload);
-        emitToast(t('admin.events.createdToast'), 'success');
       }
       onClose();
     } catch (error) {

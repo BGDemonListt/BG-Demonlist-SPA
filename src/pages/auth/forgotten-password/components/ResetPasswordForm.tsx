@@ -42,7 +42,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         token,
         newPassword: values.newPassword,
       });
-      emitToast(t('auth.forgot.resetSuccessToast'), 'success');
       navigate(RoutePage.LOGIN, { replace: true });
     } catch (error) {
       if (!wasErrorToasted(error)) {

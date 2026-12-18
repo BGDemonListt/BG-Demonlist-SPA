@@ -28,18 +28,14 @@ export function RouletteSaveControls({
     link.download = `bgdl-roulette-${state.currentPercent}pct.json`;
     link.click();
     URL.revokeObjectURL(url);
-    emitToast(t('roulette.saveModal.exportedToast'), 'success');
   };
 
   const handleImportFile = async (file: File | undefined) => {
     if (!file) return;
     const ok = onImport(await file.text());
-    emitToast(
-      ok
-        ? t('roulette.saveModal.importedToast')
-        : t('roulette.saveModal.invalidFile'),
-      ok ? 'success' : 'error',
-    );
+    if (!ok) {
+      emitToast(t('roulette.saveModal.invalidFile'), 'error');
+    }
   };
 
   return (

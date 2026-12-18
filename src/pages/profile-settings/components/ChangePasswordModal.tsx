@@ -23,7 +23,6 @@ export default function ChangePasswordModal({ onClose }: { onClose: () => void }
   const submit = async ({ currentPassword, newPassword }: ChangePasswordFormValues) => {
     try {
       await changePassword.mutateAsync({ currentPassword, newPassword });
-      emitToast(t('settings.passwordChanged'), 'success');
       navigate(RoutePage.LOGIN, { replace: true });
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');

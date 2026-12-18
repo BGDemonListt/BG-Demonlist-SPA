@@ -30,7 +30,6 @@ export function AdminBadges() {
     if (!deletingBadge) return;
     try {
       await deleteBadge.mutateAsync(deletingBadge.id);
-      emitToast(t('admin.badges.deletedToast'), 'info');
       setDeletingBadge(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');

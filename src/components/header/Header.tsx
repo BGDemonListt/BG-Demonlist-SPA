@@ -58,7 +58,6 @@ export function Header() {
     closeAllMenus();
     try {
       await logout();
-      emitToast(t('nav.logoutSuccess'), 'info');
       navigate(RoutePage.HOME);
     } catch (error) {
       if (!wasErrorToasted(error)) {

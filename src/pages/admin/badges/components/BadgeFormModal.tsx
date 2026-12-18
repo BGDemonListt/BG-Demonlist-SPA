@@ -70,10 +70,8 @@ export function BadgeFormModal({ isOpen, editingBadge, onClose }: BadgeFormModal
     try {
       if (editingBadge) {
         await updateBadge.mutateAsync({ id: editingBadge.id, data: payload });
-        emitToast(t('admin.badges.updatedToast'), 'success');
       } else {
         await createBadge.mutateAsync(payload);
-        emitToast(t('admin.badges.createdToast'), 'success');
       }
       onClose();
     } catch (error) {
