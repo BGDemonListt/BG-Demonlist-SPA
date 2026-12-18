@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Locale } from '../../types';
 import { cn } from '../../utils';
 
@@ -12,13 +13,15 @@ export function LanguageSwitcher({
   onChange,
   compact = false,
 }: LanguageSwitcherProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className={cn(
         'flex items-center font-semibold select-none',
         compact ? 'gap-1 text-xs' : 'gap-1.5 text-sm',
       )}
-      aria-label="Language switcher"
+      aria-label={t('common.languageSwitcher')}
     >
       <button
         type="button"

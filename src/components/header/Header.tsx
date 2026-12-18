@@ -71,13 +71,13 @@ export function Header() {
     <header ref={headerRef} className="w-full pt-4 sm:pt-5 relative z-40">
       <div className="bgdl-container">
         <nav
-          aria-label="Main navigation"
+          aria-label={t('common.mainNav')}
           className="bg-box border-2 border-box-outline rounded-xl px-4 sm:px-7 lg:px-10 h-[72px] sm:h-[78px] flex items-center justify-between gap-4"
         >
           <Link
             to={RoutePage.HOME}
             onClick={closeAllMenus}
-            aria-label="BG Demonlist Home"
+            aria-label={t('common.homeLink')}
             className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-red rounded-lg"
           >
             <img
@@ -113,7 +113,7 @@ export function Header() {
             <LanguageSwitcher currentLang={currentLang} onChange={handleLanguageChange} compact />
             <button
               type="button"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? t('common.closeMenu') : t('common.openMenu')}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="p-2 rounded-lg border border-box-outline bg-content-box text-white hover:border-red transition-colors cursor-pointer"

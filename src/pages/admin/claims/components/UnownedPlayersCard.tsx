@@ -85,7 +85,7 @@ export function UnownedPlayersCard({ onCreateClick }: UnownedPlayersCardProps) {
                 </Link>
               </div>
               <span className="text-xs text-red font-semibold shrink-0">
-                {formatPoints(p.points)} pts
+                {formatPoints(p.points)} {t('common.pointsShort')}
               </span>
             </div>
           ))}

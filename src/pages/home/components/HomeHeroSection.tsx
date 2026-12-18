@@ -24,6 +24,10 @@ export function HomeHeroSection({
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.pause();
+      return;
+    }
     video.defaultMuted = true;
     video.muted = true;
     void video.play().catch(() => {});

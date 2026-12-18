@@ -1,4 +1,18 @@
 {
+  "common": {
+    "skipToContent": "Skip to main content",
+    "loading": "Loading...",
+    "closeModal": "Close dialog",
+    "pointsShort": "pts",
+    "pagination": "Pagination",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "mainNav": "Main navigation",
+    "homeLink": "BG Demonlist Home",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "languageSwitcher": "Language switcher"
+  },
   "nav": {
     "demonList": "Demon List",
     "leaderboard": "Leaderboard",

@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils';
 
 interface PaginationProps {
@@ -36,20 +37,22 @@ export function Pagination({
   onPageChange,
   className,
 }: PaginationProps) {
+  const { t } = useTranslation();
+
   if (totalPages <= 1) return null;
 
   const pages = getVisiblePages(currentPage, totalPages);
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t('common.pagination')}
       className={cn('flex items-center justify-center gap-2', className)}
     >
       <button
         type="button"
         disabled={currentPage <= 1}
         onClick={() => onPageChange(currentPage - 1)}
-        aria-label="Previous page"
+        aria-label={t('common.previousPage')}
         className="w-9 h-9 rounded-lg border border-box-red-outline bg-box-red text-red flex items-center justify-center hover:bg-red hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
         <ChevronLeft size={16} />
@@ -85,7 +88,7 @@ export function Pagination({
         type="button"
         disabled={currentPage >= totalPages}
         onClick={() => onPageChange(currentPage + 1)}
-        aria-label="Next page"
+        aria-label={t('common.nextPage')}
         className="w-9 h-9 rounded-lg border border-box-red-outline bg-box-red text-red flex items-center justify-center hover:bg-red hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
         <ChevronRight size={16} />

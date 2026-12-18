@@ -10,31 +10,33 @@ import {
   GuestOnlyRoute,
   ProtectedRoute,
 } from './components/authorize-route/AuthorizeRoute';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminBadges from './pages/admin/badges/AdminBadges';
-import AdminClaims from './pages/admin/claims/AdminClaims';
-import AdminDemons from './pages/admin/demons/AdminDemons';
-import AdminEvents from './pages/admin/events/AdminEvents';
-import AdminRecords from './pages/admin/records/AdminRecords';
-import AdminTags from './pages/admin/tags/AdminTags';
-import AdminUsers from './pages/admin/users/AdminUsers';
-import ForgottenPassword from './pages/auth/forgotten-password/ForgottenPassword';
-import Login from './pages/auth/login/Login';
-import ProcessDiscordLink from './pages/auth/process-discord-link/ProcessDiscordLink';
-import ProcessOAuth2 from './pages/auth/process-oauth2/ProcessOAuth2';
-import Register from './pages/auth/register/Register';
-import DemonList from './pages/demon-list/DemonList';
-import Calculator from './pages/calculator/Calculator';
-import Events from './pages/events/Events';
-import Home from './pages/home/Home';
-import Leaderboard from './pages/leaderboard/Leaderboard';
-import LevelDetail from './pages/level-detail/LevelDetail';
-import NotFound from './pages/not-found/NotFound';
-import Profile from './pages/profile/Profile';
-import ProfileSettings from './pages/profile-settings/ProfileSettings';
-import Roulette from './pages/roulette/Roulette';
-import Rules from './pages/rules/Rules';
-import SubmitRecord from './pages/submit-record/SubmitRecord';
+import {
+  AdminBadges,
+  AdminClaims,
+  AdminDemons,
+  AdminEvents,
+  AdminLayout,
+  AdminRecords,
+  AdminTags,
+  AdminUsers,
+  Calculator,
+  DemonList,
+  Events,
+  ForgottenPassword,
+  Home,
+  Leaderboard,
+  LevelDetail,
+  Login,
+  NotFound,
+  ProcessDiscordLink,
+  ProcessOAuth2,
+  Profile,
+  ProfileSettings,
+  Register,
+  Roulette,
+  Rules,
+  SubmitRecord,
+} from './pages/lazyPages';
 import { RoutePage } from './types';
 
 export const router = createBrowserRouter(
@@ -57,23 +59,14 @@ export const router = createBrowserRouter(
       </Route>
 
       {/* Public password reset & Google OAuth callback */}
-      <Route
-        path={RoutePage.FORGOTTEN_PASSWORD}
-        element={<ForgottenPassword />}
-      />
+      <Route path={RoutePage.FORGOTTEN_PASSWORD} element={<ForgottenPassword />} />
       <Route path={RoutePage.PROCESS_OAUTH2} element={<ProcessOAuth2 />} />
 
       {/* Authenticated user pages & OAuth callbacks */}
       <Route element={<ProtectedRoute />}>
-        <Route
-          path={RoutePage.PROFILE_SETTINGS}
-          element={<ProfileSettings />}
-        />
+        <Route path={RoutePage.PROFILE_SETTINGS} element={<ProfileSettings />} />
         <Route path={RoutePage.SUBMIT_RECORD} element={<SubmitRecord />} />
-        <Route
-          path={RoutePage.PROCESS_DISCORD_LINK}
-          element={<ProcessDiscordLink />}
-        />
+        <Route path={RoutePage.PROCESS_DISCORD_LINK} element={<ProcessDiscordLink />} />
       </Route>
 
       {/* Admin panel routes */}

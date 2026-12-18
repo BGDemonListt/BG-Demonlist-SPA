@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useId, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils';
 
 interface ModalProps {
@@ -26,6 +27,9 @@ export function Modal({
   size = 'md',
   className,
 }: ModalProps) {
+  const { t } = useTranslation();
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -49,6 +53,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -63,11 +68,13 @@ export function Modal({
       >
         {title && (
           <div className="flex items-center justify-between gap-4 px-6 py-4 bg-box-red border-b border-box-red-outline">
-            <h4 className="text-red font-semibold text-lg leading-6">{title}</h4>
+            <h4 id={titleId} className="text-red font-semibold text-lg leading-6">
+              {title}
+            </h4>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close modal"
+              aria-label={t('common.closeModal')}
               className="p-1.5 rounded-lg text-text-gray hover:text-white hover:bg-highlight-box transition-colors cursor-pointer"
             >
               <X size={18} />
