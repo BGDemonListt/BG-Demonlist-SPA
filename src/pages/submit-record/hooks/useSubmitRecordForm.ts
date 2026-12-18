@@ -66,7 +66,6 @@ export function useSubmitRecordForm() {
         rawFootageUrl: values.rawFootageUrl.trim(),
         description: values.description.trim() || undefined,
       });
-      emitToast(t('submitRecord.successToast'), 'success');
       navigate(RoutePage.PROFILE_SETTINGS);
     } catch (error) {
       if (!wasErrorToasted(error)) {

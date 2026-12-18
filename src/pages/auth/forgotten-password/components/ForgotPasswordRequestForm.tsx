@@ -38,7 +38,6 @@ export function ForgotPasswordRequestForm() {
     try {
       await forgotMutation.mutateAsync(values.email);
       setEmailSentTo(values.email);
-      emitToast(t('auth.forgot.emailSentToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) {
         emitToast(extractApiErrorMessage(error), 'error');

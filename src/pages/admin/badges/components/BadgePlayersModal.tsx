@@ -44,7 +44,6 @@ export function BadgePlayersModal({ badge, onClose }: BadgePlayersModalProps) {
     if (!selectedPlayerId) return;
     try {
       await awardBadge.mutateAsync({ badgeId: badge.id, playerId: selectedPlayerId });
-      emitToast(t('admin.badges.awardedToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
@@ -54,7 +53,6 @@ export function BadgePlayersModal({ badge, onClose }: BadgePlayersModalProps) {
     if (!selectedPlayerId) return;
     try {
       await revokeBadge.mutateAsync({ badgeId: badge.id, playerId: selectedPlayerId });
-      emitToast(t('admin.badges.revokedToast'), 'info');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }

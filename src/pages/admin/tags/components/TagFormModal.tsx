@@ -43,10 +43,8 @@ export function TagFormModal({
     try {
       if (editingTag) {
         await updateTag.mutateAsync({ id: editingTag.id, name: values.name });
-        emitToast(t('admin.tags.updatedToast'), 'success');
       } else {
         await createTag.mutateAsync(values.name);
-        emitToast(t('admin.tags.createdToast'), 'success');
       }
       onClose();
     } catch (error) {

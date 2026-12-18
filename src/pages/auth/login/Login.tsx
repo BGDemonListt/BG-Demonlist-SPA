@@ -44,7 +44,6 @@ export function Login() {
   const signInWith = async (values: LoginFormValues) => {
     try {
       await loginMutation.mutateAsync(values);
-      emitToast(t('auth.login.success'), 'success');
       navigate(redirectTo, { replace: true });
     } catch (error) {
       if (!wasErrorToasted(error)) {

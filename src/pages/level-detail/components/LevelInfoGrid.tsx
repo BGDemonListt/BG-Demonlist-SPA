@@ -28,7 +28,6 @@ export function LevelInfoGrid({ demon }: LevelInfoGridProps) {
     try {
       await navigator.clipboard.writeText(String(demon.levelId));
       setCopied(true);
-      emitToast(t('levelDetail.copiedId', { id: demon.levelId }), 'success');
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }

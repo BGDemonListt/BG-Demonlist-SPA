@@ -32,7 +32,6 @@ export function DiscordConnectionCard({ user }: DiscordConnectionCardProps) {
   const handleUnlinkDiscord = async () => {
     try {
       await unlinkDiscord.mutateAsync();
-      emitToast(t('settings.discordUnlinked'), 'info');
     } catch (error) {
       if (!wasErrorToasted(error)) {
         emitToast(extractApiErrorMessage(error), 'error');

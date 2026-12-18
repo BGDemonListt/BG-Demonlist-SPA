@@ -37,7 +37,6 @@ export function EditNameModal({ user, onClose }: EditNameModalProps) {
         userId: user.id,
         data: { name: values.name.trim() },
       });
-      emitToast(t('settings.nameUpdated'), 'success');
       onClose();
     } catch (error) {
       if (!wasErrorToasted(error)) {

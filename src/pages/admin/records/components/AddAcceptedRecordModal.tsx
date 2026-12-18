@@ -64,7 +64,6 @@ export function AddAcceptedRecordModal({
         rawFootageUrl: values.rawFootageUrl,
         description: values.description || '',
       });
-      emitToast(t('admin.records.addedToast'), 'success');
       reset();
       setPlayerSearch('');
       onClose();

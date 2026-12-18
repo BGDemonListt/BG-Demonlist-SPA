@@ -1,13 +1,46 @@
-import { I18nextProvider } from 'react-i18next';
-import { Outlet } from 'react-router';
+import { Suspense } from 'react';
+import { I18nextProvider, useTranslation } from 'react-i18next';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthProvider from './components/auth-provider/AuthProvider';
 import ErrorBoundary from './components/error-boundary/ErrorBoundary';
 import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
+import PageLoader from './components/page-loader/PageLoader';
 import QueryClientProvider from './components/query-client-provider/QueryClientProvider';
 import i18n from './lib/i18n';
+
+function AppShell() {
+  const { t } = useTranslation();
+
+  return (
+    <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-red focus:text-white focus:text-sm focus:font-semibold"
+      >
+        {t('common.skipToContent')}
+      </a>
+
+      <Header />
+
+      <main id="main-content" className="flex-1">
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
+      </main>
+
+      <Footer />
+      <ScrollRestoration />
+
+      <ToastContainer
+        theme="dark"
+        toastClassName="!bg-box !border !border-box-outline !text-white !rounded-xl"
+      />
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -15,20 +48,7 @@ export default function App() {
       <ErrorBoundary>
         <QueryClientProvider>
           <AuthProvider>
-            <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
-              <Header />
-
-              <main className="flex-1">
-                <Outlet />
-              </main>
-
-              <Footer />
-
-              <ToastContainer
-                theme="dark"
-                toastClassName="!bg-box !border !border-box-outline !text-white !rounded-xl"
-              />
-            </div>
+            <AppShell />
           </AuthProvider>
         </QueryClientProvider>
       </ErrorBoundary>

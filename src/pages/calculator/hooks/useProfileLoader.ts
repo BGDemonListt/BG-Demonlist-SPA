@@ -15,7 +15,6 @@ export function useProfileLoader() {
     () => searchParams.get('player'),
   );
 
-  const pendingToastPlayerIdRef = useRef<string | null>(null);
   const lastErrorPlayerIdRef = useRef<string | null>(null);
 
   const {
@@ -33,33 +32,16 @@ export function useProfileLoader() {
 
   useEffect(() => {
     if (
-      loadedProfile &&
-      pendingToastPlayerIdRef.current === loadedProfile.id
-    ) {
-      pendingToastPlayerIdRef.current = null;
-      emitToast(
-        t('calculator.profileBar.profileLoaded', {
-          name: loadedProfile.name,
-        }),
-        'success',
-      );
-    }
-  }, [loadedProfile, emitToast, t]);
-
-  useEffect(() => {
-    if (
       isProfileError &&
       requestedPlayerId &&
       lastErrorPlayerIdRef.current !== requestedPlayerId
     ) {
       lastErrorPlayerIdRef.current = requestedPlayerId;
-      pendingToastPlayerIdRef.current = null;
       emitToast(t('calculator.profileBar.profileLoadError'), 'error');
     }
   }, [isProfileError, requestedPlayerId, emitToast, t]);
 
   const selectPlayer = (playerId: string) => {
-    pendingToastPlayerIdRef.current = playerId;
     lastErrorPlayerIdRef.current = null;
     setRequestedPlayerId(playerId);
     setSearchParams((prev) => {
@@ -71,7 +53,6 @@ export function useProfileLoader() {
 
   const loadMyProfile = () => {
     if (!user?.playerId) {
-      emitToast(t('calculator.profileBar.noLinkedPlayer'), 'info');
       return false;
     }
     selectPlayer(user.playerId);
@@ -79,7 +60,6 @@ export function useProfileLoader() {
   };
 
   const clearProfileSelection = () => {
-    pendingToastPlayerIdRef.current = null;
     lastErrorPlayerIdRef.current = null;
     setRequestedPlayerId(null);
     setSearchParams((prev) => {

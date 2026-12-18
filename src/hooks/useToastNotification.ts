@@ -1,9 +1,6 @@
-import {
-  Bounce,
-  toast,
-  type ToastOptions,
-  type TypeOptions,
-} from 'react-toastify';
+import { Bounce, toast, type ToastOptions } from 'react-toastify';
+
+export type NotificationType = 'error';
 
 const commonOptions: ToastOptions = {
   position: 'top-right',
@@ -18,7 +15,7 @@ const commonOptions: ToastOptions = {
 
 const emitToast = (
   content: string,
-  type: TypeOptions,
+  type: NotificationType = 'error',
   customOptions?: ToastOptions,
 ) => {
   toast(content, {

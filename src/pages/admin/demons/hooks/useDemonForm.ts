@@ -105,7 +105,6 @@ export function useDemonForm(
       }
       const musicUrl = resolveGdMusicUrl(gd.song?.downloadUrl, songId);
       if (musicUrl) form.setValue('musicUrl', musicUrl, opts);
-      emitToast(t('admin.demons.autofilledToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) {
         emitToast(extractApiErrorMessage(error), 'error');
@@ -134,10 +133,8 @@ export function useDemonForm(
           levelId: editingDemon.levelId,
           data: payload,
         });
-        emitToast(t('admin.demons.updatedToast'), 'success');
       } else {
         await createDemon.mutateAsync(payload);
-        emitToast(t('admin.demons.createdToast'), 'success');
       }
       onSuccessClose();
     } catch (error) {

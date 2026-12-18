@@ -44,7 +44,6 @@ export function AdminEvents() {
     if (!deletingEvent) return;
     try {
       await deleteEvent.mutateAsync(deletingEvent.id);
-      emitToast(t('admin.events.deletedToast'), 'info');
       setDeletingEvent(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
