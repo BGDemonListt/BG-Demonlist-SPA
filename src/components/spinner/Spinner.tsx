@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../utils';
 
 interface SpinnerProps {
@@ -12,10 +13,12 @@ const SIZE_CLASSES = {
 };
 
 export function Spinner({ size = 'md', className }: SpinnerProps) {
+  const { t } = useTranslation();
+
   return (
     <span
       role="status"
-      aria-label="Loading"
+      aria-label={t('common.loading')}
       className={cn(
         'inline-block rounded-full border-box-outline border-t-red animate-spin',
         SIZE_CLASSES[size],

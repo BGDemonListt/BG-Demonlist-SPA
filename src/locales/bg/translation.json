@@ -1,4 +1,18 @@
 {
+  "common": {
+    "skipToContent": "Към основното съдържание",
+    "loading": "Зареждане...",
+    "closeModal": "Затвори прозореца",
+    "pointsShort": "т.",
+    "pagination": "Страниране",
+    "previousPage": "Предишна страница",
+    "nextPage": "Следваща страница",
+    "mainNav": "Основна навигация",
+    "homeLink": "Начало на BG Demonlist",
+    "openMenu": "Отвори менюто",
+    "closeMenu": "Затвори менюто",
+    "languageSwitcher": "Избор на език"
+  },
   "nav": {
     "demonList": "Демон лист",
     "leaderboard": "Класация",

@@ -40,7 +40,7 @@ export function AdminDemonRow({
             </Link>
             <span className="text-xs text-text-gray">· {demon.creator}</span>
             <span className="text-xs text-text-gray">
-              · ID {demon.levelId} · {formatPoints(demon.points)} pts
+              · ID {demon.levelId} · {formatPoints(demon.points)} {t('common.pointsShort')}
             </span>
           </div>
 

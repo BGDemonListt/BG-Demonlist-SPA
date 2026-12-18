@@ -40,7 +40,6 @@ export function Register() {
         password: values.password,
       });
       setRegisteredEmail(values.email);
-      emitToast(t('auth.register.successToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) {
         emitToast(extractApiErrorMessage(error), 'error');

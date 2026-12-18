@@ -44,7 +44,6 @@ export function CreatePlayerModal({ isOpen, onClose }: CreatePlayerModalProps) {
         name: values.name,
         region: values.region || null,
       });
-      emitToast(t('admin.claims.playerCreatedToast'), 'success');
       reset();
       onClose();
     } catch (error) {

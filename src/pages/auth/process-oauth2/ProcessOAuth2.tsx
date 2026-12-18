@@ -29,7 +29,6 @@ export function ProcessOAuth2() {
 
     mutateAsync(code)
       .then(() => {
-        emitToast(t('auth.login.success'), 'success');
         navigate(RoutePage.HOME, { replace: true });
       })
       .catch((error) => {

@@ -23,7 +23,6 @@ export default function ClaimPlayerPicker({ onSubmitted }: { onSubmitted: () => 
       await createClaim.mutateAsync(selectedId);
       setSelectedId('');
       onSubmitted();
-      emitToast(t('settings.claimSubmitted'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }

@@ -25,7 +25,6 @@ export function CopyLevelIdButton({ levelId }: CopyLevelIdButtonProps) {
     try {
       await navigator.clipboard.writeText(String(levelId));
       setCopied(true);
-      emitToast(t('levelDetail.copiedId', { id: levelId }), 'success');
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }

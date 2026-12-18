@@ -47,7 +47,6 @@ export function AdminClaims() {
   ) => {
     try {
       await decideClaim.mutateAsync({ id, status: decision });
-      emitToast(t('admin.claims.decidedToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }

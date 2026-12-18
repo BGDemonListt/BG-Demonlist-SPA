@@ -35,7 +35,6 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
         userId: user.id,
         playerId: selectedPlayerId,
       });
-      emitToast(t('admin.users.playerAssignedToast'), 'success');
       setSelectedPlayerId('');
       setSearch('');
       onClose();

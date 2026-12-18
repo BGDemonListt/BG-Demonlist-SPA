@@ -52,7 +52,6 @@ export function AdminRecords() {
         id: record.id,
         status: nextStatus,
       });
-      emitToast(t('admin.records.updatedToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
@@ -62,7 +61,6 @@ export function AdminRecords() {
     if (!deletingRecord) return;
     try {
       await deleteRecord.mutateAsync(deletingRecord.id);
-      emitToast(t('admin.records.deletedToast'), 'info');
       setDeletingRecord(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');

@@ -44,7 +44,6 @@ export function AdminUsers() {
   const handleUpdate = async (updated: IAdminUser) => {
     try {
       await updateUser.mutateAsync(updated);
-      emitToast(t('admin.users.updatedToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
@@ -52,13 +51,8 @@ export function AdminUsers() {
 
   const handleConfirmDelete = async () => {
     if (!deletingUser) return;
-    const isRestoring = Boolean(deletingUser.deletedAt);
     try {
       await deleteUser.mutateAsync(deletingUser.id);
-      emitToast(
-        isRestoring ? t('admin.users.restoredToast') : t('admin.users.deletedToast'),
-        isRestoring ? 'success' : 'info',
-      );
       setDeletingUser(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');

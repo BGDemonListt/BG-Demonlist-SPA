@@ -28,7 +28,6 @@ export function AdminTags() {
     if (!deletingTag) return;
     try {
       await deleteTag.mutateAsync(deletingTag.id);
-      emitToast(t('admin.tags.deletedToast'), 'info');
       setDeletingTag(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');

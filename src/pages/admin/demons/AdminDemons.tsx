@@ -53,7 +53,6 @@ export function AdminDemons() {
   const handleToggleThumbnail = async (levelId: number, enabled: boolean) => {
     try {
       await toggleThumbnail.mutateAsync({ levelId, enabled });
-      emitToast(t('admin.demons.thumbnailToggledToast'), 'success');
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
@@ -63,7 +62,6 @@ export function AdminDemons() {
     if (!deletingDemon) return;
     try {
       await deleteDemon.mutateAsync(deletingDemon.id);
-      emitToast(t('admin.demons.deletedToast'), 'info');
       setDeletingDemon(null);
     } catch (error) {
       if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
