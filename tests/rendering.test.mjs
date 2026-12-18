@@ -15,6 +15,7 @@ import VictorRow from '../src/pages/level-detail/components/VictorRow.tsx';
 import ProfileBadges from '../src/pages/profile/components/ProfileBadges.tsx';
 import ProfileHeroBanner from '../src/pages/profile/components/ProfileHeroBanner.tsx';
 import HomeHeroSection from '../src/pages/home/components/HomeHeroSection.tsx';
+import Maintenance from '../src/pages/maintenance/Maintenance.tsx';
 import { page } from './helpers.mjs';
 
 const i18n = createInstance();
@@ -99,4 +100,11 @@ test('home hero renders an autoplaying looping muted background video', () => {
   assert.match(html, /<video[^>]*autoplay=""/i);
   assert.match(html, /<video[^>]*loop=""/i);
   assert.match(html, /<video[^>]*playsinline=""/i);
+});
+
+test('maintenance page renders localized notice and Discord link', () => {
+  const html = render(Maintenance, {});
+  assert.match(html, /Maintenance Mode/);
+  assert.match(html, /currently under maintenance/i);
+  assert.match(html, /Join Server/);
 });

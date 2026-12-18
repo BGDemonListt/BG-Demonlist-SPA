@@ -9,7 +9,9 @@ import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
 import PageLoader from './components/page-loader/PageLoader';
 import QueryClientProvider from './components/query-client-provider/QueryClientProvider';
+import { FEATURE_FLAGS } from './constants';
 import i18n from './lib/i18n';
+import Maintenance from './pages/maintenance/Maintenance';
 
 function AppShell() {
   const { t } = useTranslation();
@@ -43,6 +45,16 @@ function AppShell() {
 }
 
 export default function App() {
+  if (FEATURE_FLAGS.MAINTENANCE_MODE) {
+    return (
+      <I18nextProvider i18n={i18n}>
+        <ErrorBoundary>
+          <Maintenance />
+        </ErrorBoundary>
+      </I18nextProvider>
+    );
+  }
+
   return (
     <I18nextProvider i18n={i18n}>
       <ErrorBoundary>

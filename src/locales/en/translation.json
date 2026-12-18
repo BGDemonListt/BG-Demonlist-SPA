@@ -13,6 +13,12 @@
     "closeMenu": "Close menu",
     "languageSwitcher": "Language switcher"
   },
+  "maintenance": {
+    "badge": "Maintenance Mode",
+    "title": "We are currently under maintenance",
+    "description": "BG Demonlist is temporarily offline while we perform updates. We will be back online shortly.",
+    "discordHint": "Join our Discord server for live status updates."
+  },
   "nav": {
     "demonList": "Demon List",
     "leaderboard": "Leaderboard",
