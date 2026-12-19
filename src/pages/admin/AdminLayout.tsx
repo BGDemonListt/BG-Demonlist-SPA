@@ -7,10 +7,8 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react';
-import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
-import PageLoader from '../../components/page-loader/PageLoader';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import { RoutePage } from '../../types';
 import { cn } from '../../utils';
@@ -77,9 +75,7 @@ export function AdminLayout() {
         ))}
       </nav>
 
-      <Suspense fallback={<PageLoader />}>
-        <Outlet />
-      </Suspense>
+      <Outlet />
     </div>
   );
 }

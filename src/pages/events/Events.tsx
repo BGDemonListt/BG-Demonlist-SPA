@@ -4,11 +4,12 @@ import Pagination from '../../components/pagination/Pagination';
 import QueryError from '../../components/query-error/QueryError';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import { useFetchBadges } from '../../hooks/badges/useFetchBadges';
 import { useFetchDemonOptions } from '../../hooks/demons/useFetchDemonOptions';
 import { useFetchEvents } from '../../hooks/events/useFetchEvents';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { EventRowsSkeleton } from '../PageSkeletons';
 import EventBannerCard from './components/EventBannerCard';
 
 export function Events() {
@@ -53,13 +54,9 @@ export function Events() {
       {isError ? (
         <QueryError onRetry={() => void refetch()} />
       ) : isLoading ? (
-        <div className="flex flex-col gap-5">
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-[215px] w-full rounded-2xl" />
-          ))}
-        </div>
+        <SkeletonLoading><EventRowsSkeleton /></SkeletonLoading>
       ) : events.length > 0 ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 bgdl-skeleton-reveal">
           {events.map((event) => (
             <EventBannerCard
               key={event.id}

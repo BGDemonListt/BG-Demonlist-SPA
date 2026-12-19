@@ -1,4 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/button/Button';
 import Card from '../../components/card/Card';
@@ -6,17 +7,19 @@ import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard'
 import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import QueryError from '../../components/query-error/QueryError';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
 import { cn } from '../../utils';
+import { DemonRowsSkeleton } from '../PageSkeletons';
 import ListTierTabs from './components/ListTierTabs';
 import SkillsetFilterDrawer from './components/SkillsetFilterDrawer';
 import { useDemonListFilters } from './hooks/useDemonListFilters';
 
 export function DemonList() {
   const { t } = useTranslation();
+  const panelId = useId();
   const {
     activeTier,
     currentPage,
@@ -50,7 +53,7 @@ export function DemonList() {
       <SectionBanner title={t('demonList.title')} as="h1" />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(380px,1.25fr)_1fr_auto] gap-3.5 items-stretch">
-        <ListTierTabs activeTier={activeTier} onChange={handleTierChange} />
+        <ListTierTabs activeTier={activeTier} onChange={handleTierChange} panelId={panelId} />
 
         <SearchInput
           value={searchInput}
@@ -91,48 +94,47 @@ export function DemonList() {
         />
       )}
 
-      {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
-        <div className="flex flex-col gap-4">
-          {Array.from({ length: 5 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-[160px] w-full rounded-2xl" />
-          ))}
-        </div>
-      ) : demons.length === 0 ? (
-        <Card
-          variant="box"
-          className="p-10 sm:p-14 flex flex-col items-center text-center gap-4"
-        >
-          <p className="text-lg font-semibold text-white">
-            {t('demonList.emptyTitle')}
-          </p>
-          <p className="text-sm text-text-gray max-w-md">
-            {t('demonList.emptyDescription')}
-          </p>
-          {(urlSearch || selectedTagIds.length > 0) && (
-            <Button variant="outline" onClick={handleResetAll}>
-              {t('demonList.clearFilters')}
-            </Button>
-          )}
-        </Card>
-      ) : (
-        <div
-          className={cn(
-            'flex flex-col gap-4 transition-opacity',
-            isPlaceholderData && 'opacity-65',
-          )}
-        >
-          {demons.map((demon) => (
-            <DemonBannerCard key={demon.id} demon={demon} />
-          ))}
-        </div>
-      )}
+      <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${activeTier}`} tabIndex={0} className="flex flex-col gap-5 sm:gap-6">
+        {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
+          <SkeletonLoading><DemonRowsSkeleton /></SkeletonLoading>
+        ) : demons.length === 0 ? (
+          <Card
+            variant="box"
+            className="p-10 sm:p-14 flex flex-col items-center text-center gap-4"
+          >
+            <p className="text-lg font-semibold text-white">
+              {t('demonList.emptyTitle')}
+            </p>
+            <p className="text-sm text-text-gray max-w-md">
+              {t('demonList.emptyDescription')}
+            </p>
+            {(urlSearch || selectedTagIds.length > 0) && (
+              <Button variant="outline" onClick={handleResetAll}>
+                {t('demonList.clearFilters')}
+              </Button>
+            )}
+          </Card>
+        ) : (
+          <div
+            className={cn(
+              'flex flex-col gap-4 transition-opacity bgdl-skeleton-reveal',
+              isPlaceholderData && 'opacity-65',
+            )}
+            aria-busy={isPlaceholderData}
+          >
+            {demons.map((demon) => (
+              <DemonBannerCard key={demon.id} demon={demon} />
+            ))}
+          </div>
+        )}
 
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={handlePageChange}
-        className="pt-2"
-      />
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+          className="pt-2"
+        />
+      </div>
     </div>
   );
 }

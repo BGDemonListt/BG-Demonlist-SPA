@@ -5,6 +5,7 @@ import Card from '../../../components/card/Card';
 import QueryError from '../../../components/query-error/QueryError';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
 import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
 import { useFetchMyPlayerClaims } from '../../../hooks/players/useFetchMyPlayerClaims';
 import { buildPlayerProfileRoute } from '../../../types';
 import { formatPoints } from '../../../utils';
@@ -49,9 +50,9 @@ export default function PlayerClaimCard({
       {isError ? (
         <QueryError onRetry={() => void refetch()} />
       ) : isLoading ? (
-        <Skeleton className="h-12 w-full rounded-xl" />
+        <SkeletonLoading><Skeleton className="h-12 w-full" /></SkeletonLoading>
       ) : (
-        <>
+        <div className="flex flex-col gap-4 bgdl-skeleton-reveal empty:hidden">
           {linkedPlayer && (
             <div className="rounded-xl bg-content-box border border-box-outline px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -76,7 +77,7 @@ export default function PlayerClaimCard({
           {canRequestPlayerClaim && !pendingClaim && (
             <ClaimPlayerPicker onSubmitted={() => void refetch()} />
           )}
-        </>
+        </div>
       )}
     </Card>
   );

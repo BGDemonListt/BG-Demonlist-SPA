@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Card from '../../../components/card/Card';
+import Skeleton from '../../../components/skeleton/Skeleton';
 import { buildPlayerProfileRoute, type IDemonDetails, type IPlayerSummary } from '../../../types';
 import { formatPoints } from '../../../utils';
 
@@ -8,9 +9,10 @@ interface LevelStatsBarProps {
   demon: IDemonDetails;
   totalVictors?: number;
   firstVictor?: IPlayerSummary | null;
+  isLoading?: boolean;
 }
 
-export function LevelStatsBar({ demon, totalVictors, firstVictor }: LevelStatsBarProps) {
+export function LevelStatsBar({ demon, totalVictors, firstVictor, isLoading = false }: LevelStatsBarProps) {
   const { t } = useTranslation();
 
   return (
@@ -40,19 +42,21 @@ export function LevelStatsBar({ demon, totalVictors, firstVictor }: LevelStatsBa
         <span className="text-xs sm:text-sm font-light text-white/90">
           {t('levelDetail.stats.victorsCount')}
         </span>
-        <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red">
-          {totalVictors ?? '—'}
-        </span>
+        {isLoading ? <Skeleton className="h-8 w-12" /> : (
+          <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red bgdl-skeleton-reveal">
+            {totalVictors ?? '—'}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col items-center justify-center gap-1.5 min-w-0">
         <span className="text-xs sm:text-sm font-light text-white/90">
           {t('levelDetail.stats.firstVictor')}
         </span>
-        {firstVictor ? (
+        {isLoading ? <Skeleton className="h-8 w-24 max-w-full" /> : firstVictor ? (
           <Link
             to={buildPlayerProfileRoute(firstVictor.id)}
-            className="text-2xl sm:text-[32px] font-semibold leading-8 text-red hover:underline truncate max-w-full"
+            className="text-2xl sm:text-[32px] font-semibold leading-8 text-red hover:underline truncate max-w-full bgdl-skeleton-reveal"
           >
             {firstVictor.name}
           </Link>

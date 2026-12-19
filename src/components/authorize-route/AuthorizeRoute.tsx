@@ -3,21 +3,13 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { RoutePage } from '../../types';
 import { getSafeRedirectPath } from '../../utils';
-import Spinner from '../spinner/Spinner';
-
-function FullPageLoader() {
-  return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <Spinner size="lg" />
-    </div>
-  );
-}
+import { PendingRouteSkeleton } from '../skeleton/RouteHandoff';
 
 export function ProtectedRoute({ children }: PropsWithChildren) {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <FullPageLoader />;
+  if (isLoading) return <PendingRouteSkeleton />;
 
   if (!isAuthenticated) {
     const redirect = encodeURIComponent(
@@ -37,7 +29,7 @@ export function GuestOnlyRoute({ children }: PropsWithChildren) {
     RoutePage.HOME,
   );
 
-  if (isLoading) return <FullPageLoader />;
+  if (isLoading) return <PendingRouteSkeleton />;
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
@@ -50,7 +42,7 @@ export function AdminRoute({ children }: PropsWithChildren) {
   const { isAuthenticated, isAdmin, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <FullPageLoader />;
+  if (isLoading) return <PendingRouteSkeleton admin />;
 
   if (!isAuthenticated) {
     const redirect = encodeURIComponent(

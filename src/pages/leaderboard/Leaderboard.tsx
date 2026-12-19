@@ -4,12 +4,13 @@ import Card from '../../components/card/Card';
 import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import QueryError from '../../components/query-error/QueryError';
 import { PLAYERS_PAGE_SIZE } from '../../constants';
 import { useFetchPlayers } from '../../hooks/players/useFetchPlayers';
 import { useFetchRegions } from '../../hooks/players/useFetchRegions';
 import { cn } from '../../utils';
+import { LeaderboardRowsSkeleton } from '../PageSkeletons';
 import BulgariaMap from './components/BulgariaMap';
 import PlayerRow from './components/PlayerRow';
 import RegionDropdown from './components/RegionDropdown';
@@ -71,11 +72,7 @@ export function Leaderboard() {
 
           <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-5">
             {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
-              <div className="flex flex-col gap-2.5">
-                {Array.from({ length: 8 }).map((_, idx) => (
-                  <Skeleton key={idx} className="h-[52px] w-full rounded-xl" />
-                ))}
-              </div>
+              <SkeletonLoading><LeaderboardRowsSkeleton /></SkeletonLoading>
             ) : players.length === 0 ? (
               <div className="py-12 px-4 flex flex-col items-center text-center gap-3.5">
                 <p className="text-base font-semibold text-white">
@@ -93,9 +90,10 @@ export function Leaderboard() {
             ) : (
               <div
                 className={cn(
-                  'flex flex-col gap-2.5 transition-opacity',
+                  'flex flex-col gap-2.5 transition-opacity bgdl-skeleton-reveal',
                   isPlaceholderData && 'opacity-65',
                 )}
+                aria-busy={isPlaceholderData}
               >
                 {players.map((player, index) => {
                   const fallbackRank =

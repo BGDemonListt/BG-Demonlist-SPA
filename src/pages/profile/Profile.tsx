@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { getButtonClasses } from '../../components/button/buttonStyles';
 import Card from '../../components/card/Card';
-import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchPlayerDetails } from '../../hooks/players/useFetchPlayerDetails';
 import { RoutePage } from '../../types';
+import { ProfileSkeleton } from '../PageSkeletons';
 import ProfileBadges from './components/ProfileBadges';
 import ProfileCompletedDemons from './components/ProfileCompletedDemons';
 import ProfileHeroBanner from './components/ProfileHeroBanner';
@@ -19,15 +20,7 @@ export function Profile() {
   const { data: player, isLoading, isError } = useFetchPlayerDetails(id);
 
   if (isLoading) {
-    return (
-      <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-5">
-        <Skeleton className="h-[168px] w-full rounded-2xl" />
-        <Skeleton className="h-[108px] w-full rounded-2xl" />
-        <Skeleton className="h-[58px] w-full rounded-xl" />
-        <Skeleton className="h-[124px] w-full rounded-2xl" />
-        <Skeleton className="h-[156px] w-full rounded-2xl" />
-      </div>
-    );
+    return <SkeletonLoading><ProfileSkeleton /></SkeletonLoading>;
   }
 
   if (isError || !player) {
@@ -58,7 +51,7 @@ export function Profile() {
   const isOwnProfile = Boolean(user?.playerId && user.playerId === player.id);
 
   return (
-    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7">
+    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7 bgdl-skeleton-reveal">
       <ProfileHeroBanner
         key={player.id}
         player={player}

@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   DEMONS_PAGE_SIZE,
   FEATURE_FLAGS,
@@ -82,11 +82,12 @@ const fetchDemons = async (
 export const useFetchDemons = (params: IFetchDemonsParams = {}) => {
   const normalizedTags = [...(params.tagIds ?? [])].sort().join(',');
   const size = params.size ?? params.pageSize ?? DEMONS_PAGE_SIZE;
+  const tier = params.tier ?? 'all';
 
   return useQuery<IPageResponse<IDemonSummary>, Error>({
     queryKey: [
       FETCH_DEMONS_QUERY_KEY,
-      params.tier ?? 'all',
+      tier,
       params.minPosition ?? null,
       params.maxPosition ?? null,
       params.name ?? '',
@@ -97,6 +98,7 @@ export const useFetchDemons = (params: IFetchDemonsParams = {}) => {
       size,
     ],
     queryFn: () => fetchDemons(params),
-    placeholderData: keepPreviousData,
+    placeholderData: (previous, previousQuery) =>
+      previousQuery?.queryKey[1] === tier ? previous : undefined,
   });
 };

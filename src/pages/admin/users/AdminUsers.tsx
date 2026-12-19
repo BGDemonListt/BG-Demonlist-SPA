@@ -5,7 +5,8 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useDeleteUser } from '../../../hooks/users/useDeleteUser';
 import { useFetchAdminUsers } from '../../../hooks/users/useFetchAdminUsers';
@@ -123,11 +124,11 @@ export function AdminUsers() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <Skeleton className="h-36 w-full rounded-xl" />
+          <SkeletonLoading><AdminRowsSkeleton section="users" /></SkeletonLoading>
         ) : users.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.users.empty')}</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
             {users.map((u) => (
               <AdminUserRow
                 key={u.id}

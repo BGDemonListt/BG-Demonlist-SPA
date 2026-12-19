@@ -7,7 +7,8 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteDemon } from '../../../hooks/demons/useDeleteDemon';
 import { useFetchDemonByLevelId } from '../../../hooks/demons/useFetchDemonByLevelId';
 import { useFetchDemons } from '../../../hooks/demons/useFetchDemons';
@@ -99,15 +100,11 @@ export function AdminDemons() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[72px] w-full rounded-xl" />
-            ))}
-          </div>
+          <SkeletonLoading><AdminRowsSkeleton section="demons" /></SkeletonLoading>
         ) : demons.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('demonList.emptyTitle')}</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
             {demons.map((demon) => (
               <AdminDemonRow
                 key={demon.id}

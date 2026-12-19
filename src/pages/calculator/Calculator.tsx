@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import QueryError from '../../components/query-error/QueryError';
+import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import CalculatorStatsBar from './components/CalculatorStatsBar';
 import DemonCatalogPanel from './components/DemonCatalogPanel';
 import ProfileSimulatorBar from './components/ProfileSimulatorBar';
@@ -82,11 +84,17 @@ export function Calculator() {
         />
       </div>
 
-      {isPlayersError ? <QueryError onRetry={retryPlayers} /> : !isPlayersLoading && <StandingsPreviewCard
-        standingsWindow={metrics.standingsWindow}
-        nextRankGap={metrics.nextRankGap}
-        projectedRank={metrics.projectedRank}
-      />}
+      {isPlayersError ? <QueryError onRetry={retryPlayers} /> : isPlayersLoading ? (
+        <SkeletonLoading><Skeleton className="h-[260px] rounded-2xl" /></SkeletonLoading>
+      ) : (
+        <div className="bgdl-skeleton-reveal">
+          <StandingsPreviewCard
+            standingsWindow={metrics.standingsWindow}
+            nextRankGap={metrics.nextRankGap}
+            projectedRank={metrics.projectedRank}
+          />
+        </div>
+      )}
     </div>
   );
 }

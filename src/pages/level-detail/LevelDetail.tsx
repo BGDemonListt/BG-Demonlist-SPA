@@ -4,11 +4,12 @@ import { Link, useParams } from 'react-router';
 import { getButtonClasses } from '../../components/button/buttonStyles';
 import Card from '../../components/card/Card';
 import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard';
-import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import { useFetchDemonByLevelId } from '../../hooks/demons/useFetchDemonByLevelId';
 import LevelRecords from './components/LevelRecords';
 import { RoutePage } from '../../types';
 import { demonDetailsToSummary } from '../../utils';
+import { LevelDetailSkeleton } from '../PageSkeletons';
 
 export function LevelDetail() {
   const { t } = useTranslation();
@@ -19,17 +20,7 @@ export function LevelDetail() {
     useFetchDemonByLevelId(numericLevelId);
 
   if (isLoading) {
-    return (
-      <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-5">
-        <Skeleton className="h-[160px] w-full rounded-2xl" />
-        <Skeleton className="h-[118px] w-full rounded-2xl" />
-        <div className="grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-5">
-          <Skeleton className="h-[278px] w-full rounded-2xl" />
-          <Skeleton className="h-[278px] w-full rounded-2xl" />
-        </div>
-        <Skeleton className="h-[220px] w-full rounded-2xl" />
-      </div>
-    );
+    return <SkeletonLoading><LevelDetailSkeleton /></SkeletonLoading>;
   }
 
   if (isError || !demon) {
@@ -58,7 +49,7 @@ export function LevelDetail() {
   }
 
   return (
-    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-5 sm:gap-6">
+    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-5 sm:gap-6 bgdl-skeleton-reveal">
       <DemonBannerCard
         demon={demonDetailsToSummary(demon)}
         disableLink

@@ -7,7 +7,8 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteRecord } from '../../../hooks/records/useDeleteRecord';
 import { useFetchAdminRecords } from '../../../hooks/records/useFetchAdminRecords';
 import { useUpdateRecord } from '../../../hooks/records/useUpdateRecord';
@@ -101,15 +102,11 @@ export function AdminRecords() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[88px] w-full rounded-xl" />
-            ))}
-          </div>
+          <SkeletonLoading><AdminRowsSkeleton section="records" /></SkeletonLoading>
         ) : records.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.records.empty')}</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
             {records.map((rec) => (
               <AdminRecordRow
                 key={rec.id}
