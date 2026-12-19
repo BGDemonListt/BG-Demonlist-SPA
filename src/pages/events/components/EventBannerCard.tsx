@@ -34,10 +34,8 @@ export function EventBannerCard({
     ? event.descriptionBg || event.descriptionEn
     : event.descriptionEn || event.descriptionBg;
   const targetLevelId = demon?.levelId ?? event.demonLevelId;
-  const { bannerSrc, handleBannerError } = useEventBannerImage(
-    event,
-    targetLevelId,
-  );
+  const { bannerSrc, handleBannerError, handleBannerLoad } =
+    useEventBannerImage(event, targetLevelId);
   const badgeSrc = resolveApiFileUrl(event.badgeImage);
 
   return (
@@ -47,6 +45,7 @@ export function EventBannerCard({
           src={bannerSrc}
           alt={title}
           loading="lazy"
+          onLoad={handleBannerLoad}
           onError={handleBannerError}
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
