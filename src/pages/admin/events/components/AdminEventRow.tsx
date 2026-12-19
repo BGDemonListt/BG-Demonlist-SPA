@@ -63,7 +63,10 @@ export function AdminEventRow({
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-gray">
           <span className="inline-flex items-center gap-1.5">
             <Calendar size={13} className="text-red shrink-0" />
-            {formatEventDate(event.startedAt, locale)} → {formatEventDate(event.endsAt, locale)}
+            {formatEventDate(event.startedAt, locale)} →{' '}
+            {event.endsAt
+              ? formatEventDate(event.endsAt, locale)
+              : t('events.status.ongoing')}
           </span>
           {demon && (
             <span className="inline-flex items-center gap-1 text-white/90">

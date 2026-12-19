@@ -1,18 +1,20 @@
 import { Award, UserMinus } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import BadgeIcon from '../../../../components/badge-icon/BadgeIcon';
 import Button from '../../../../components/button/Button';
-import { SelectInput } from '../../../../components/form-inputs';
+import {
+  createRankedSortCriteria,
+  SelectInput,
+} from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
-import SearchInput from '../../../../components/search-input/SearchInput';
 import { useAwardBadge } from '../../../../hooks/badges/useAwardBadge';
 import { useRevokeBadge } from '../../../../hooks/badges/useRevokeBadge';
 import { useFetchPlayerDetails } from '../../../../hooks/players/useFetchPlayerDetails';
 import { useFetchPlayerLookup } from '../../../../hooks/players/useFetchPlayerLookup';
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
-import type { IBadge } from '../../../../types';
+import type { IBadge, IPlayerLookup } from '../../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
 
 interface BadgePlayersModalProps {
@@ -27,13 +29,34 @@ export function BadgePlayersModal({ badge, onClose }: BadgePlayersModalProps) {
   const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedPlayerId, setSelectedPlayerId] = useState('');
 
-  const { data: playersPage } = useFetchPlayerLookup(
+  const { data: playersPage, isFetching } = useFetchPlayerLookup(
     { name: debouncedSearch, page: 1, size: 50 },
     Boolean(badge),
   );
   const { data: playerDetails } = useFetchPlayerDetails(selectedPlayerId || undefined);
   const awardBadge = useAwardBadge();
   const revokeBadge = useRevokeBadge();
+
+  const sortCriteria = useMemo(
+    () =>
+      createRankedSortCriteria<IPlayerLookup>(
+        t,
+        (meta) => meta?.position,
+        (opt) => opt.meta?.name ?? opt.label,
+      ),
+    [t],
+  );
+
+  const playerOptions = useMemo(
+    () =>
+      (playersPage?.content ?? []).map((p) => ({
+        value: p.id,
+        label: `${p.name}${p.position ? ` (#${p.position})` : ''}`,
+        searchText: p.name,
+        meta: p,
+      })),
+    [playersPage],
+  );
 
   if (!badge) return null;
 
@@ -69,23 +92,17 @@ export function BadgePlayersModal({ badge, onClose }: BadgePlayersModalProps) {
           </div>
         </div>
 
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          onClear={() => setSearch('')}
-          placeholder={t('leaderboard.searchPlaceholder')}
-          clearAriaLabel={t('leaderboard.clearSearch')}
-        />
-
-        <SelectInput
+        <SelectInput<IPlayerLookup>
           label={t('admin.records.playerLabel')}
           placeholder={t('admin.records.selectPlayer')}
           value={selectedPlayerId}
-          onChange={(e) => setSelectedPlayerId(e.target.value)}
-          options={(playersPage?.content ?? []).map((p) => ({
-            value: p.id,
-            label: `${p.name}${p.position ? ` (#${p.position})` : ''}`,
-          }))}
+          onValueChange={setSelectedPlayerId}
+          onSearchChange={setSearch}
+          serverFiltered
+          isLoading={isFetching}
+          isClearable
+          sortCriteria={sortCriteria}
+          options={playerOptions}
         />
 
         {selectedPlayerId && playerDetails && (

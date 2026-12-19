@@ -47,8 +47,10 @@ export async function mockCreateEvent(req: IEventRequest): Promise<ICommunityEve
     descriptionEn: req.descriptionEn ?? null,
     demonId: req.demonId ?? null,
     badgeId: req.badgeId ?? null,
+    bannerImage: req.bannerImage ?? undefined,
+    badgeImage: req.badgeImage ?? undefined,
     startedAt: req.startedAt,
-    endsAt: req.endsAt,
+    endsAt: req.endsAt ?? null,
     active: req.active,
   };
   MOCK_EVENTS.unshift(created);
@@ -70,8 +72,10 @@ export async function mockUpdateEvent(
     descriptionEn: req.descriptionEn ?? null,
     demonId: req.demonId ?? null,
     badgeId: req.badgeId ?? null,
+    bannerImage: req.bannerImage ?? undefined,
+    badgeImage: req.badgeImage ?? undefined,
     startedAt: req.startedAt,
-    endsAt: req.endsAt,
+    endsAt: req.endsAt ?? null,
     active: req.active,
   };
   MOCK_EVENTS[index] = updated;

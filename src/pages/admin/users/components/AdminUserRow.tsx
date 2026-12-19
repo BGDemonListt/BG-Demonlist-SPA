@@ -1,4 +1,4 @@
-import { Link2, RotateCcw, Shield, Trash2, UserCheck, UserX } from 'lucide-react';
+import { Link2, RotateCcw, Shield, Trash2, Unlink, UserCheck, UserX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Button from '../../../../components/button/Button';
@@ -16,6 +16,7 @@ interface AdminUserRowProps {
   onToggleRole: () => void;
   onToggleEnabled: () => void;
   onAssignPlayer: () => void;
+  onUnlinkPlayer: () => void;
   onDelete: () => void;
 }
 
@@ -26,6 +27,7 @@ export function AdminUserRow({
   onToggleRole,
   onToggleEnabled,
   onAssignPlayer,
+  onUnlinkPlayer,
   onDelete,
 }: AdminUserRowProps) {
   const { t } = useTranslation();
@@ -119,6 +121,19 @@ export function AdminUserRow({
         >
           {t('admin.users.assignButton')}
         </Button>
+
+        {user.playerId && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy || isDeleted}
+            leftIcon={<Unlink size={14} />}
+            onClick={onUnlinkPlayer}
+          >
+            {t('admin.users.unlinkButton')}
+          </Button>
+        )}
 
         <Button
           type="button"

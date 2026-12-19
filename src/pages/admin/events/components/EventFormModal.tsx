@@ -1,8 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useMemo } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
-import { Checkbox, SelectInput, TextArea, TextInput } from '../../../../components/form-inputs';
+import {
+  Checkbox,
+  createAlphaSortCriteria,
+  createRankedSortCriteria,
+  SelectInput,
+  TextArea,
+  TextInput,
+} from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
 import { useCreateEvent } from '../../../../hooks/events/useCreateEvent';
 import { useUpdateEvent } from '../../../../hooks/events/useUpdateEvent';
@@ -42,11 +50,7 @@ export function EventFormModal({
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AdminEventFormValues>({
+  const { register, control, handleSubmit, formState: { errors } } = useForm<AdminEventFormValues>({
     resolver: zodResolver(createAdminEventSchema(t)),
     defaultValues: {
       titleBg: editingEvent?.titleBg ?? '',
@@ -55,11 +59,21 @@ export function EventFormModal({
       descriptionEn: editingEvent?.descriptionEn ?? '',
       demonId: editingEvent?.demonId ?? '',
       badgeId: editingEvent?.badgeId ?? '',
+      bannerImage: editingEvent?.bannerImage ?? '',
+      badgeImage: editingEvent?.badgeImage ?? '',
       startedAt: toDateTimeLocal(editingEvent?.startedAt, 0),
-      endsAt: toDateTimeLocal(editingEvent?.endsAt, 30),
+      endsAt: editingEvent ? (editingEvent.endsAt ? toDateTimeLocal(editingEvent.endsAt) : '') : toDateTimeLocal(null, 30),
+      ongoing: Boolean(editingEvent && !editingEvent.endsAt),
       active: editingEvent?.active ?? true,
     },
   });
+
+  const isOngoing = useWatch({ control, name: 'ongoing' });
+  const demonSort = useMemo(
+    () => createRankedSortCriteria<IDemonOption>(t, (m) => m?.position, (o) => o.meta?.name ?? o.label),
+    [t],
+  );
+  const badgeSort = useMemo(() => createAlphaSortCriteria(t), [t]);
 
   const onSubmit = async (values: AdminEventFormValues) => {
     const payload = {
@@ -69,8 +83,10 @@ export function EventFormModal({
       descriptionEn: values.descriptionEn || null,
       demonId: values.demonId || null,
       badgeId: values.badgeId || null,
+      bannerImage: values.bannerImage || null,
+      badgeImage: values.badgeImage || null,
       startedAt: toBackendLocalDateTime(values.startedAt),
-      endsAt: toBackendLocalDateTime(values.endsAt),
+      endsAt: values.ongoing || !values.endsAt ? null : toBackendLocalDateTime(values.endsAt),
       active: values.active,
     };
     try {
@@ -86,45 +102,63 @@ export function EventFormModal({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={editingEvent ? t('admin.events.editTitle') : t('admin.events.createTitle')}
-      size="xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title={editingEvent ? t('admin.events.editTitle') : t('admin.events.createTitle')} size="xl">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <TextInput label={t('admin.events.titleBgLabel')} error={errors.titleBg?.message} {...register('titleBg')} />
           <TextInput label={t('admin.events.titleEnLabel')} error={errors.titleEn?.message} {...register('titleEn')} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <TextArea rows={3} label={t('admin.events.descriptionBgLabel')} error={errors.descriptionBg?.message} {...register('descriptionBg')} />
-          <TextArea rows={3} label={t('admin.events.descriptionEnLabel')} error={errors.descriptionEn?.message} {...register('descriptionEn')} />
+          <TextArea rows={2} label={t('admin.events.descriptionBgLabel')} error={errors.descriptionBg?.message} {...register('descriptionBg')} />
+          <TextArea rows={2} label={t('admin.events.descriptionEnLabel')} error={errors.descriptionEn?.message} {...register('descriptionEn')} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <SelectInput
-            label={t('admin.events.demonLabel')}
-            placeholder={t('admin.events.noneOption')}
-            options={demons.map((d) => ({ value: d.id, label: `#${d.position} ${d.name}` }))}
-            {...register('demonId')}
+          <Controller
+            name="demonId"
+            control={control}
+            render={({ field }) => (
+              <SelectInput<IDemonOption>
+                label={t('admin.events.demonLabel')}
+                placeholder={t('admin.events.noneOption')}
+                value={field.value}
+                onValueChange={field.onChange}
+                isClearable
+                sortCriteria={demonSort}
+                options={demons.map((d) => ({ value: d.id, label: `#${d.position} ${d.name}`, searchText: `${d.name} ${d.levelId} #${d.position}`, meta: d }))}
+              />
+            )}
           />
-          <SelectInput
-            label={t('admin.events.badgeLabel')}
-            placeholder={t('admin.events.noneOption')}
-            options={badges.map((b) => ({ value: b.id, label: `${b.name} (${b.code})` }))}
-            {...register('badgeId')}
+          <Controller
+            name="badgeId"
+            control={control}
+            render={({ field }) => (
+              <SelectInput
+                label={t('admin.events.badgeLabel')}
+                placeholder={t('admin.events.noneOption')}
+                value={field.value}
+                onValueChange={field.onChange}
+                isClearable
+                sortCriteria={badgeSort}
+                options={badges.map((b) => ({ value: b.id, label: `${b.name} (${b.code})`, searchText: `${b.name} ${b.code}` }))}
+              />
+            )}
           />
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <TextInput label={t('admin.events.bannerImageLabel')} placeholder="/events/event-lucid.png" error={errors.bannerImage?.message} {...register('bannerImage')} />
+          <TextInput label={t('admin.events.badgeImageLabel')} placeholder="/events/badge-extended.png" error={errors.badgeImage?.message} {...register('badgeImage')} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <TextInput type="datetime-local" label={t('admin.events.startedAtLabel')} error={errors.startedAt?.message} {...register('startedAt')} />
-          <TextInput type="datetime-local" label={t('admin.events.endsAtLabel')} error={errors.endsAt?.message} {...register('endsAt')} />
+          <TextInput type="datetime-local" label={t('admin.events.endsAtLabel')} disabled={isOngoing} error={errors.endsAt?.message} {...register('endsAt')} />
         </div>
-        <Checkbox id="eventActive" label={t('admin.events.activeLabel')} {...register('active')} />
+        <div className="flex flex-wrap items-center gap-5">
+          <Checkbox id="eventOngoing" label={t('admin.events.ongoingLabel')} {...register('ongoing')} />
+          <Checkbox id="eventActive" label={t('admin.events.activeLabel')} {...register('active')} />
+        </div>
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>{t('settings.cancel')}</Button>
-          <Button type="submit" variant="primary" size="sm" isLoading={createEvent.isPending || updateEvent.isPending}>
-            {t('settings.save')}
-          </Button>
+          <Button type="submit" variant="primary" size="sm" isLoading={createEvent.isPending || updateEvent.isPending}>{t('settings.save')}</Button>
         </div>
       </form>
     </Modal>

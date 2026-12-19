@@ -1,6 +1,7 @@
 import type { IPublicUser } from '../../../types';
 import DiscordConnectionCard from './DiscordConnectionCard';
 import PlayerClaimCard from './PlayerClaimCard';
+import PlayerLinkCard from './PlayerLinkCard';
 
 interface AccountConnectionsCardProps {
   user: IPublicUser;
@@ -12,8 +13,10 @@ export function AccountConnectionsCard({
   canRequestPlayerClaim,
 }: AccountConnectionsCardProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-4">
       <DiscordConnectionCard user={user} />
+
+      <PlayerLinkCard user={user} />
 
       <PlayerClaimCard
         key={user.id}

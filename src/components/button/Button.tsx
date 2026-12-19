@@ -34,7 +34,7 @@ export function Button({
       {...props}
     >
       {isLoading ? <Spinner size="sm" /> : leftIcon}
-      <span>{children}</span>
+      <span className="inline-flex items-center gap-2">{children}</span>
       {!isLoading && rightIcon}
     </button>
   );

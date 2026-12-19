@@ -1,8 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
-import { SelectInput, TextInput } from '../../../../components/form-inputs';
+import {
+  createAlphaSortCriteria,
+  SelectInput,
+  TextInput,
+} from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
 import { useCreatePlayer } from '../../../../hooks/players/useCreatePlayer';
 import { useFetchRegions } from '../../../../hooks/players/useFetchRegions';
@@ -30,6 +35,7 @@ export function CreatePlayerModal({ isOpen, onClose }: CreatePlayerModalProps) {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -37,6 +43,17 @@ export function CreatePlayerModal({ isOpen, onClose }: CreatePlayerModalProps) {
     resolver: zodResolver(createUnownedPlayerSchema(t)),
     defaultValues: { name: '', region: '' },
   });
+
+  const sortCriteria = useMemo(() => createAlphaSortCriteria(t), [t]);
+  const regionOptions = useMemo(
+    () =>
+      regions.map((r) => ({
+        value: r.code,
+        label: getRegionDisplayName(r, i18n.language),
+        searchText: `${r.name} ${r.nameBg ?? ''} ${r.code}`,
+      })),
+    [regions, i18n.language],
+  );
 
   const onSubmit = async (values: UnownedPlayerFormValues) => {
     try {
@@ -47,19 +64,12 @@ export function CreatePlayerModal({ isOpen, onClose }: CreatePlayerModalProps) {
       reset();
       onClose();
     } catch (error) {
-      if (!wasErrorToasted(error)) {
-        emitToast(extractApiErrorMessage(error), 'error');
-      }
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
     }
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={t('admin.claims.createPlayerTitle')}
-      size="sm"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title={t('admin.claims.createPlayerTitle')} size="sm">
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         <TextInput
           label={t('auth.fields.username')}
@@ -68,26 +78,27 @@ export function CreatePlayerModal({ isOpen, onClose }: CreatePlayerModalProps) {
           {...register('name')}
         />
 
-        <SelectInput
-          label={t('leaderboard.selectRegion')}
-          placeholder={t('settings.regionUnset')}
-          options={regions.map((r) => ({
-            value: r.code,
-            label: getRegionDisplayName(r, i18n.language),
-          }))}
-          {...register('region')}
+        <Controller
+          name="region"
+          control={control}
+          render={({ field }) => (
+            <SelectInput
+              label={t('leaderboard.selectRegion')}
+              placeholder={t('settings.regionUnset')}
+              value={field.value}
+              onValueChange={field.onChange}
+              isClearable
+              sortCriteria={sortCriteria}
+              options={regionOptions}
+            />
+          )}
         />
 
         <div className="flex justify-end gap-3 pt-2">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             {t('settings.cancel')}
           </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            size="sm"
-            isLoading={createPlayer.isPending}
-          >
+          <Button type="submit" variant="primary" size="sm" isLoading={createPlayer.isPending}>
             {t('admin.claims.createPlayerButton')}
           </Button>
         </div>
