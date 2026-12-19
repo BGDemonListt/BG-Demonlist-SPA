@@ -27,8 +27,10 @@ export interface IEventRequest {
   descriptionEn?: string | null;
   demonId?: string | null;
   badgeId?: string | null;
+  bannerImage?: string | null;
+  badgeImage?: string | null;
   startedAt: string;
-  endsAt: string;
+  endsAt?: string | null;
   active: boolean;
 }
 

@@ -35,11 +35,13 @@ export function EventCarouselControls({
   const count = events.length;
 
   return (
-    <div className="relative z-10 flex flex-col gap-3 pt-4">
-      <div className="flex items-end justify-between gap-4">
-        <p className="text-xs sm:text-sm text-white/90 font-light">{timeLabel}</p>
+    <div className="relative z-10 flex flex-col gap-3 pt-4 shrink-0">
+      <div className="h-12 sm:h-14 flex items-end justify-between gap-4">
+        <p className="text-xs sm:text-sm text-white/90 font-light truncate">
+          {timeLabel}
+        </p>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0 h-full">
           {count > 1 && (
             <div className="flex items-center gap-1.5">
               <button
@@ -61,17 +63,19 @@ export function EventCarouselControls({
             </div>
           )}
 
-          {badgeImage ? (
-            <img
-              src={badgeImage}
-              alt={badgeLabel}
-              className="w-12 h-12 sm:w-14 sm:h-14 object-contain drop-shadow-lg shrink-0"
-            />
-          ) : badge ? (
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-content-box/90 border border-box-outline flex items-center justify-center shadow-lg shrink-0">
-              <BadgeIcon badge={badge} size={28} />
-            </div>
-          ) : null}
+          <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 flex items-center justify-center">
+            {badgeImage ? (
+              <img
+                src={badgeImage}
+                alt={badgeLabel}
+                className="w-full h-full object-contain drop-shadow-lg"
+              />
+            ) : badge ? (
+              <div className="w-full h-full rounded-xl bg-content-box/90 border border-box-outline flex items-center justify-center shadow-lg">
+                <BadgeIcon badge={badge} size={28} />
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
 
