@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import BadgeIcon from '../../../components/badge-icon/BadgeIcon';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
+import { useEventBannerImage } from '../../../hooks/events/useEventBannerImage';
 import {
   buildLevelDetailRoute,
   Locale,
@@ -9,7 +10,7 @@ import {
   type ICommunityEvent,
   type IDemonOption,
 } from '../../../types';
-import { formatEventTimeLabel } from '../../../utils';
+import { formatEventTimeLabel, resolveApiFileUrl } from '../../../utils';
 import { useEventStatus } from '../hooks/useEventStatus';
 
 interface EventBannerCardProps {
@@ -33,14 +34,20 @@ export function EventBannerCard({
     ? event.descriptionBg || event.descriptionEn
     : event.descriptionEn || event.descriptionBg;
   const targetLevelId = demon?.levelId ?? event.demonLevelId;
+  const { bannerSrc, handleBannerError } = useEventBannerImage(
+    event,
+    targetLevelId,
+  );
+  const badgeSrc = resolveApiFileUrl(event.badgeImage);
 
   return (
     <article className="relative overflow-hidden rounded-2xl border-2 border-box-outline hover:border-red/60 bg-box min-h-[210px] flex flex-col md:flex-row md:items-center justify-between gap-6 px-6 sm:px-10 py-7 transition-colors">
-      {event.bannerImage && (
+      {bannerSrc && (
         <img
-          src={event.bannerImage}
+          src={bannerSrc}
           alt={title}
           loading="lazy"
+          onError={handleBannerError}
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
       )}
@@ -77,9 +84,9 @@ export function EventBannerCard({
       </div>
 
       <div className="relative z-10 flex flex-row md:flex-col items-center md:items-end justify-between md:justify-center gap-3 shrink-0">
-        {event.badgeImage ? (
+        {badgeSrc ? (
           <img
-            src={event.badgeImage}
+            src={badgeSrc}
             alt={event.badgeLabel ?? badge?.name ?? title}
             loading="lazy"
             className="w-20 h-20 sm:w-28 sm:h-28 object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.65)]"

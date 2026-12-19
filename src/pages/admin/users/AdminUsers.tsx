@@ -9,6 +9,7 @@ import Skeleton from '../../../components/skeleton/Skeleton';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useDeleteUser } from '../../../hooks/users/useDeleteUser';
 import { useFetchAdminUsers } from '../../../hooks/users/useFetchAdminUsers';
+import { useUnlinkPlayerFromUser } from '../../../hooks/users/useUnlinkPlayerFromUser';
 import { useUpdateAdminUser } from '../../../hooks/users/useUpdateAdminUser';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../hooks/useToastNotification';
@@ -30,6 +31,7 @@ export function AdminUsers() {
   const debouncedSearch = useDebouncedValue(search, 250);
   const [page, setPage] = useState(1);
   const [assigningUser, setAssigningUser] = useState<IAdminUser | null>(null);
+  const [unlinkingUser, setUnlinkingUser] = useState<IAdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState<IAdminUser | null>(null);
 
   const { data, isLoading, isError, refetch } = useFetchAdminUsers({
@@ -40,6 +42,17 @@ export function AdminUsers() {
   });
   const updateUser = useUpdateAdminUser();
   const deleteUser = useDeleteUser();
+  const unlinkPlayer = useUnlinkPlayerFromUser();
+
+  const handleConfirmUnlink = async () => {
+    if (!unlinkingUser) return;
+    try {
+      await unlinkPlayer.mutateAsync(unlinkingUser.id);
+      setUnlinkingUser(null);
+    } catch (error) {
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
+    }
+  };
 
   const handleUpdate = async (updated: IAdminUser) => {
     try {
@@ -60,7 +73,8 @@ export function AdminUsers() {
   };
 
   const users = data?.content ?? [];
-  const isBusy = updateUser.isPending || deleteUser.isPending;
+  const isBusy =
+    updateUser.isPending || deleteUser.isPending || unlinkPlayer.isPending;
 
   return (
     <div className="flex flex-col gap-5">
@@ -128,6 +142,7 @@ export function AdminUsers() {
                 }
                 onToggleEnabled={() => void handleUpdate({ ...u, enabled: !u.enabled })}
                 onAssignPlayer={() => setAssigningUser(u)}
+                onUnlinkPlayer={() => setUnlinkingUser(u)}
                 onDelete={() => setDeletingUser(u)}
               />
             ))}
@@ -137,6 +152,17 @@ export function AdminUsers() {
       </Card>
 
       <AssignPlayerModal user={assigningUser} onClose={() => setAssigningUser(null)} />
+      <ConfirmModal
+        isOpen={Boolean(unlinkingUser)}
+        title={t('admin.users.unlinkTitle')}
+        description={t('admin.users.unlinkDescription', {
+          name: unlinkingUser?.name ?? '',
+        })}
+        confirmLabel={t('admin.users.unlinkButton')}
+        isLoading={unlinkPlayer.isPending}
+        onClose={() => setUnlinkingUser(null)}
+        onConfirm={() => void handleConfirmUnlink()}
+      />
       <ConfirmModal
         isOpen={Boolean(deletingUser)}
         title={

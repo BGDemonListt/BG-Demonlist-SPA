@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../../components/button/Button';
-import { SelectInput } from '../../../../components/form-inputs';
+import {
+  createRankedSortCriteria,
+  SelectInput,
+} from '../../../../components/form-inputs';
 import Modal from '../../../../components/modal/Modal';
-import SearchInput from '../../../../components/search-input/SearchInput';
 import { useFetchPlayerLookup } from '../../../../hooks/players/useFetchPlayerLookup';
 import { useAssignPlayerToUser } from '../../../../hooks/users/useAssignPlayerToUser';
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../../hooks/useToastNotification';
-import type { IAdminUser } from '../../../../types';
+import type { IAdminUser, IPlayerLookup } from '../../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../../utils';
 
 interface AssignPlayerModalProps {
@@ -22,11 +24,32 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedPlayerId, setSelectedPlayerId] = useState('');
-  const { data: playersPage } = useFetchPlayerLookup(
+  const { data: playersPage, isFetching } = useFetchPlayerLookup(
     { name: debouncedSearch, unownedOnly: true, page: 1, size: 50 },
     Boolean(user),
   );
   const assignPlayer = useAssignPlayerToUser();
+
+  const sortCriteria = useMemo(
+    () =>
+      createRankedSortCriteria<IPlayerLookup>(
+        t,
+        (meta) => meta?.position,
+        (opt) => opt.meta?.name ?? opt.label,
+      ),
+    [t],
+  );
+
+  const playerOptions = useMemo(
+    () =>
+      (playersPage?.content ?? []).map((p) => ({
+        value: p.id,
+        label: `${p.name}${p.position ? ` (#${p.position})` : ''}`,
+        searchText: p.name,
+        meta: p,
+      })),
+    [playersPage],
+  );
 
   const handleAssign = async () => {
     if (!user || !selectedPlayerId) return;
@@ -53,23 +76,17 @@ export function AssignPlayerModal({ user, onClose }: AssignPlayerModalProps) {
       size="sm"
     >
       <div className="flex flex-col gap-4">
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          onClear={() => setSearch('')}
-          placeholder={t('leaderboard.searchPlaceholder')}
-          clearAriaLabel={t('leaderboard.clearSearch')}
-        />
-
-        <SelectInput
+        <SelectInput<IPlayerLookup>
           label={t('admin.records.playerLabel')}
           placeholder={t('admin.records.selectPlayer')}
           value={selectedPlayerId}
-          onChange={(e) => setSelectedPlayerId(e.target.value)}
-          options={(playersPage?.content ?? []).map((p) => ({
-            value: p.id,
-            label: `${p.name}${p.position ? ` (#${p.position})` : ''}`,
-          }))}
+          onValueChange={setSelectedPlayerId}
+          onSearchChange={setSearch}
+          serverFiltered
+          isLoading={isFetching}
+          isClearable
+          sortCriteria={sortCriteria}
+          options={playerOptions}
         />
 
         <div className="flex justify-end gap-3 pt-1">
