@@ -7,7 +7,8 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useFetchBadges } from '../../../hooks/badges/useFetchBadges';
 import { useFetchDemonOptions } from '../../../hooks/demons/useFetchDemonOptions';
 import { useDeleteEvent } from '../../../hooks/events/useDeleteEvent';
@@ -87,15 +88,11 @@ export function AdminEvents() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <div className="flex flex-col gap-3">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[88px] w-full rounded-xl" />
-            ))}
-          </div>
+          <SkeletonLoading><AdminRowsSkeleton section="events" /></SkeletonLoading>
         ) : events.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.events.empty')}</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
             {events.map((event) => (
               <AdminEventRow
                 key={event.id}

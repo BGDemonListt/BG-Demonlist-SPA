@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Card from '../../../components/card/Card';
 import Checkbox from '../../../components/form-inputs/Checkbox';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonRows from '../../../components/skeleton/SkeletonRows';
 import type { IDemonSummary } from '../../../types';
 import type { TierFilter } from '../types/calculator.types';
 import { getDemonTier } from '../utils/demonTiers';
@@ -81,11 +82,7 @@ export function DemonCatalogPanel({
       </div>
 
       {isLoading ? (
-        <div className="flex flex-col gap-2.5">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-[60px] w-full rounded-xl" />
-          ))}
-        </div>
+        <SkeletonLoading><SkeletonRows count={6} className="flex flex-col gap-2.5" rowClassName="h-[60px]" /></SkeletonLoading>
       ) : isError ? (
         <div className="flex-1 min-h-[240px] rounded-xl bg-content-box border border-box-outline px-6 py-10 flex items-center justify-center text-center">
           <p className="text-sm text-status-rejected-text">
@@ -102,7 +99,7 @@ export function DemonCatalogPanel({
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+        <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1 bgdl-skeleton-reveal">
           {filteredDemons.map((demon) => {
             const isAdded = simulatedIds.has(demon.id);
             return (

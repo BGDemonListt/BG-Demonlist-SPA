@@ -5,7 +5,8 @@ import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
 import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import QueryError from '../../../components/query-error/QueryError';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteBadge } from '../../../hooks/badges/useDeleteBadge';
 import { useFetchBadges } from '../../../hooks/badges/useFetchBadges';
 import { useToastNotification } from '../../../hooks/useToastNotification';
@@ -60,15 +61,11 @@ export function AdminBadges() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[88px] w-full rounded-xl" />
-            ))}
-          </div>
+          <SkeletonLoading><AdminRowsSkeleton section="badges" /></SkeletonLoading>
         ) : badges.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.badges.empty')}</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bgdl-skeleton-reveal">
             {badges.map((badge) => (
               <AdminBadgeCard
                 key={badge.id}

@@ -28,7 +28,6 @@ export const ProfileSettings = lazy(
 );
 export const SubmitRecord = lazy(() => import('./submit-record/SubmitRecord'));
 
-export const AdminLayout = lazy(() => import('./admin/AdminLayout'));
 export const AdminRecords = lazy(() => import('./admin/records/AdminRecords'));
 export const AdminDemons = lazy(() => import('./admin/demons/AdminDemons'));
 export const AdminTags = lazy(() => import('./admin/tags/AdminTags'));

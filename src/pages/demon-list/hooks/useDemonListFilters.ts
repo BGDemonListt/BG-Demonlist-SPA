@@ -45,7 +45,7 @@ export function useDemonListFilters() {
       next.set('tier', tier);
       next.delete('page');
       return next;
-    });
+    }, { preventScrollReset: true });
   };
 
   const handleToggleTag = (tagId: string) => {

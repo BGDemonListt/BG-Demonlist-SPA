@@ -106,7 +106,7 @@ export function RouletteWheel({
   }, [spinId, isSpinning, wheelStrip.length, startOffsetPx, targetOffsetPx]);
 
   return (
-    <div className="relative w-full max-w-full min-w-0 h-[116px] rounded-2xl bg-box border-2 border-box-outline overflow-hidden">
+    <div className="relative w-full max-w-full min-w-0 h-[116px] rounded-2xl bg-box border-2 border-box-outline overflow-hidden bgdl-skeleton-reveal">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[11px] border-r-[11px] border-t-[14px] border-l-transparent border-r-transparent border-t-red"

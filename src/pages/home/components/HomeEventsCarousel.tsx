@@ -5,6 +5,7 @@ import { getButtonClasses } from '../../../components/button/buttonStyles';
 import QueryError from '../../../components/query-error/QueryError';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
 import { useEventBannerImage } from '../../../hooks/events/useEventBannerImage';
 import {
   buildLevelDetailRoute,
@@ -91,14 +92,14 @@ export function HomeEventsCarousel({
       {isError ? (
         <QueryError onRetry={onRetry} />
       ) : isLoading ? (
-        <Skeleton className="h-[460px] sm:h-[480px] w-full rounded-2xl" />
+        <SkeletonLoading><Skeleton className="h-[460px] sm:h-[480px] w-full rounded-2xl" /></SkeletonLoading>
       ) : !activeEvent ? (
         <p className="text-text-gray text-center py-8">{t('events.empty')}</p>
       ) : (
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box h-[460px] sm:h-[480px] flex flex-col justify-between p-6 sm:p-10"
+          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box h-[460px] sm:h-[480px] flex flex-col justify-between p-6 sm:p-10 bgdl-skeleton-reveal"
         >
           {activeBannerSrc && (
             <img
