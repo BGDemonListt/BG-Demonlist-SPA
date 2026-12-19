@@ -34,22 +34,39 @@ export function UserMenuDropdown({
   onLogout,
 }: UserMenuDropdownProps) {
   const { t } = useTranslation();
+  const profileRoute = user.playerId ? buildPlayerProfileRoute(user.playerId) : null;
+  const accountClassName = cn(
+    'text-sm font-semibold leading-5 whitespace-nowrap transition-colors',
+    isActive || isOpen ? 'text-red' : 'text-white hover:text-red',
+  );
 
   return (
     <div className="relative flex items-center">
+      {profileRoute && (
+        <Link
+          to={profileRoute}
+          onClick={onCloseAll}
+          className={cn(accountClassName, 'max-w-[140px] truncate')}
+        >
+          {user.name}
+        </Link>
+      )}
       <button
         type="button"
         aria-expanded={isOpen}
         aria-haspopup="menu"
+        aria-label={profileRoute ? t(isOpen ? 'common.closeMenu' : 'common.openMenu') : undefined}
         onClick={onToggle}
         className={cn(
-          'flex items-center gap-1.5 text-sm font-semibold leading-5 whitespace-nowrap transition-colors cursor-pointer',
-          isActive || isOpen ? 'text-red' : 'text-white hover:text-red',
+          accountClassName,
+          'flex items-center cursor-pointer',
+          profileRoute ? 'rounded-md p-1' : 'gap-1.5',
         )}
       >
-        <span className="max-w-[140px] truncate">{user.name}</span>
+        {!profileRoute && <span className="max-w-[140px] truncate">{user.name}</span>}
         <ChevronDown
           size={15}
+          aria-hidden="true"
           className={cn(
             'transition-transform duration-200',
             isOpen && 'rotate-180',
@@ -62,10 +79,10 @@ export function UserMenuDropdown({
           role="menu"
           className="absolute top-full right-0 mt-4 w-52 rounded-xl bg-box border-2 border-box-outline shadow-2xl py-2 flex flex-col z-50"
         >
-          {user.playerId && (
+          {profileRoute && (
             <Link
               role="menuitem"
-              to={buildPlayerProfileRoute(user.playerId)}
+              to={profileRoute}
               onClick={onCloseAll}
               className="px-4 py-2.5 text-sm font-semibold text-white hover:text-red hover:bg-highlight-box flex items-center gap-2.5 transition-colors"
             >

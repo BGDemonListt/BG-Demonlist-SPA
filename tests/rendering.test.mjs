@@ -9,6 +9,8 @@ import en from '../src/locales/en/translation.json';
 import bg from '../src/locales/bg/translation.json';
 import { createChangePasswordSchema, createSubmitRecordSchema } from '../src/validations/index.ts';
 import { formatGdGameVersion, resolveApiFileUrl } from '../src/utils/format.ts';
+import MobileAuthSection from '../src/components/header/MobileAuthSection.tsx';
+import UserMenuDropdown from '../src/components/header/UserMenuDropdown.tsx';
 import LevelStatsBar from '../src/pages/level-detail/components/LevelStatsBar.tsx';
 import LevelVictorsTable from '../src/pages/level-detail/components/LevelVictorsTable.tsx';
 import VictorRow from '../src/pages/level-detail/components/VictorRow.tsx';
@@ -24,6 +26,25 @@ const render = (component, props) => renderToStaticMarkup(createElement(I18nextP
   createElement(MemoryRouter, null, createElement(component, props))));
 const holder = { id: 'holder', name: 'First Victor', points: 10, position: 1, region: null, badges: [] };
 const demon = { id: 'demon', levelId: 12345, position: 2, points: 321.5 };
+
+test('mobile and desktop account names link to the linked player profile', () => {
+  const user = { name: 'ExamplePlayer', playerId: 'player-1' };
+  const mobile = render(MobileAuthSection, { user, isAuthenticated: true });
+  const desktop = render(UserMenuDropdown, { user, isOpen: false });
+  assert.match(mobile, /href="\/players\/player-1"[^>]*>.*>ExamplePlayer<\/span><\/a>/);
+  assert.match(desktop, /href="\/players\/player-1"[^>]*>ExamplePlayer<\/a>/);
+  assert.match(desktop, /aria-haspopup="menu" aria-label="Open menu"/);
+});
+
+test('accounts without a linked player have no account profile link', () => {
+  const user = { name: 'ExamplePlayer', playerId: null };
+  const mobile = render(MobileAuthSection, { user, isAuthenticated: true });
+  const desktop = render(UserMenuDropdown, { user, isOpen: true });
+  assert.match(mobile, />ExamplePlayer</);
+  assert.match(desktop, />ExamplePlayer</);
+  assert.doesNotMatch(mobile, /href="\/players\//);
+  assert.doesNotMatch(desktop, /href="\/players\//);
+});
 
 test('victor stats use envelope totals and First Victor independently of visible rows', () => {
   const html = render(LevelStatsBar, { demon, totalVictors: 45, firstVictor: holder });
