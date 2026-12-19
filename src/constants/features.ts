@@ -4,6 +4,7 @@ export const FEATURE_FLAGS = {
    * instead of hitting BG-Demonlist-API over HTTP.
    */
   USE_MOCK_API: import.meta.env.VITE_USE_MOCK_API === 'true',
+  MAINTENANCE_MODE: import.meta.env.VITE_MAINTENANCE_MODE === 'true',
   ENABLE_EVENTS_PAGE: true,
   ENABLE_ROULETTE_PAGE: true,
   ENABLE_BADGES_SECTION: true,

@@ -4,7 +4,20 @@ on:
   push:
     branches:
       - prod
+  schedule:
+    # Poll every 15 minutes so GitHub Variable/Secret edits automatically trigger a redeploy.
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      maintenance_mode:
+        description: 'Optional override for VITE_MAINTENANCE_MODE (leave as env to use GitHub variable/secret)'
+        required: false
+        default: 'env'
+        type: choice
+        options:
+          - env
+          - 'true'
+          - 'false'
 
 permissions:
   contents: read
@@ -18,13 +31,63 @@ env:
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
+  check-env:
+    name: Detect Env Variable Changes
+    runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.decide.outputs.should_deploy }}
+      env_hash: ${{ steps.hash.outputs.env_hash }}
+    steps:
+      - name: Compute env fingerprint
+        id: hash
+        env:
+          GH_VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+          GH_VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || secrets.VITE_USE_MOCK_API }}
+          GH_VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL || secrets.VITE_CONTACT_EMAIL }}
+          GH_VITE_DISCORD_INVITE_URL: ${{ vars.VITE_DISCORD_INVITE_URL || secrets.VITE_DISCORD_INVITE_URL }}
+          GH_VITE_MAINTENANCE_MODE: ${{ inputs.maintenance_mode != '' && inputs.maintenance_mode != 'env' && inputs.maintenance_mode || vars.VITE_MAINTENANCE_MODE || secrets.VITE_MAINTENANCE_MODE }}
+        run: |
+          hash="$(printf '%s\0%s\0%s\0%s\0%s' \
+            "$GH_VITE_API_URL" \
+            "$GH_VITE_USE_MOCK_API" \
+            "$GH_VITE_CONTACT_EMAIL" \
+            "$GH_VITE_DISCORD_INVITE_URL" \
+            "$GH_VITE_MAINTENANCE_MODE" | sha256sum | awk '{print $1}')"
+          echo "env_hash=$hash" >> "$GITHUB_OUTPUT"
+
+      - name: Check cached env fingerprint
+        id: cache-check
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .env-hash
+          key: vercel-prod-env-${{ steps.hash.outputs.env_hash }}
+          lookup-only: true
+
+      - name: Decide whether to deploy
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.cache-check.outputs.cache-hit }}" != "true" ]; then
+            echo "Env variables changed since last scheduled check; triggering redeploy."
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No env variable changes detected; skipping deploy."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
     name: Build & Deploy to Vercel (Production)
+    needs: check-env
+    if: needs.check-env.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout prod branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'prod' || github.ref }}
 
       - name: Validate required secrets
         env:
@@ -60,28 +123,44 @@ jobs:
       - name: Build project artifacts
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          GH_VITE_API_URL: ${{ secrets.VITE_API_URL }}
-          GH_VITE_USE_MOCK_API: ${{ secrets.VITE_USE_MOCK_API }}
-          GH_VITE_CONTACT_EMAIL: ${{ secrets.VITE_CONTACT_EMAIL }}
-          GH_VITE_DISCORD_INVITE_URL: ${{ secrets.VITE_DISCORD_INVITE_URL }}
+          GH_VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+          GH_VITE_USE_MOCK_API: ${{ vars.VITE_USE_MOCK_API || secrets.VITE_USE_MOCK_API }}
+          GH_VITE_CONTACT_EMAIL: ${{ vars.VITE_CONTACT_EMAIL || secrets.VITE_CONTACT_EMAIL }}
+          GH_VITE_DISCORD_INVITE_URL: ${{ vars.VITE_DISCORD_INVITE_URL || secrets.VITE_DISCORD_INVITE_URL }}
+          GH_VITE_MAINTENANCE_MODE: ${{ inputs.maintenance_mode != '' && inputs.maintenance_mode != 'env' && inputs.maintenance_mode || vars.VITE_MAINTENANCE_MODE || secrets.VITE_MAINTENANCE_MODE }}
         run: |
           if [ -n "$GH_VITE_API_URL" ]; then export VITE_API_URL="$GH_VITE_API_URL"; fi
           if [ -n "$GH_VITE_USE_MOCK_API" ]; then export VITE_USE_MOCK_API="$GH_VITE_USE_MOCK_API"; fi
           if [ -n "$GH_VITE_CONTACT_EMAIL" ]; then export VITE_CONTACT_EMAIL="$GH_VITE_CONTACT_EMAIL"; fi
           if [ -n "$GH_VITE_DISCORD_INVITE_URL" ]; then export VITE_DISCORD_INVITE_URL="$GH_VITE_DISCORD_INVITE_URL"; fi
+          if [ -n "$GH_VITE_MAINTENANCE_MODE" ]; then export VITE_MAINTENANCE_MODE="$GH_VITE_MAINTENANCE_MODE"; fi
           vercel build --prod --token="$VERCEL_TOKEN"
 
       - name: Deploy project artifacts to Vercel
         id: deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOY_REF: ${{ github.event_name == 'schedule' && 'prod' || github.ref_name }}
         run: |
           output="$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")"
           deployment_url="$(printf '%s\n' "$output" | tail -n 1)"
           echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
           {
             echo "### Vercel Production Deployment"
-            echo "- **Branch:** \`${GITHUB_REF_NAME}\`"
-            echo "- **Commit:** \`${GITHUB_SHA}\`"
+            echo "- **Trigger:** \`${GITHUB_EVENT_NAME}\`"
+            echo "- **Branch:** \`${DEPLOY_REF}\`"
+            echo "- **Commit:** \`$(git rev-parse --short HEAD)\`"
             echo "- **URL:** ${deployment_url}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record deployed env fingerprint
+        if: inputs.maintenance_mode == '' || inputs.maintenance_mode == 'env'
+        run: echo "${{ needs.check-env.outputs.env_hash }}" > .env-hash
+
+      - name: Save env fingerprint cache
+        if: inputs.maintenance_mode == '' || inputs.maintenance_mode == 'env'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .env-hash
+          key: vercel-prod-env-${{ needs.check-env.outputs.env_hash }}
