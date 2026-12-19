@@ -11,7 +11,17 @@
     "homeLink": "BG Demonlist Home",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "languageSwitcher": "Language switcher"
+    "languageSwitcher": "Language switcher",
+    "selectSort": {
+      "label": "Sort:",
+      "default": "Default",
+      "rankAsc": "Rank #1→N",
+      "rankDesc": "Rank #N→1",
+      "pointsDesc": "Points ↓",
+      "nameAsc": "Name A→Z",
+      "nameDesc": "Name Z→A",
+      "noOptions": "No matching options"
+    }
   },
   "nav": {
     "demonList": "Demon List",
@@ -275,7 +285,12 @@
     "noRecordsTitle": "No submitted records yet",
     "noRecordsDescription": "Submit your first completion record and track its review status here.",
     "passwordChanged": "Password changed. Please sign in again.",
-    "claimSearch": "Search player profiles..."
+    "claimSearch": "Search player profiles...",
+    "linkedPlayerTitle": "Linked Player Profile",
+    "linkedPlayerDescription": "Your account is linked to this leaderboard profile. You can unlink it to claim a different profile.",
+    "unlinkPlayer": "Unlink Player",
+    "unlinkPlayerTitle": "Unlink Player Profile",
+    "unlinkPlayerDescription": "Are you sure you want to unlink your player profile from this account? Your leaderboard profile and records will remain intact."
   },
   "submitRecord": {
     "title": "Submit Record",
@@ -581,7 +596,8 @@
       "tagNameMax": "Name can be at most 50 characters.",
       "endAfterStart": "End date must be after start date.",
       "badgeCodePattern": "Code must start with an uppercase letter and use only A-Z, 0-9, and '_' (e.g. HARDEST_LEVEL).",
-      "badgeColorHex": "Color must be a valid hex code (e.g. #f9133e)."
+      "badgeColorHex": "Color must be a valid hex code (e.g. #f9133e).",
+      "imagePathInvalid": "Enter a valid http(s) URL or a relative path starting with '/'."
     },
     "records": {
       "searchPlaceholder": "Search records by player, level, or number...",
@@ -666,6 +682,9 @@
       "disable": "Disable",
       "assignButton": "Assign Player",
       "assignPlayerTitle": "Assign Player to {{name}}",
+      "unlinkButton": "Unlink Player",
+      "unlinkTitle": "Unlink Player",
+      "unlinkDescription": "Are you sure you want to unlink the player profile from user \"{{name}}\"?",
       "playerAssignedToast": "Player assigned successfully!",
       "updatedToast": "User updated successfully!",
       "deletedToast": "User deleted.",
@@ -686,6 +705,9 @@
       "noneOption": "None",
       "startedAtLabel": "Starts At",
       "endsAtLabel": "Ends At",
+      "ongoingLabel": "Ongoing event (no end date)",
+      "bannerImageLabel": "Banner Image URL / Path (optional)",
+      "badgeImageLabel": "Badge Image URL / Path (optional)",
       "activeLabel": "Event is active (visible to players)",
       "empty": "No events found for this filter.",
       "createdToast": "Event created successfully!",

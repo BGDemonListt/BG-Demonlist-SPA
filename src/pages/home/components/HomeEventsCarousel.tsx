@@ -16,6 +16,7 @@ import {
 import {
   formatEventTimeLabel,
   getEventProgressPercent,
+  resolveApiFileUrl,
 } from '../../../utils';
 import EventCarouselControls from './EventCarouselControls';
 
@@ -66,6 +67,8 @@ export function HomeEventsCarousel({
     ? badges.find((b) => b.id === activeEvent.badgeId)
     : undefined;
   const targetLevelId = linkedDemon?.levelId ?? activeEvent?.demonLevelId;
+  const activeBannerSrc = resolveApiFileUrl(activeEvent?.bannerImage);
+  const activeBadgeSrc = resolveApiFileUrl(activeEvent?.badgeImage) ?? undefined;
 
   return (
     <section className="flex flex-col gap-5">
@@ -92,9 +95,9 @@ export function HomeEventsCarousel({
           onMouseLeave={() => setIsPaused(false)}
           className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box min-h-[320px] sm:min-h-[350px] flex flex-col justify-between p-6 sm:p-10"
         >
-          {activeEvent.bannerImage && (
+          {activeBannerSrc && (
             <img
-              src={activeEvent.bannerImage}
+              src={activeBannerSrc}
               alt={isBg ? activeEvent.titleBg : activeEvent.titleEn}
               className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-500"
             />
@@ -133,7 +136,7 @@ export function HomeEventsCarousel({
             isBg={isBg}
             timeLabel={formatEventTimeLabel(activeEvent, nowMs, t)}
             progressPercent={getEventProgressPercent(activeEvent, nowMs)}
-            badgeImage={activeEvent.badgeImage}
+            badgeImage={activeBadgeSrc}
             badge={linkedBadge}
             badgeLabel={activeEvent.badgeLabel ?? linkedBadge?.name ?? ''}
             onPrev={() => setActiveIndex((prev) => (prev - 1 + count) % count)}

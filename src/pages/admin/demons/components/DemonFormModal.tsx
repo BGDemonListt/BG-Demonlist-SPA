@@ -85,7 +85,7 @@ export function DemonFormModal({
           />
         </div>
 
-        <DemonMetadataFields register={register} errors={errors} />
+        <DemonMetadataFields register={register} control={control} errors={errors} />
 
         <Controller
           name="skillsetTagIds"

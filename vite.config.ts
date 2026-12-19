@@ -25,6 +25,11 @@ export default defineConfig({
               test: /[\\/]node_modules[\\/](i18next|react-i18next|i18next-browser-languagedetector)[\\/]/,
               priority: 20,
             },
+            {
+              name: 'vendor-select',
+              test: /[\\/]node_modules[\\/](react-select|@emotion|@floating-ui)[\\/]/,
+              priority: 15,
+            },
           ],
         },
       },

@@ -8,6 +8,11 @@ import {
   type IPlayerLookup,
   type IPlayerSummary,
 } from '../types';
+import {
+  buildAuthResponse,
+  getStoredMockSession,
+  setStoredMockSession,
+} from './auth.store.mock';
 import { mockDelay } from './delay';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
 import { REGION_BY_CODE } from './regions.mock';
@@ -164,6 +169,31 @@ export async function mockAssignPlayerToUser(
   if (!target) throw new Error('User not found.');
   target.playerId = playerId;
   target.updatedAt = new Date().toISOString();
+  const session = getStoredMockSession();
+  if (session?.user.id === userId) {
+    setStoredMockSession(buildAuthResponse(target));
+  }
+}
+
+export async function mockUnlinkPlayerFromUser(userId: string): Promise<void> {
+  await mockDelay(180);
+  const target = MOCK_USERS.find((u) => u.id === userId);
+  if (!target) throw new Error('User not found.');
+  target.playerId = null;
+  target.updatedAt = new Date().toISOString();
+  const session = getStoredMockSession();
+  if (session?.user.id === userId) {
+    setStoredMockSession({
+      ...buildAuthResponse(target),
+      canRequestPlayerClaim: true,
+    });
+  }
+}
+
+export async function mockUnlinkMyPlayer(): Promise<void> {
+  const session = getStoredMockSession();
+  if (!session) throw new Error('Not authenticated.');
+  return mockUnlinkPlayerFromUser(session.user.id);
 }
 
 export async function mockDeleteUser(userId: string): Promise<void> {

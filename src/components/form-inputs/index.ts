@@ -1,8 +1,9 @@
 export { Checkbox, type CheckboxProps } from './Checkbox';
+export { SelectInput, type SelectInputProps } from './SelectInput';
 export {
-  SelectInput,
-  type SelectInputProps,
-  type SelectOption,
-} from './SelectInput';
+  createAlphaSortCriteria,
+  createRankedSortCriteria,
+} from './selectSortPresets';
+export type { SelectOption, SelectSortCriterion } from './selectTypes';
 export { TextArea, type TextAreaProps } from './TextArea';
 export { TextInput, type TextInputProps } from './TextInput';
