@@ -9,7 +9,7 @@ export function extractYouTubeVideoId(url?: string | null): string | null {
 
 export function getYouTubeThumbnailUrl(
   url?: string | null,
-  quality: 'maxresdefault' | 'hqdefault' | 'mqdefault' = 'mqdefault',
+  quality: 'maxresdefault' | 'hqdefault' | 'mqdefault' = 'maxresdefault',
 ): string | null {
   const videoId = extractYouTubeVideoId(url);
   if (!videoId) return null;

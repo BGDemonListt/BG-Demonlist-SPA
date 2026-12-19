@@ -27,11 +27,12 @@ export function useEventBannerImage(
     return null;
   }, [event, explicitBanner, linkedDemon]);
 
-  const { imgSrc: fallbackThumb, handleImageError } =
+  const { imgSrc: fallbackThumb, handleImageError, handleImageLoad } =
     useDemonThumbnail(thumbnailSource);
 
   return {
     bannerSrc: explicitBanner ?? fallbackThumb,
     handleBannerError: explicitBanner ? undefined : handleImageError,
+    handleBannerLoad: explicitBanner ? undefined : handleImageLoad,
   };
 }

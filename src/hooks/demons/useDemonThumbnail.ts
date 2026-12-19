@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type SyntheticEvent } from 'react';
 import { getYouTubeThumbnailUrl } from '../../utils';
 
 export interface DemonThumbnailSource {
@@ -9,8 +9,9 @@ export interface DemonThumbnailSource {
 }
 
 /**
- * Resolves demon banner thumbnails following the API contract:
- * YouTube thumbnail first, then enabled overrideThumbnail on error, then placeholder.
+ * Resolves demon banner thumbnails:
+ * YouTube maxresdefault first, falling back to mqdefault (on HTTP error or
+ * YouTube's 120x90 placeholder image), then enabled overrideThumbnail.
  */
 export function useDemonThumbnail(source: DemonThumbnailSource | null) {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
@@ -23,8 +24,8 @@ export function useDemonThumbnail(source: DemonThumbnailSource | null) {
         : null;
 
     return [
+      getYouTubeThumbnailUrl(source.youtubeUrl, 'maxresdefault'),
       getYouTubeThumbnailUrl(source.youtubeUrl, 'mqdefault'),
-      getYouTubeThumbnailUrl(source.youtubeUrl, 'hqdefault'),
       override,
       source.thumbnailUrl || null,
     ].filter(
@@ -41,5 +42,16 @@ export function useDemonThumbnail(source: DemonThumbnailSource | null) {
     }
   };
 
-  return { imgSrc, handleImageError };
+  const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const img = event.currentTarget;
+    if (
+      imgSrc?.endsWith('/maxresdefault.jpg') &&
+      img.naturalWidth === 120 &&
+      img.naturalHeight === 90
+    ) {
+      handleImageError();
+    }
+  };
+
+  return { imgSrc, handleImageError, handleImageLoad };
 }

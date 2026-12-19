@@ -24,7 +24,7 @@ export function DemonBannerCard({
   titleAs: TitleTag = 'h2',
   className,
 }: DemonBannerCardProps) {
-  const { imgSrc, handleImageError } = useDemonThumbnail(demon);
+  const { imgSrc, handleImageError, handleImageLoad } = useDemonThumbnail(demon);
 
   const content = (
     <div
@@ -40,6 +40,7 @@ export function DemonBannerCard({
           src={imgSrc}
           alt={demon.name}
           loading="lazy"
+          onLoad={handleImageLoad}
           onError={handleImageError}
           className={cn(
             'absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-transform duration-500',
