@@ -16,7 +16,7 @@ function RouletteWheelCard({
   demon: IDemonSummary;
   isWinner: boolean;
 }) {
-  const { imgSrc, handleImageError } = useDemonThumbnail(demon);
+  const { imgSrc, handleImageError, handleImageLoad } = useDemonThumbnail(demon);
 
   return (
     <div
@@ -33,6 +33,7 @@ function RouletteWheelCard({
           src={imgSrc}
           alt=""
           aria-hidden="true"
+          onLoad={handleImageLoad}
           onError={handleImageError}
           className="absolute inset-0 w-full h-full object-cover object-center opacity-55 pointer-events-none"
         />

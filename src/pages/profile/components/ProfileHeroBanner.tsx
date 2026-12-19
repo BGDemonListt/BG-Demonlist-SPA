@@ -16,7 +16,7 @@ export function ProfileHeroBanner({
   isOwnProfile,
 }: ProfileHeroBannerProps) {
   const { t } = useTranslation();
-  const { imgSrc, handleImageError } = useDemonThumbnail(player.hardestDemon);
+  const { imgSrc, handleImageError, handleImageLoad } = useDemonThumbnail(player.hardestDemon);
   const memberSinceYear = player.createdAt
     ? new Date(player.createdAt).getFullYear()
     : player.memberSinceYear;
@@ -27,6 +27,7 @@ export function ProfileHeroBanner({
         <img
           src={imgSrc}
           alt={player.hardestDemon?.name ?? player.name}
+          onLoad={handleImageLoad}
           onError={handleImageError}
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
