@@ -90,14 +90,14 @@ export function HomeEventsCarousel({
       {isError ? (
         <QueryError onRetry={onRetry} />
       ) : isLoading ? (
-        <Skeleton className="h-[320px] sm:h-[350px] w-full rounded-2xl" />
+        <Skeleton className="h-[380px] sm:h-[400px] w-full rounded-2xl" />
       ) : !activeEvent ? (
         <p className="text-text-gray text-center py-8">{t('events.empty')}</p>
       ) : (
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box min-h-[320px] sm:min-h-[350px] flex flex-col justify-between p-6 sm:p-10"
+          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box h-[380px] sm:h-[400px] flex flex-col justify-between p-6 sm:p-10"
         >
           {activeBannerSrc && (
             <img
@@ -112,27 +112,29 @@ export function HomeEventsCarousel({
             className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#14141a]/45 via-[#14141a]/70 to-[#14141a]/95"
           />
 
-          <div className="relative z-10 my-auto py-4 flex flex-col items-center text-center gap-4 max-w-3xl mx-auto">
-            <h3 className="text-white font-semibold text-2xl sm:text-4xl leading-tight">
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-3 sm:gap-4 max-w-3xl mx-auto">
+            <h3 className="text-white font-semibold text-2xl sm:text-4xl leading-tight line-clamp-2">
               {isBg
                 ? activeEvent.titleBg || activeEvent.titleEn
                 : activeEvent.titleEn || activeEvent.titleBg}
             </h3>
             {(activeEvent.descriptionBg || activeEvent.descriptionEn) && (
-              <p className="text-text-gray text-sm sm:text-base max-w-2xl leading-relaxed">
+              <p className="text-text-gray text-sm sm:text-base max-w-2xl leading-relaxed line-clamp-3">
                 {isBg
                   ? activeEvent.descriptionBg || activeEvent.descriptionEn
                   : activeEvent.descriptionEn || activeEvent.descriptionBg}
               </p>
             )}
-            {targetLevelId && (
-              <Link
-                to={buildLevelDetailRoute(targetLevelId)}
-                className={getButtonClasses('primary', 'md', 'mt-1')}
-              >
-                {t('events.viewLevel')}
-              </Link>
-            )}
+            <div className="mt-1 h-[44px] flex items-center justify-center shrink-0">
+              {targetLevelId && (
+                <Link
+                  to={buildLevelDetailRoute(targetLevelId)}
+                  className={getButtonClasses('primary', 'md')}
+                >
+                  {t('events.viewLevel')}
+                </Link>
+              )}
+            </div>
           </div>
 
           <EventCarouselControls
