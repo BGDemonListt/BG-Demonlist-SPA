@@ -7,6 +7,7 @@ import AuthProvider from './components/auth-provider/AuthProvider';
 import ErrorBoundary from './components/error-boundary/ErrorBoundary';
 import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
+import GuidelinesLoader from './components/guidelines-loader/GuidelinesLoader';
 import PageLoader from './components/page-loader/PageLoader';
 import QueryClientProvider from './components/query-client-provider/QueryClientProvider';
 import { FEATURE_FLAGS } from './constants';
@@ -59,6 +60,7 @@ export default function App() {
     <I18nextProvider i18n={i18n}>
       <ErrorBoundary>
         <QueryClientProvider>
+          <GuidelinesLoader />
           <AuthProvider>
             <AppShell />
           </AuthProvider>

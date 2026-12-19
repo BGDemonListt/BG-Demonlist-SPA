@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createInstance } from 'i18next';
 import { I18nextProvider } from 'react-i18next';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, onlineManager, QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { AuthContext } from '../src/contexts/AuthContext.ts';
 import en from '../src/locales/en/translation.json';
@@ -21,6 +21,72 @@ import { renderHook, response, httpError } from './helpers.mjs';
 const originalAdapter = axiosInstance.defaults.adapter;
 afterEach(() => { axiosInstance.defaults.adapter = originalAdapter; });
 const renderMarkdown = (markdown) => renderToStaticMarkup(createElement(GuidelinesMarkdown, { markdown }));
+
+test('guidelines fetch once across mounts, focus, and reconnect, and publishing updates observers without another GET', async (t) => {
+  const calls = [];
+  const initial = { markdownBg: '# BG', markdownEn: '# EN', updatedAt: 'old' };
+  const saved = { markdownBg: '# New BG', markdownEn: '# New EN', updatedAt: 'new' };
+  axiosInstance.defaults.adapter = async (config) => {
+    calls.push(config.method);
+    return response(config, config.method === 'put' ? saved : initial);
+  };
+  const { result, client } = renderHook(() => ({ query: useFetchGuidelines(), update: useUpdateGuidelines() }));
+  client.mount();
+  t.after(() => { client.unmount(); client.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
+  const options = client.getQueryCache().find({ queryKey: [FETCH_GUIDELINES_QUERY_KEY] }).options;
+  const first = new QueryObserver(client, options);
+  let unsubscribe;
+  await new Promise((resolve) => {
+    unsubscribe = first.subscribe((state) => { if (state.isSuccess) resolve(); });
+  });
+  unsubscribe();
+
+  const second = new QueryObserver(client, options);
+  const stop = second.subscribe(() => {});
+  t.after(stop);
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+  onlineManager.setOnline(false);
+  onlineManager.setOnline(true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls, ['get']);
+  assert.deepEqual(second.getCurrentResult().data, initial);
+
+  await result.update.mutateAsync({ markdownBg: saved.markdownBg, markdownEn: saved.markdownEn });
+  assert.deepEqual(second.getCurrentResult().data, saved);
+  assert.deepEqual(calls, ['get', 'put']);
+});
+
+test('failed startup fetch stays failed across mounts and reconnect until explicitly retried', async (t) => {
+  let calls = 0;
+  axiosInstance.defaults.adapter = async (config) => {
+    calls++;
+    if (calls === 1) throw httpError(config, 503);
+    return response(config, { markdownBg: '# BG', markdownEn: '# EN', updatedAt: 'now' });
+  };
+  const { result, client } = renderHook(useFetchGuidelines);
+  client.mount();
+  t.after(() => { client.unmount(); client.clear(); focusManager.setFocused(undefined); onlineManager.setOnline(true); });
+  const options = client.getQueryCache().find({ queryKey: [FETCH_GUIDELINES_QUERY_KEY] }).options;
+  const first = new QueryObserver(client, options);
+  let unsubscribe;
+  await new Promise((resolve) => {
+    unsubscribe = first.subscribe((state) => { if (state.isError) resolve(); });
+  });
+  unsubscribe();
+  const second = new QueryObserver(client, options);
+  const stop = second.subscribe(() => {});
+  t.after(stop);
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+  onlineManager.setOnline(false);
+  onlineManager.setOnline(true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 1);
+  assert.equal(second.getCurrentResult().isError, true);
+  assert.equal((await result.refetch()).isSuccess, true);
+  assert.equal(calls, 2);
+});
 
 test('guidelines GET and admin PUT preserve Markdown and update the public query cache', async () => {
   const calls = [];
