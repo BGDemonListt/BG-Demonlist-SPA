@@ -6,6 +6,7 @@ import Card from '../../components/card/Card';
 import QueryError from '../../components/query-error/QueryError';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
 import { useFetchAllDemons } from '../../hooks/demons/useFetchAllDemons';
 import RouletteActiveRound from './components/RouletteActiveRound';
 import RouletteGiveUpModal from './components/RouletteGiveUpModal';
@@ -61,7 +62,7 @@ export function Roulette() {
         <div className="order-2 lg:order-1 min-w-0 w-full flex flex-col gap-5">
           {!state.settings.skipAnimation &&
             (isLoading ? (
-              <Skeleton className="h-[120px] w-full rounded-2xl" />
+              <SkeletonLoading><Skeleton className="h-[116px] w-full rounded-2xl" /></SkeletonLoading>
             ) : (
               <RouletteWheel
                 demons={filteredPool.length > 0 ? filteredPool : demons}

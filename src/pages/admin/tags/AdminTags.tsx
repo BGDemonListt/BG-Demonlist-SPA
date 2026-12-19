@@ -5,7 +5,8 @@ import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
 import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import QueryError from '../../../components/query-error/QueryError';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import SkillsetTagPill from '../../../components/skillset-tag-pill/SkillsetTagPill';
 import { useDeleteSkillsetTag } from '../../../hooks/demons/useDeleteSkillsetTag';
 import { useFetchSkillsetTags } from '../../../hooks/demons/useFetchSkillsetTags';
@@ -58,15 +59,11 @@ export function AdminTags() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-[60px] w-full rounded-xl" />
-            ))}
-          </div>
+          <SkeletonLoading><AdminRowsSkeleton section="tags" /></SkeletonLoading>
         ) : tags.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.tags.empty')}</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bgdl-skeleton-reveal">
             {tags.map((tag) => (
               <div
                 key={tag.id}

@@ -104,7 +104,7 @@ export function HomeHeroSection({
             : statItems.map((stat) => (
                 <div
                   key={stat.label}
-                  className="rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs"
+                  className="rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs bgdl-skeleton-reveal"
                 >
                   <span className="text-red font-semibold text-xl sm:text-2xl leading-none">
                     {stat.value}

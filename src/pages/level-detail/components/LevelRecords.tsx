@@ -10,7 +10,7 @@ export default function LevelRecords({ demon }: { demon: IDemonDetails }) {
   const { data, isLoading, isError, refetch } = useFetchDemonRecords({ levelId: demon.levelId, page });
   return (
     <>
-      <LevelStatsBar demon={demon} totalVictors={data?.totalVictors} firstVictor={data?.firstVictor} />
+      <LevelStatsBar demon={demon} totalVictors={data?.totalVictors} firstVictor={data?.firstVictor} isLoading={isLoading} />
       <LevelMediaAndInfo demon={demon} />
       <LevelVictorsTable demon={demon} data={data} isLoading={isLoading} isError={isError}
         onRetry={() => void refetch()} page={page} onPageChange={setPage} />

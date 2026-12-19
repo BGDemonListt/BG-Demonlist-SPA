@@ -4,7 +4,8 @@ import Card from '../../../components/card/Card';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDecidePlayerClaim } from '../../../hooks/players/useDecidePlayerClaim';
 import { useFetchAdminClaims } from '../../../hooks/players/useFetchAdminClaims';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
@@ -91,11 +92,11 @@ export function AdminClaims() {
         {isError ? (
           <QueryError onRetry={() => void refetch()} />
         ) : isLoading ? (
-          <Skeleton className="h-32 w-full rounded-xl" />
+          <SkeletonLoading><AdminRowsSkeleton section="claims" /></SkeletonLoading>
         ) : claims.length === 0 ? (
           <p className="py-10 text-center text-sm text-text-gray">{t('admin.claims.empty')}</p>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
             {claims.map((claim) => (
               <ClaimRow
                 key={claim.id}

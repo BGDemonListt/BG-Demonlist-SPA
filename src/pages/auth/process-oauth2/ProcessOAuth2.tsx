@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import Spinner from '../../../components/spinner/Spinner';
 import { useAuthenticateGoogle } from '../../../hooks/auth/useAuthenticateGoogle';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import { AuthCallbackSkeleton } from '../../PageSkeletons';
 import AuthCardLayout from '../components/AuthCardLayout';
 
 export function ProcessOAuth2() {
@@ -41,10 +41,7 @@ export function ProcessOAuth2() {
 
   return (
     <AuthCardLayout title={t('auth.oauth.googleTitle')}>
-      <div className="flex flex-col items-center justify-center gap-4 py-8">
-        <Spinner size="lg" />
-        <p className="text-sm text-text-gray">{t('auth.oauth.processing')}</p>
-      </div>
+      <AuthCallbackSkeleton label={t('auth.oauth.processing')} />
     </AuthCardLayout>
   );
 }

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
-import Spinner from '../../../components/spinner/Spinner';
 import { useLinkDiscord } from '../../../hooks/auth/useLinkDiscord';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { RoutePage } from '../../../types';
 import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
+import { AuthCallbackSkeleton } from '../../PageSkeletons';
 import AuthCardLayout from '../components/AuthCardLayout';
 
 export function ProcessDiscordLink() {
@@ -43,12 +43,7 @@ export function ProcessDiscordLink() {
 
   return (
     <AuthCardLayout title={t('auth.oauth.discordTitle')}>
-      <div className="flex flex-col items-center justify-center gap-4 py-8">
-        <Spinner size="lg" />
-        <p className="text-sm text-text-gray">
-          {t('auth.oauth.discordProcessing')}
-        </p>
-      </div>
+      <AuthCallbackSkeleton label={t('auth.oauth.discordProcessing')} />
     </AuthCardLayout>
   );
 }

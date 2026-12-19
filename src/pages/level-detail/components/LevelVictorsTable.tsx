@@ -5,7 +5,8 @@ import Card from '../../../components/card/Card';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonRows from '../../../components/skeleton/SkeletonRows';
 import { RoutePage, type IDemonDetails, type IDemonRecordsResponse } from '../../../types';
 import VictorRow from './VictorRow';
 
@@ -41,7 +42,7 @@ export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, pa
 
       <Card variant="box" className="p-4 sm:p-7 flex flex-col gap-3">
         {isError ? <QueryError onRetry={onRetry} /> : isLoading ? (
-          <Skeleton className="h-32 w-full rounded-xl" />
+          <SkeletonLoading><SkeletonRows count={3} className="flex flex-col gap-2.5" rowClassName="h-[54px]" /></SkeletonLoading>
         ) : records.length === 0 ? (
           <div className="py-10 text-center flex flex-col items-center gap-3">
             <p className="text-base font-semibold text-white">
@@ -62,7 +63,7 @@ export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, pa
               </span>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2.5 bgdl-skeleton-reveal">
               {records.map((record, index) => (
                 <VictorRow
                   key={record.id}

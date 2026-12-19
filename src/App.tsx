@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastContainer } from 'react-toastify';
@@ -8,7 +7,6 @@ import ErrorBoundary from './components/error-boundary/ErrorBoundary';
 import Footer from './components/footer/Footer';
 import Header from './components/header/Header';
 import GuidelinesLoader from './components/guidelines-loader/GuidelinesLoader';
-import PageLoader from './components/page-loader/PageLoader';
 import QueryClientProvider from './components/query-client-provider/QueryClientProvider';
 import { FEATURE_FLAGS } from './constants';
 import i18n from './lib/i18n';
@@ -29,9 +27,7 @@ function AppShell() {
       <Header />
 
       <main id="main-content" className="flex-1">
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
+        <Outlet />
       </main>
 
       <Footer />

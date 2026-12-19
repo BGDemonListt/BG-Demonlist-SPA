@@ -8,6 +8,7 @@ import {
 } from '../../types';
 import Button from '../button/Button';
 import { getButtonClasses } from '../button/buttonStyles';
+import { magneticPointer } from '../button/magneticPointer';
 
 interface MobileAuthSectionProps {
   user: IPublicUser | null;
@@ -30,14 +31,16 @@ export function MobileAuthSection({
         <Link
           to={RoutePage.REGISTER}
           onClick={onClose}
-          className={getButtonClasses('primary', 'md', 'w-full px-4')}
+          className={getButtonClasses('primary', 'md', 'w-full px-4 bgdl-magnetic')}
+          {...magneticPointer}
         >
           {t('nav.register')}
         </Link>
         <Link
           to={RoutePage.LOGIN}
           onClick={onClose}
-          className={getButtonClasses('outline', 'md', 'w-full px-4')}
+          className={getButtonClasses('outline', 'md', 'w-full px-4 bgdl-magnetic')}
+          {...magneticPointer}
         >
           {t('nav.login')}
         </Link>
@@ -71,7 +74,8 @@ export function MobileAuthSection({
       <Link
         to={RoutePage.SUBMIT_RECORD}
         onClick={onClose}
-        className={getButtonClasses('primary', 'md', 'w-full')}
+        className={getButtonClasses('primary', 'md', 'w-full bgdl-magnetic')}
+        {...magneticPointer}
       >
         {t('nav.submitRecord')}
       </Link>
