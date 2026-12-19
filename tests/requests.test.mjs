@@ -62,7 +62,6 @@ test('public records preserve partial runs and independent victor metadata', asy
 test('private histories and claim search send API pagination and filters', async () => {
   for (const [hook, url, params] of [
     [() => useFetchMyRecords('linked-player', { page: 3, size: 5 }), '/api/v1/records/me', { page: 3, size: 5 }],
-    [() => useFetchMyPlayerClaims('requester', { status: 'PENDING', page: 2, size: 5 }), '/api/v1/player-claims/me', { status: 'PENDING', page: 2, size: 5 }],
     [() => useFetchClaimablePlayers({ name: 'zero-point', page: 2 }), '/api/v1/players/claimable', { name: 'zero-point', page: 2, size: 20 }],
   ]) {
     axiosInstance.defaults.adapter = async (config) => {
@@ -73,6 +72,15 @@ test('private histories and claim search send API pagination and filters', async
     const { result } = renderHook(hook);
     assert.equal((await result.refetch()).isSuccess, true);
   }
+
+  const claimState = { player: { id: 'p-1', name: 'Alex', points: 100, position: 5 }, pendingClaim: null };
+  axiosInstance.defaults.adapter = async (config) => {
+    assert.equal(config.url, '/api/v1/player-claims/me');
+    assert.equal(config.params, undefined);
+    return response(config, claimState);
+  };
+  const { result } = renderHook(() => useFetchMyPlayerClaims('requester'));
+  assert.deepEqual((await result.refetch()).data, claimState);
 });
 
 test('normal record submission omits player and moderation fields', async () => {
