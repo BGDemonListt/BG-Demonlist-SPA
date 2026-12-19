@@ -10,6 +10,8 @@ const { mockLogin, mockLogout } = await import('../src/mocks/index.ts');
 const { useFetchDemonOptions } = await import('../src/hooks/demons/useFetchDemonOptions.ts');
 const { useFetchMyRecords } = await import('../src/hooks/records/useFetchMyRecords.ts');
 const { useFetchStats } = await import('../src/hooks/stats/useFetchStats.ts');
+const { useFetchGuidelines } = await import('../src/hooks/guidelines/useFetchGuidelines.ts');
+const { useUpdateGuidelines } = await import('../src/hooks/guidelines/useUpdateGuidelines.ts');
 
 test('optional mock mode keeps option and paginated history contracts without HTTP', async () => {
   axiosInstance.defaults.adapter = () => { throw new Error('Mock mode must not make HTTP requests'); };
@@ -21,4 +23,15 @@ test('optional mock mode keeps option and paginated history contracts without HT
   assert.ok(records.content.length <= 2);
   assert.ok((await renderHook(useFetchStats).result.refetch()).data.totalDemons > 0);
   await mockLogout();
+});
+
+test('mock guidelines can be edited and fetched without HTTP', async () => {
+  axiosInstance.defaults.adapter = () => { throw new Error('Mock mode must not make HTTP requests'); };
+  const initial = (await renderHook(useFetchGuidelines).result.refetch()).data;
+  assert.match(initial.markdownEn, /# BGDL Rules/);
+  const body = { markdownBg: '# Updated BG', markdownEn: '# Updated EN' };
+  await renderHook(useUpdateGuidelines).result.mutateAsync(body);
+  const saved = (await renderHook(useFetchGuidelines).result.refetch()).data;
+  assert.equal(saved.markdownBg, body.markdownBg);
+  assert.equal(saved.markdownEn, body.markdownEn);
 });

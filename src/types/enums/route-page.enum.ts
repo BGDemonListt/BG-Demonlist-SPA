@@ -23,6 +23,7 @@ export const RoutePage = {
   ADMIN_USERS: '/admin/users',
   ADMIN_EVENTS: '/admin/events',
   ADMIN_BADGES: '/admin/badges',
+  ADMIN_GUIDELINES: '/admin/guidelines',
 } as const;
 
 export type RoutePage = (typeof RoutePage)[keyof typeof RoutePage];
