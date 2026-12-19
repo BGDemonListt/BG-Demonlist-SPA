@@ -13,18 +13,16 @@ export function AccountConnectionsCard({
   canRequestPlayerClaim,
 }: AccountConnectionsCardProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="flex flex-col gap-4">
       <DiscordConnectionCard user={user} />
 
       <PlayerLinkCard user={user} />
 
-      <div className={user.playerId ? 'lg:col-span-2' : undefined}>
-        <PlayerClaimCard
-          key={user.id}
-          userId={user.id}
-          canRequestPlayerClaim={canRequestPlayerClaim}
-        />
-      </div>
+      <PlayerClaimCard
+        key={user.id}
+        userId={user.id}
+        canRequestPlayerClaim={canRequestPlayerClaim}
+      />
     </div>
   );
 }

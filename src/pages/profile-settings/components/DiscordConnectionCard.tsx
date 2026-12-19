@@ -42,7 +42,7 @@ export function DiscordConnectionCard({ user }: DiscordConnectionCardProps) {
   return (
     <Card
       variant="box"
-      className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      className="px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
       <div className="flex items-start gap-3.5 min-w-0">
         <div className="w-10 h-10 rounded-xl bg-[#5865F2]/15 border border-[#5865F2]/40 flex items-center justify-center shrink-0">
@@ -68,22 +68,22 @@ export function DiscordConnectionCard({ user }: DiscordConnectionCardProps) {
             type="button"
             variant="outline"
             size="sm"
+            leftIcon={<Unlink size={14} />}
             isLoading={unlinkDiscord.isPending}
             onClick={handleUnlinkDiscord}
           >
-            <Unlink size={14} />
-            <span>{t('settings.unlinkDiscord')}</span>
+            {t('settings.unlinkDiscord')}
           </Button>
         ) : (
           <Button
             type="button"
             variant="primary"
             size="sm"
+            leftIcon={<Link2 size={14} />}
             isLoading={discordLinkUrl.isPending}
             onClick={handleLinkDiscord}
           >
-            <Link2 size={14} />
-            <span>{t('settings.linkDiscord')}</span>
+            {t('settings.linkDiscord')}
           </Button>
         )}
       </div>
