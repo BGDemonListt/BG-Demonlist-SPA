@@ -24,7 +24,6 @@ import { useFetchAdminUsers } from '../src/hooks/users/useFetchAdminUsers.ts';
 import { useUpdateAdminUser } from '../src/hooks/users/useUpdateAdminUser.ts';
 import { useAssignPlayerToUser } from '../src/hooks/users/useAssignPlayerToUser.ts';
 import { useDeleteUser } from '../src/hooks/users/useDeleteUser.ts';
-import { useUnlinkMyPlayer } from '../src/hooks/users/useUnlinkMyPlayer.ts';
 import { useUnlinkPlayerFromUser } from '../src/hooks/users/useUnlinkPlayerFromUser.ts';
 import { useFetchAdminEvents } from '../src/hooks/events/useFetchAdminEvents.ts';
 import { useCreateEvent } from '../src/hooks/events/useCreateEvent.ts';
@@ -448,7 +447,7 @@ test('admin validation schemas enforce backend entity and DTO constraints', () =
   );
 });
 
-test('user-player unlink hooks hit admin and self-service DELETE endpoints', async () => {
+test('admin user-player unlink hook hits admin DELETE endpoint', async () => {
   const calls = [];
   axiosInstance.defaults.adapter = async (config) => {
     calls.push(`${config.method.toUpperCase()} ${config.url}`);
@@ -456,10 +455,6 @@ test('user-player unlink hooks hit admin and self-service DELETE endpoints', asy
   };
 
   await renderHook(useUnlinkPlayerFromUser).result.mutateAsync('u-42');
-  await renderHook(useUnlinkMyPlayer).result.mutateAsync();
 
-  assert.deepEqual(calls, [
-    'DELETE /api/v1/users/u-42/player',
-    'DELETE /api/v1/users/me/player',
-  ]);
+  assert.deepEqual(calls, ['DELETE /api/v1/users/u-42/player']);
 });

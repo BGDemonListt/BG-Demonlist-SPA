@@ -190,12 +190,6 @@ export async function mockUnlinkPlayerFromUser(userId: string): Promise<void> {
   }
 }
 
-export async function mockUnlinkMyPlayer(): Promise<void> {
-  const session = getStoredMockSession();
-  if (!session) throw new Error('Not authenticated.');
-  return mockUnlinkPlayerFromUser(session.user.id);
-}
-
 export async function mockDeleteUser(userId: string): Promise<void> {
   await mockDelay(180);
   const target = MOCK_USERS.find((u) => u.id === userId);

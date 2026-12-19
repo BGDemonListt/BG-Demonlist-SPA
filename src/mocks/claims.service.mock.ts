@@ -1,4 +1,11 @@
-import { PlayerClaimStatus, type IFetchClaimablePlayersParams, type IFetchMyClaimsParams, type IPageResponse, type IPlayerClaimRequest, type IPlayerLookup } from '../types';
+import {
+  PlayerClaimStatus,
+  type IFetchClaimablePlayersParams,
+  type IMyPlayerClaimState,
+  type IPageResponse,
+  type IPlayerClaimRequest,
+  type IPlayerLookup,
+} from '../types';
 import { getStoredMockSession, setStoredMockSession } from './auth.store.mock';
 import { mockDelay } from './delay';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
@@ -44,36 +51,36 @@ export async function mockFetchClaimablePlayers(
 
 export async function mockFetchMyPlayerClaims(
   userId?: string,
-  params: IFetchMyClaimsParams = {},
-): Promise<IPageResponse<IPlayerClaimRequest>> {
+): Promise<IMyPlayerClaimState> {
   await mockDelay(140);
 
-  const { status, page = 1, size = 20 } = params;
   const session = getStoredMockSession();
   const effectiveUserId = userId ?? session?.user.id;
   if (!effectiveUserId) {
-    return { content: [], page: 1, size, totalElements: 0, totalPages: 0 };
+    return { player: null, pendingClaim: null };
   }
 
-  const filtered = mockPlayerClaimsStore
-    .filter(
-      (claim) =>
-        claim.requesterId === effectiveUserId &&
-        (!status || claim.status === status),
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+  const user = MOCK_USERS.find((u) => u.id === effectiveUserId);
+  const linkedPlayerId = user?.playerId ?? (session?.user.id === effectiveUserId ? session.user.playerId : null);
+  const linkedPlayer = linkedPlayerId
+    ? MOCK_PLAYERS.find((p) => p.id === linkedPlayerId) ?? null
+    : null;
 
-  const safePage = Math.max(1, page);
-  const start = (safePage - 1) * size;
+  const pendingClaim =
+    mockPlayerClaimsStore
+      .filter(
+        (claim) =>
+          claim.requesterId === effectiveUserId &&
+          claim.status === PlayerClaimStatus.PENDING,
+      )
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      )[0] ?? null;
+
   return {
-    content: filtered.slice(start, start + size),
-    page: safePage,
-    size,
-    totalElements: filtered.length,
-    totalPages: Math.max(1, Math.ceil(filtered.length / size)),
+    player: linkedPlayer ? toPlayerSummary(linkedPlayer) : null,
+    pendingClaim,
   };
 }
 
