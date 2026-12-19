@@ -90,14 +90,14 @@ export function HomeEventsCarousel({
       {isError ? (
         <QueryError onRetry={onRetry} />
       ) : isLoading ? (
-        <Skeleton className="h-[380px] sm:h-[400px] w-full rounded-2xl" />
+        <Skeleton className="h-[460px] sm:h-[480px] w-full rounded-2xl" />
       ) : !activeEvent ? (
         <p className="text-text-gray text-center py-8">{t('events.empty')}</p>
       ) : (
         <div
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box h-[380px] sm:h-[400px] flex flex-col justify-between p-6 sm:p-10"
+          className="relative overflow-hidden rounded-2xl border-2 border-box-outline bg-box h-[460px] sm:h-[480px] flex flex-col justify-between p-6 sm:p-10"
         >
           {activeBannerSrc && (
             <img
@@ -112,14 +112,14 @@ export function HomeEventsCarousel({
             className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#14141a]/45 via-[#14141a]/70 to-[#14141a]/95"
           />
 
-          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-3 sm:gap-4 max-w-3xl mx-auto">
-            <h3 className="text-white font-semibold text-2xl sm:text-4xl leading-tight line-clamp-2">
+          <div className="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center text-center gap-3.5 sm:gap-4 max-w-4xl mx-auto">
+            <h3 className="text-white font-semibold text-2xl sm:text-3xl lg:text-4xl leading-snug line-clamp-3">
               {isBg
                 ? activeEvent.titleBg || activeEvent.titleEn
                 : activeEvent.titleEn || activeEvent.titleBg}
             </h3>
             {(activeEvent.descriptionBg || activeEvent.descriptionEn) && (
-              <p className="text-text-gray text-sm sm:text-base max-w-2xl leading-relaxed line-clamp-3">
+              <p className="text-text-gray text-sm sm:text-base max-w-3xl leading-relaxed line-clamp-5">
                 {isBg
                   ? activeEvent.descriptionBg || activeEvent.descriptionEn
                   : activeEvent.descriptionEn || activeEvent.descriptionBg}
