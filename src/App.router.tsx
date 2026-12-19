@@ -80,6 +80,7 @@ export const router = createBrowserRouter(
           <Route path={RoutePage.ADMIN_BADGES} element={<AdminBadges />} />
           <Route path={RoutePage.ADMIN_CLAIMS} element={<AdminClaims />} />
           <Route path={RoutePage.ADMIN_USERS} element={<AdminUsers />} />
+          <Route path={RoutePage.ADMIN_GUIDELINES} element={<Navigate to={RoutePage.RULES} replace />} />
         </Route>
       </Route>
 

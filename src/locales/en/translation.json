@@ -743,6 +743,36 @@
       "createdToast": "Badge created successfully!",
       "updatedToast": "Badge updated successfully!",
       "deletedToast": "Badge deleted."
+    },
+    "guidelines": {
+      "title": "Rules & Guidelines",
+      "subtitle": "Edit both translations. Publishing updates the public rules immediately.",
+      "unsaved": "Unsaved changes",
+      "saved": "Guidelines published",
+      "publish": "Publish guidelines",
+      "import": "Import .md",
+      "export": "Export .md",
+      "edit": "Edit",
+      "split": "Edit & preview",
+      "preview": "Preview",
+      "view": "Editor view",
+      "help": "Use # for the page title, ## for section banners, and ### for inner text boxes. Lists, links, tables, and other Markdown formatting are supported. Import replaces the selected language; publish saves both languages.",
+      "editorLabel": "Guidelines Markdown ({{language}})",
+      "emptyPreview": "Write some Markdown to see a preview.",
+      "invalidFile": "Choose a .md or .markdown file.",
+      "importFailed": "The Markdown file could not be read.",
+      "tooLong": "Each translation must be at most {{count}} characters.",
+      "leaveTitle": "Discard unpublished changes?",
+      "leaveDescription": "Your guidelines have unpublished changes. Leaving this page will discard them.",
+      "leave": "Discard and leave",
+      "editGuidelines": "Edit guidelines",
+      "backToRules": "Back to rules",
+      "discard": "Discard changes"
+    },
+    "navigation": {
+      "moderation": "Moderation",
+      "demonList": "Demon List",
+      "content": "Content"
     }
   }
 }
