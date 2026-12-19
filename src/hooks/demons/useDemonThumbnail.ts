@@ -23,7 +23,7 @@ export function useDemonThumbnail(source: DemonThumbnailSource | null) {
         : null;
 
     return [
-      getYouTubeThumbnailUrl(source.youtubeUrl, 'maxresdefault'),
+      getYouTubeThumbnailUrl(source.youtubeUrl, 'mqdefault'),
       getYouTubeThumbnailUrl(source.youtubeUrl, 'hqdefault'),
       override,
       source.thumbnailUrl || null,
