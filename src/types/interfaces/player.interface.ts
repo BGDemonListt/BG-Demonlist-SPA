@@ -41,10 +41,9 @@ export interface IFetchClaimablePlayersParams {
   size?: number;
 }
 
-export interface IFetchMyClaimsParams {
-  status?: PlayerClaimStatus;
-  page?: number;
-  size?: number;
+export interface IMyPlayerClaimState {
+  player: IPlayerSummary | null;
+  pendingClaim: IPlayerClaimRequest | null;
 }
 
 export interface IPlayerSummary {

@@ -1,7 +1,7 @@
 # Backend Changes Required: User-Player Unlinking & Featured Community Events
 
 This document specifies the exact Spring Boot (`BG-Demonlist-API`) and Flyway migration changes required so the frontend can:
-1. **Unlink a user from their player profile** (both by admins in `/admin/users` and self-service in `/settings`).
+1. **Unlink a user from their player profile** (admin-only in `/admin/users`, while `/player-claims/me` returns `{ player, pendingClaim }`).
 2. **Create and display the three featured community events** — including ongoing events with no end date (`endsAt = null`) and custom banner/badge images:
    - **Extended Demon of the Month**: *Lucid Nightmares*
    - **Beginner (Noob) Demon of the Month**: *Cataclysm*
@@ -187,10 +187,10 @@ event.setEndsAt(request.endsAt());
 
 ---
 
-## 3. User-Player Unlinking Endpoints
+## 3. Admin User-Player Unlinking & `/player-claims/me` Contract
 
 ### `UserController.java`
-Add both the admin endpoint and the authenticated self-service endpoint:
+Add the admin-only unlink endpoint:
 
 ```java
 @DeleteMapping("/{id}/player")
@@ -199,15 +199,16 @@ public ResponseEntity<Void> unlinkPlayer(@PathVariable UUID id) {
     userService.unlinkPlayerFromUser(id);
     return ResponseEntity.noContent().build();
 }
+```
 
-@DeleteMapping("/me/player")
-@PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
-@RateLimiter(name = "general_api_rate_limiter")
-public ResponseEntity<Void> unlinkMyPlayer(HttpServletRequest httpServletRequest) {
-    PublicUserResponse currentUser =
-            (PublicUserResponse) httpServletRequest.getAttribute(JwtAuthenticationFilter.USER_KEY);
-    userService.unlinkPlayerFromUser(currentUser.getId());
-    return ResponseEntity.noContent().build();
+### `PlayerClaimController.java` (`GET /api/v1/player-claims/me`)
+Return the user's current linked player and pending claim (both nullable):
+
+```java
+public record MyPlayerClaimStateResponse(
+        PlayerSummaryResponse player,
+        PlayerClaimRequestResponse pendingClaim
+) {
 }
 ```
 

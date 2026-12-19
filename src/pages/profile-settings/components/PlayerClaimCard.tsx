@@ -1,12 +1,13 @@
-import { UserCheck } from 'lucide-react';
-import { useState } from 'react';
+import { ExternalLink, UserCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import Card from '../../../components/card/Card';
-import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
+import RegionFlag from '../../../components/region-flag/RegionFlag';
 import Skeleton from '../../../components/skeleton/Skeleton';
 import { useFetchMyPlayerClaims } from '../../../hooks/players/useFetchMyPlayerClaims';
-import { PlayerClaimStatus } from '../../../types';
+import { buildPlayerProfileRoute } from '../../../types';
+import { formatPoints } from '../../../utils';
 import ClaimPlayerPicker from './ClaimPlayerPicker';
 import ClaimStatus from './ClaimStatus';
 
@@ -15,11 +16,15 @@ interface PlayerClaimCardProps {
   canRequestPlayerClaim: boolean;
 }
 
-export default function PlayerClaimCard({ userId, canRequestPlayerClaim }: PlayerClaimCardProps) {
+export default function PlayerClaimCard({
+  userId,
+  canRequestPlayerClaim,
+}: PlayerClaimCardProps) {
   const { t } = useTranslation();
-  const [page, setPage] = useState(1);
-  const { data, isLoading, isError, refetch } = useFetchMyPlayerClaims(userId, { page, size: 5 });
-  const pending = useFetchMyPlayerClaims(userId, { status: PlayerClaimStatus.PENDING, size: 1 });
+  const { data, isLoading, isError, refetch } = useFetchMyPlayerClaims(userId);
+
+  const linkedPlayer = data?.player ?? null;
+  const pendingClaim = data?.pendingClaim ?? null;
 
   return (
     <Card variant="box" className="p-5 sm:p-6 flex flex-col gap-4">
@@ -28,19 +33,51 @@ export default function PlayerClaimCard({ userId, canRequestPlayerClaim }: Playe
           <UserCheck size={18} className="text-red" />
         </div>
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-white">{t('settings.claimTitle')}</h3>
-          <p className="text-xs text-text-gray mt-1">{t('settings.claimDescription')}</p>
+          <h3 className="text-sm font-semibold text-white">
+            {linkedPlayer
+              ? t('settings.linkedPlayerTitle')
+              : t('settings.claimTitle')}
+          </h3>
+          <p className="text-xs text-text-gray mt-1">
+            {linkedPlayer
+              ? t('settings.linkedPlayerDescription')
+              : t('settings.claimDescription')}
+          </p>
         </div>
       </div>
-      {isError || pending.isError ? <QueryError onRetry={() => { void refetch(); void pending.refetch(); }} /> : isLoading ? (
+
+      {isError ? (
+        <QueryError onRetry={() => void refetch()} />
+      ) : isLoading ? (
         <Skeleton className="h-12 w-full rounded-xl" />
       ) : (
         <>
-          {data?.content.map((claim) => <ClaimStatus key={claim.id} claim={claim} />)}
-          <Pagination currentPage={page} totalPages={data?.totalPages ?? 0} onPageChange={setPage} />
+          {linkedPlayer && (
+            <div className="rounded-xl bg-content-box border border-box-outline px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <RegionFlag region={linkedPlayer.region} size="sm" />
+                <Link
+                  to={buildPlayerProfileRoute(linkedPlayer.id)}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-red transition-colors truncate"
+                >
+                  <span className="truncate">{linkedPlayer.name}</span>
+                  <ExternalLink size={13} className="shrink-0 text-red" />
+                </Link>
+              </div>
+              <span className="text-xs text-text-gray shrink-0 tabular-nums">
+                {linkedPlayer.position !== null ? `#${linkedPlayer.position} · ` : ''}
+                {formatPoints(linkedPlayer.points)} {t('common.pointsShort')}
+              </span>
+            </div>
+          )}
+
+          {pendingClaim && <ClaimStatus claim={pendingClaim} />}
+
+          {canRequestPlayerClaim && !pendingClaim && (
+            <ClaimPlayerPicker onSubmitted={() => void refetch()} />
+          )}
         </>
       )}
-      {canRequestPlayerClaim && pending.data?.totalElements === 0 && <ClaimPlayerPicker onSubmitted={() => setPage(1)} />}
     </Card>
   );
 }

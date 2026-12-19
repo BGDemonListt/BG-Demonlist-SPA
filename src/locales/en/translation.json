@@ -293,7 +293,7 @@
     "passwordChanged": "Password changed. Please sign in again.",
     "claimSearch": "Search player profiles...",
     "linkedPlayerTitle": "Linked Player Profile",
-    "linkedPlayerDescription": "Your account is linked to this leaderboard profile. You can unlink it to claim a different profile.",
+    "linkedPlayerDescription": "Your account is linked to this leaderboard profile. Contact an admin if you need it unlinked.",
     "unlinkPlayer": "Unlink Player",
     "unlinkPlayerTitle": "Unlink Player Profile",
     "unlinkPlayerDescription": "Are you sure you want to unlink your player profile from this account? Your leaderboard profile and records will remain intact."
