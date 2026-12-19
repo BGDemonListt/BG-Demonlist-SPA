@@ -50,18 +50,19 @@ export function MobileAuthSection({
 
   return (
     <div className="border-t border-box-outline pt-3 flex flex-col gap-2.5">
-      <div className="px-3 text-xs text-text-gray font-semibold">
-        {user.name}
-      </div>
-      {user.playerId && (
+      {user.playerId ? (
         <Link
           to={buildPlayerProfileRoute(user.playerId)}
           onClick={onClose}
-          className="px-3 py-2 rounded-lg text-sm font-semibold text-white hover:bg-highlight-box flex items-center gap-2"
+          className="px-3 py-2.5 rounded-lg text-sm font-semibold text-white hover:bg-highlight-box flex items-center gap-2"
         >
-          <UserIcon size={15} />
-          <span>{t('nav.profile')}</span>
+          <UserIcon size={15} aria-hidden="true" className="shrink-0" />
+          <span className="truncate">{user.name}</span>
         </Link>
+      ) : (
+        <div className="px-3 text-xs text-text-gray font-semibold">
+          {user.name}
+        </div>
       )}
       <Link
         to={RoutePage.PROFILE_SETTINGS}
