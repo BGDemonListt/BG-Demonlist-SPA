@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import BadgeIcon from '../../../components/badge-icon/BadgeIcon';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
+import { useEventBannerImage } from '../../../hooks/events/useEventBannerImage';
 import {
   buildLevelDetailRoute,
   Locale,
@@ -33,7 +34,10 @@ export function EventBannerCard({
     ? event.descriptionBg || event.descriptionEn
     : event.descriptionEn || event.descriptionBg;
   const targetLevelId = demon?.levelId ?? event.demonLevelId;
-  const bannerSrc = resolveApiFileUrl(event.bannerImage);
+  const { bannerSrc, handleBannerError } = useEventBannerImage(
+    event,
+    targetLevelId,
+  );
   const badgeSrc = resolveApiFileUrl(event.badgeImage);
 
   return (
@@ -43,6 +47,7 @@ export function EventBannerCard({
           src={bannerSrc}
           alt={title}
           loading="lazy"
+          onError={handleBannerError}
           className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
       )}

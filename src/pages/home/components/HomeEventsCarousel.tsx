@@ -5,6 +5,7 @@ import { getButtonClasses } from '../../../components/button/buttonStyles';
 import QueryError from '../../../components/query-error/QueryError';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Skeleton from '../../../components/skeleton/Skeleton';
+import { useEventBannerImage } from '../../../hooks/events/useEventBannerImage';
 import {
   buildLevelDetailRoute,
   Locale,
@@ -67,7 +68,10 @@ export function HomeEventsCarousel({
     ? badges.find((b) => b.id === activeEvent.badgeId)
     : undefined;
   const targetLevelId = linkedDemon?.levelId ?? activeEvent?.demonLevelId;
-  const activeBannerSrc = resolveApiFileUrl(activeEvent?.bannerImage);
+  const { bannerSrc: activeBannerSrc, handleBannerError } = useEventBannerImage(
+    activeEvent,
+    targetLevelId,
+  );
   const activeBadgeSrc = resolveApiFileUrl(activeEvent?.badgeImage) ?? undefined;
 
   return (
@@ -99,6 +103,7 @@ export function HomeEventsCarousel({
             <img
               src={activeBannerSrc}
               alt={isBg ? activeEvent.titleBg : activeEvent.titleEn}
+              onError={handleBannerError}
               className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none transition-opacity duration-500"
             />
           )}

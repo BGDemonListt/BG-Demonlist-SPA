@@ -1,3 +1,4 @@
-export function mockDelay(ms = 220): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+export function mockDelay(_ms?: number): Promise<void> {
+  void _ms;
+  return Promise.resolve();
 }
