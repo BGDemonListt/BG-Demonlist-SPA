@@ -53,6 +53,51 @@
   opacity: 0.85;
 }
 
+.bgdl-logo-hat {
+  display: none;
+}
+
+[data-winter-mode='true'] .bgdl-logo-hat {
+  display: block;
+  position: absolute;
+  top: 21%;
+  left: 50%;
+  width: 0.9rem;
+  height: 0.25rem;
+  translate: -62% 0;
+  rotate: -13deg;
+  border-radius: 9999px;
+  background-color: var(--ice-color);
+  pointer-events: none;
+}
+
+.bgdl-logo-hat::before,
+.bgdl-logo-hat::after {
+  content: '';
+  position: absolute;
+}
+
+.bgdl-logo-hat::before {
+  bottom: 90%;
+  left: 0;
+  width: 1.2rem;
+  height: 0.7rem;
+  background: linear-gradient(140deg, var(--color-red) 45%, var(--color-red-hover));
+  clip-path: polygon(
+    1% 100%, 12% 65%, 28% 35%, 46% 12%, 62% 9%, 78% 24%, 98% 63%,
+    82% 73%, 65% 49%, 66% 75%, 74% 100%
+  );
+}
+
+.bgdl-logo-hat::after {
+  top: -0.42rem;
+  left: 0.98rem;
+  width: 0.29rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background-color: var(--ice-color);
+}
+
 [data-winter-mode='true'] .bgdl-hero-snow::after {
   --snow-near: color-mix(in srgb, var(--ice-color) 55%, transparent);
   --snow-far: color-mix(in srgb, var(--ice-color) 30%, transparent);
