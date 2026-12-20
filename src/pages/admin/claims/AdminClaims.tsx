@@ -4,7 +4,7 @@ import Card from '../../../components/card/Card';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDecidePlayerClaim } from '../../../hooks/players/useDecidePlayerClaim';
 import { useFetchAdminClaims } from '../../../hooks/players/useFetchAdminClaims';
@@ -89,25 +89,25 @@ export function AdminClaims() {
       />
 
       <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="claims" /></SkeletonLoading>
-        ) : claims.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.claims.empty')}</p>
-        ) : (
-          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
-            {claims.map((claim) => (
-              <ClaimRow
-                key={claim.id}
-                claim={claim}
-                isBusy={decideClaim.isPending}
-                onAccept={() => void handleDecision(claim.id, PlayerClaimStatus.ACCEPTED)}
-                onReject={() => void handleDecision(claim.id, PlayerClaimStatus.REJECTED)}
-              />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="claims" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : claims.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.claims.empty')}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {claims.map((claim) => (
+                <ClaimRow
+                  key={claim.id}
+                  claim={claim}
+                  isBusy={decideClaim.isPending}
+                  onAccept={() => void handleDecision(claim.id, PlayerClaimStatus.ACCEPTED)}
+                  onReject={() => void handleDecision(claim.id, PlayerClaimStatus.REJECTED)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
         <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 

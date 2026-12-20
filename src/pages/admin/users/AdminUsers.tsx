@@ -5,7 +5,7 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useDeleteUser } from '../../../hooks/users/useDeleteUser';
@@ -121,34 +121,34 @@ export function AdminUsers() {
       />
 
       <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="users" /></SkeletonLoading>
-        ) : users.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.users.empty')}</p>
-        ) : (
-          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
-            {users.map((u) => (
-              <AdminUserRow
-                key={u.id}
-                user={u}
-                isSelf={currentUser?.id === u.id}
-                isBusy={isBusy}
-                onToggleRole={() =>
-                  void handleUpdate({
-                    ...u,
-                    role: u.role === Role.ADMIN ? Role.USER : Role.ADMIN,
-                  })
-                }
-                onToggleEnabled={() => void handleUpdate({ ...u, enabled: !u.enabled })}
-                onAssignPlayer={() => setAssigningUser(u)}
-                onUnlinkPlayer={() => setUnlinkingUser(u)}
-                onDelete={() => setDeletingUser(u)}
-              />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="users" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : users.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.users.empty')}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {users.map((u) => (
+                <AdminUserRow
+                  key={u.id}
+                  user={u}
+                  isSelf={currentUser?.id === u.id}
+                  isBusy={isBusy}
+                  onToggleRole={() =>
+                    void handleUpdate({
+                      ...u,
+                      role: u.role === Role.ADMIN ? Role.USER : Role.ADMIN,
+                    })
+                  }
+                  onToggleEnabled={() => void handleUpdate({ ...u, enabled: !u.enabled })}
+                  onAssignPlayer={() => setAssigningUser(u)}
+                  onUnlinkPlayer={() => setUnlinkingUser(u)}
+                  onDelete={() => setDeletingUser(u)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
         <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 

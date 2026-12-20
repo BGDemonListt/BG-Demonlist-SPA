@@ -7,7 +7,7 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteDemon } from '../../../hooks/demons/useDeleteDemon';
 import { useFetchDemonByLevelId } from '../../../hooks/demons/useFetchDemonByLevelId';
@@ -97,35 +97,35 @@ export function AdminDemons() {
       </div>
 
       <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="demons" /></SkeletonLoading>
-        ) : demons.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('demonList.emptyTitle')}</p>
-        ) : (
-          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
-            {demons.map((demon) => (
-              <AdminDemonRow
-                key={demon.id}
-                demon={demon}
-                isBusy={deleteDemon.isPending || toggleThumbnail.isPending}
-                onEdit={() => {
-                  setCreateOpen(false);
-                  if (editLevelId === demon.levelId) {
-                    void refetchDetails();
-                  } else {
-                    setEditLevelId(demon.levelId);
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="demons" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : demons.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('demonList.emptyTitle')}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {demons.map((demon) => (
+                <AdminDemonRow
+                  key={demon.id}
+                  demon={demon}
+                  isBusy={deleteDemon.isPending || toggleThumbnail.isPending}
+                  onEdit={() => {
+                    setCreateOpen(false);
+                    if (editLevelId === demon.levelId) {
+                      void refetchDetails();
+                    } else {
+                      setEditLevelId(demon.levelId);
+                    }
+                  }}
+                  onToggleThumbnail={() =>
+                    void handleToggleThumbnail(demon.levelId, !demon.overrideThumbnailEnabled)
                   }
-                }}
-                onToggleThumbnail={() =>
-                  void handleToggleThumbnail(demon.levelId, !demon.overrideThumbnailEnabled)
-                }
-                onDelete={() => setDeletingDemon(demon)}
-              />
-            ))}
-          </div>
-        )}
+                  onDelete={() => setDeletingDemon(demon)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
         <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Card from '../../../components/card/Card';
 import Checkbox from '../../../components/form-inputs/Checkbox';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import SkeletonRows from '../../../components/skeleton/SkeletonRows';
 import type { IDemonSummary } from '../../../types';
 import type { TierFilter } from '../types/calculator.types';
@@ -81,41 +81,41 @@ export function DemonCatalogPanel({
         <CatalogTierTabs activeTier={tierFilter} onChange={setTierFilter} />
       </div>
 
-      {isLoading ? (
-        <SkeletonLoading><SkeletonRows count={6} className="flex flex-col gap-2.5" rowClassName="h-[60px]" /></SkeletonLoading>
-      ) : isError ? (
-        <div className="flex-1 min-h-[240px] rounded-xl bg-content-box border border-box-outline px-6 py-10 flex items-center justify-center text-center">
-          <p className="text-sm text-status-rejected-text">
-            {t('calculator.catalog.loadingError')}
-          </p>
-        </div>
-      ) : filteredDemons.length === 0 ? (
-        <div className="flex-1 min-h-[240px] rounded-xl bg-content-box border border-box-outline px-6 py-10 flex flex-col items-center justify-center text-center gap-2">
-          <p className="text-base font-semibold text-white">
-            {t('calculator.catalog.emptyTitle')}
-          </p>
-          <p className="text-sm text-text-gray max-w-xs">
-            {t('calculator.catalog.emptyDescription')}
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1 bgdl-skeleton-reveal">
-          {filteredDemons.map((demon) => {
-            const isAdded = simulatedIds.has(demon.id);
-            return (
-              <CatalogDemonRow
-                key={demon.id}
-                demon={demon}
-                isAdded={isAdded}
-                wasRemovedFromLoaded={
-                  !isAdded && removedFromLoadedIds.has(demon.id)
-                }
-                onToggle={onToggleDemon}
-              />
-            );
-          })}
-        </div>
-      )}
+      <SkeletonHandoff isLoading={isLoading} fallback={<SkeletonRows count={8} className="flex flex-col gap-2.5 h-[540px] overflow-hidden" rowClassName="min-h-[60px]" />}>
+        {isError ? (
+          <div className="flex-1 min-h-[240px] rounded-xl bg-content-box border border-box-outline px-6 py-10 flex items-center justify-center text-center">
+            <p className="text-sm text-status-rejected-text">
+              {t('calculator.catalog.loadingError')}
+            </p>
+          </div>
+        ) : filteredDemons.length === 0 ? (
+          <div className="flex-1 min-h-[240px] rounded-xl bg-content-box border border-box-outline px-6 py-10 flex flex-col items-center justify-center text-center gap-2">
+            <p className="text-base font-semibold text-white">
+              {t('calculator.catalog.emptyTitle')}
+            </p>
+            <p className="text-sm text-text-gray max-w-xs">
+              {t('calculator.catalog.emptyDescription')}
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2.5 max-h-[540px] overflow-y-auto pr-1">
+            {filteredDemons.map((demon) => {
+              const isAdded = simulatedIds.has(demon.id);
+              return (
+                <CatalogDemonRow
+                  key={demon.id}
+                  demon={demon}
+                  isAdded={isAdded}
+                  wasRemovedFromLoaded={
+                    !isAdded && removedFromLoadedIds.has(demon.id)
+                  }
+                  onToggle={onToggleDemon}
+                />
+              );
+            })}
+          </div>
+        )}
+      </SkeletonHandoff>
     </Card>
   );
 }

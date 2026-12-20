@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import Card from '../components/card/Card';
 import Skeleton from '../components/skeleton/Skeleton';
 import SkeletonRows from '../components/skeleton/SkeletonRows';
+import { DEMONS_PAGE_SIZE, PLAYERS_PAGE_SIZE } from '../constants';
 import { cn } from '../utils';
 
 function PageFrame({ children, className }: PropsWithChildren<{ className?: string }>) {
@@ -21,16 +22,44 @@ function BannerSkeleton() {
   );
 }
 
-export function DemonRowsSkeleton() {
-  return <SkeletonRows count={4} className="flex flex-col gap-4" rowClassName="h-[140px] sm:h-[160px] rounded-2xl" />;
+export function DemonRowsSkeleton({ count = DEMONS_PAGE_SIZE }: { count?: number }) {
+  return (
+    <div className="flex flex-col gap-4" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <div key={index} className="min-h-[140px] sm:min-h-[160px] rounded-2xl border-2 border-box-outline bg-box flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-6 sm:px-9 py-5">
+          <div className="flex flex-col gap-1 w-full sm:max-w-xs">
+            <Skeleton className="h-[30px] sm:h-[45px] w-3/4" />
+            <Skeleton className="h-5 sm:h-6 w-2/5" />
+          </div>
+          <Skeleton className="h-[30px] sm:h-[42px] w-12 sm:w-16" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function LeaderboardRowsSkeleton() {
-  return <SkeletonRows count={6} className="flex flex-col gap-2.5" rowClassName="h-[52px]" />;
+  return (
+    <div className="flex flex-col gap-2.5" aria-hidden="true">
+      {Array.from({ length: PLAYERS_PAGE_SIZE }, (_, index) => (
+        <div key={index} className="h-[52px] rounded-xl bg-content-box flex items-center justify-between gap-3 px-4 sm:px-5">
+          <div className="flex flex-1 items-center gap-3 sm:gap-5">
+            <Skeleton className="h-4 w-9" />
+            <Skeleton className="h-5 w-3/5 max-w-36" />
+          </div>
+          <Skeleton className="h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function EventRowsSkeleton() {
-  return <SkeletonRows count={3} className="flex flex-col gap-5" rowClassName="h-[215px] rounded-2xl" />;
+  return <SkeletonRows count={3} className="flex flex-col gap-5" rowClassName="h-[210px] rounded-2xl" />;
+}
+
+export function HomeStatsSkeleton() {
+  return <SkeletonRows count={4} className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" rowClassName="h-[60px] sm:h-[68px]" />;
 }
 
 export function HomeSkeleton() {
@@ -41,7 +70,7 @@ export function HomeSkeleton() {
           <Skeleton className="h-[66px] sm:h-[106px] lg:h-[136px] w-full max-w-3xl" />
           <Skeleton className="mt-5 h-5 w-3/4 max-w-md" />
           <Skeleton className="mt-7 h-[46px] w-48 rounded-full" />
-          <SkeletonRows count={4} className="mt-12 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full max-w-5xl" rowClassName="h-[68px]" />
+          <div className="mt-12 sm:mt-16 w-full max-w-5xl"><HomeStatsSkeleton /></div>
         </div>
       </div>
       <div className="bgdl-container py-10 sm:py-14 flex flex-col gap-5">
@@ -66,6 +95,20 @@ export function DemonListSkeleton() {
   );
 }
 
+export function LevelVictorRowsSkeleton() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] items-center gap-4 px-5 pb-1 h-6">
+        <Skeleton className="h-3 w-14" />
+        <Skeleton className="h-3 w-14" />
+        <Skeleton className="h-3 w-20" />
+        <Skeleton className="h-3 w-12 justify-self-end" />
+      </div>
+      <SkeletonRows count={3} className="flex flex-col gap-2.5" rowClassName="h-[54px]" />
+    </div>
+  );
+}
+
 export function LevelDetailSkeleton() {
   return (
     <PageFrame>
@@ -75,7 +118,10 @@ export function LevelDetailSkeleton() {
         <Skeleton className="aspect-video lg:aspect-auto lg:min-h-[278px] rounded-2xl" />
         <Skeleton className="min-h-[278px] rounded-2xl" />
       </div>
-      <Skeleton className="h-[220px] rounded-2xl" />
+      <div className="flex flex-col gap-5">
+        <BannerSkeleton />
+        <Card variant="box" className="p-4 sm:p-7"><LevelVictorRowsSkeleton /></Card>
+      </div>
     </PageFrame>
   );
 }

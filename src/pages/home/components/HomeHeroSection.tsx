@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { getButtonClasses } from '../../../components/button/buttonStyles';
-import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { RoutePage, type IStatsResponse } from '../../../types';
 import { formatPoints } from '../../../utils';
+import { HomeStatsSkeleton } from '../../PageSkeletons';
 
 const HERO_VIDEO_SRC = '/videos/home-hero-bg.mp4';
 const HERO_POSTER_SRC = '/videos/home-hero-poster.jpg';
@@ -96,25 +97,16 @@ export function HomeHeroSection({
           {t('home.hero.cta')}
         </Link>
 
-        <div className="w-full max-w-5xl grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-12 sm:mt-16">
-          {isStatsLoading
-            ? Array.from({ length: 4 }).map((_, idx) => (
-                <Skeleton key={idx} className="h-[68px] w-full rounded-xl" />
-              ))
-            : statItems.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs bgdl-skeleton-reveal"
-                >
-                  <span className="text-red font-semibold text-xl sm:text-2xl leading-none">
-                    {stat.value}
-                  </span>
-                  <span className="text-white font-light text-xs sm:text-sm leading-tight">
-                    {stat.label}
-                  </span>
-                </div>
-              ))}
-        </div>
+        <SkeletonHandoff className="w-full max-w-5xl mt-12 sm:mt-16" isLoading={isStatsLoading} fallback={<HomeStatsSkeleton />}>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {statItems.map((stat) => (
+              <div key={stat.label} className="min-h-[60px] sm:min-h-[68px] rounded-xl bg-box/95 border-2 border-box-outline px-4 py-4 sm:py-5 flex items-center justify-center gap-3 sm:gap-4 backdrop-blur-xs">
+                <span className="text-red font-semibold text-xl sm:text-2xl leading-none">{stat.value}</span>
+                <span className="text-white font-light text-xs sm:text-sm leading-tight">{stat.label}</span>
+              </div>
+            ))}
+          </div>
+        </SkeletonHandoff>
       </div>
     </section>
   );

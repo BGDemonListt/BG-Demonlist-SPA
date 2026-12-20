@@ -7,7 +7,7 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteRecord } from '../../../hooks/records/useDeleteRecord';
 import { useFetchAdminRecords } from '../../../hooks/records/useFetchAdminRecords';
@@ -99,26 +99,26 @@ export function AdminRecords() {
       />
 
       <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="records" /></SkeletonLoading>
-        ) : records.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.records.empty')}</p>
-        ) : (
-          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
-            {records.map((rec) => (
-              <AdminRecordRow
-                key={rec.id}
-                record={rec}
-                isBusy={isBusy}
-                onApprove={() => void handleSetStatus(rec, RecordSubmissionStatus.ACCEPTED)}
-                onReject={() => void handleSetStatus(rec, RecordSubmissionStatus.REJECTED)}
-                onDelete={() => setDeletingRecord(rec)}
-              />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="records" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : records.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.records.empty')}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {records.map((rec) => (
+                <AdminRecordRow
+                  key={rec.id}
+                  record={rec}
+                  isBusy={isBusy}
+                  onApprove={() => void handleSetStatus(rec, RecordSubmissionStatus.ACCEPTED)}
+                  onReject={() => void handleSetStatus(rec, RecordSubmissionStatus.REJECTED)}
+                  onDelete={() => setDeletingRecord(rec)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
         <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 

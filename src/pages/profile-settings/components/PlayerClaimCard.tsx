@@ -5,7 +5,7 @@ import Card from '../../../components/card/Card';
 import QueryError from '../../../components/query-error/QueryError';
 import RegionFlag from '../../../components/region-flag/RegionFlag';
 import Skeleton from '../../../components/skeleton/Skeleton';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { useFetchMyPlayerClaims } from '../../../hooks/players/useFetchMyPlayerClaims';
 import { buildPlayerProfileRoute } from '../../../types';
 import { formatPoints } from '../../../utils';
@@ -28,7 +28,7 @@ export default function PlayerClaimCard({
   const pendingClaim = data?.pendingClaim ?? null;
 
   return (
-    <Card variant="box" className="p-5 sm:p-6 flex flex-col gap-4">
+    <Card variant="box" className="p-5 sm:p-6 flex flex-col">
       <div className="flex items-start gap-3.5">
         <div className="w-10 h-10 rounded-xl bg-box-red border border-box-red-outline flex items-center justify-center shrink-0">
           <UserCheck size={18} className="text-red" />
@@ -47,38 +47,38 @@ export default function PlayerClaimCard({
         </div>
       </div>
 
-      {isError ? (
-        <QueryError onRetry={() => void refetch()} />
-      ) : isLoading ? (
-        <SkeletonLoading><Skeleton className="h-12 w-full" /></SkeletonLoading>
-      ) : (
-        <div className="flex flex-col gap-4 bgdl-skeleton-reveal empty:hidden">
-          {linkedPlayer && (
-            <div className="rounded-xl bg-content-box border border-box-outline px-4 py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <RegionFlag region={linkedPlayer.region} size="sm" />
-                <Link
-                  to={buildPlayerProfileRoute(linkedPlayer.id)}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-red transition-colors truncate"
-                >
-                  <span className="truncate">{linkedPlayer.name}</span>
-                  <ExternalLink size={13} className="shrink-0 text-red" />
-                </Link>
+      <SkeletonHandoff isLoading={isLoading} fallback={<div className="pt-4"><Skeleton className="h-12 w-full" /></div>}>
+        {isError ? (
+          <div className="pt-4"><QueryError onRetry={() => void refetch()} /></div>
+        ) : (
+          <div className="pt-4 flex flex-col gap-4 empty:hidden">
+            {linkedPlayer && (
+              <div className="rounded-xl bg-content-box border border-box-outline px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <RegionFlag region={linkedPlayer.region} size="sm" />
+                  <Link
+                    to={buildPlayerProfileRoute(linkedPlayer.id)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-white hover:text-red transition-colors truncate"
+                  >
+                    <span className="truncate">{linkedPlayer.name}</span>
+                    <ExternalLink size={13} className="shrink-0 text-red" />
+                  </Link>
+                </div>
+                <span className="text-xs text-text-gray shrink-0 tabular-nums">
+                  {linkedPlayer.position !== null ? `#${linkedPlayer.position} · ` : ''}
+                  {formatPoints(linkedPlayer.points)} {t('common.pointsShort')}
+                </span>
               </div>
-              <span className="text-xs text-text-gray shrink-0 tabular-nums">
-                {linkedPlayer.position !== null ? `#${linkedPlayer.position} · ` : ''}
-                {formatPoints(linkedPlayer.points)} {t('common.pointsShort')}
-              </span>
-            </div>
-          )}
+            )}
 
-          {pendingClaim && <ClaimStatus claim={pendingClaim} />}
+            {pendingClaim && <ClaimStatus claim={pendingClaim} />}
 
-          {canRequestPlayerClaim && !pendingClaim && (
-            <ClaimPlayerPicker onSubmitted={() => void refetch()} />
-          )}
-        </div>
-      )}
+            {canRequestPlayerClaim && !pendingClaim && (
+              <ClaimPlayerPicker onSubmitted={() => void refetch()} />
+            )}
+          </div>
+        )}
+      </SkeletonHandoff>
     </Card>
   );
 }

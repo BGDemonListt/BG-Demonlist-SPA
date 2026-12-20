@@ -6,7 +6,7 @@ import Card from '../../components/card/Card';
 import QueryError from '../../components/query-error/QueryError';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import { useFetchAllDemons } from '../../hooks/demons/useFetchAllDemons';
 import RouletteActiveRound from './components/RouletteActiveRound';
 import RouletteGiveUpModal from './components/RouletteGiveUpModal';
@@ -60,17 +60,16 @@ export function Roulette() {
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
         {/* Main Gameplay Column */}
         <div className="order-2 lg:order-1 min-w-0 w-full flex flex-col gap-5">
-          {!state.settings.skipAnimation &&
-            (isLoading ? (
-              <SkeletonLoading><Skeleton className="h-[116px] w-full rounded-2xl" /></SkeletonLoading>
-            ) : (
+          {!state.settings.skipAnimation && (
+            <SkeletonHandoff isLoading={isLoading} fallback={<Skeleton className="h-[116px] w-full rounded-2xl" />}>
               <RouletteWheel
                 demons={filteredPool.length > 0 ? filteredPool : demons}
                 wheelStrip={wheelStrip}
                 isSpinning={isSpinning}
                 spinId={spinId}
               />
-            ))}
+            </SkeletonHandoff>
+          )}
 
           <Card variant="box" className="p-5 sm:p-6 flex flex-col gap-5">
             <RouletteProgressBar

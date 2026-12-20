@@ -5,9 +5,9 @@ import Card from '../../../components/card/Card';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
-import SkeletonRows from '../../../components/skeleton/SkeletonRows';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { RoutePage, type IDemonDetails, type IDemonRecordsResponse } from '../../../types';
+import { LevelVictorRowsSkeleton } from '../../PageSkeletons';
 import VictorRow from './VictorRow';
 
 interface LevelVictorsTableProps {
@@ -41,45 +41,45 @@ export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, pa
       />
 
       <Card variant="box" className="p-4 sm:p-7 flex flex-col gap-3">
-        {isError ? <QueryError onRetry={onRetry} /> : isLoading ? (
-          <SkeletonLoading><SkeletonRows count={3} className="flex flex-col gap-2.5" rowClassName="h-[54px]" /></SkeletonLoading>
-        ) : records.length === 0 ? (
-          <div className="py-10 text-center flex flex-col items-center gap-3">
-            <p className="text-base font-semibold text-white">
-              {t('levelDetail.records.emptyTitle')}
-            </p>
-            <p className="text-sm text-text-gray max-w-md">
-              {t('levelDetail.records.emptyDescription')}
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] gap-4 px-5 pb-1 text-sm font-light text-text-gray">
-              <span>{t('levelDetail.records.colRecord')}</span>
-              <span>{t('levelDetail.records.colPlayer')}</span>
-              <span>{t('levelDetail.records.colCompleted')}</span>
-              <span className="text-right">
-                {t('levelDetail.records.colVideo')}
-              </span>
+        <SkeletonHandoff isLoading={isLoading} fallback={<LevelVictorRowsSkeleton />}>
+          {isError ? <QueryError onRetry={onRetry} /> : records.length === 0 ? (
+            <div className="py-10 text-center flex flex-col items-center gap-3">
+              <p className="text-base font-semibold text-white">
+                {t('levelDetail.records.emptyTitle')}
+              </p>
+              <p className="text-sm text-text-gray max-w-md">
+                {t('levelDetail.records.emptyDescription')}
+              </p>
             </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] gap-4 px-5 pb-1 text-sm font-light text-text-gray">
+                <span>{t('levelDetail.records.colRecord')}</span>
+                <span>{t('levelDetail.records.colPlayer')}</span>
+                <span>{t('levelDetail.records.colCompleted')}</span>
+                <span className="text-right">
+                  {t('levelDetail.records.colVideo')}
+                </span>
+              </div>
 
-            <div className="flex flex-col gap-2.5 bgdl-skeleton-reveal">
-              {records.map((record, index) => (
-                <VictorRow
-                  key={record.id}
-                  victor={{
-                    ...record,
-                    player: record.holder,
-                    completedAt: record.createdAt,
-                    isFirstVictor: record.progress === 100 && record.holder.id === data?.firstVictor?.id,
-                  }}
-                  rank={((data?.records.page ?? page) - 1) * (data?.records.size ?? 20) + index + 1}
-                  language={i18n.language}
-                />
-              ))}
+              <div className="flex flex-col gap-2.5">
+                {records.map((record, index) => (
+                  <VictorRow
+                    key={record.id}
+                    victor={{
+                      ...record,
+                      player: record.holder,
+                      completedAt: record.createdAt,
+                      isFirstVictor: record.progress === 100 && record.holder.id === data?.firstVictor?.id,
+                    }}
+                    rank={((data?.records.page ?? page) - 1) * (data?.records.size ?? 20) + index + 1}
+                    language={i18n.language}
+                  />
+                ))}
+              </div>
             </div>
-          </>
-        )}
+          )}
+        </SkeletonHandoff>
       </Card>
       <Pagination currentPage={page} totalPages={data?.records.totalPages ?? 0} onPageChange={onPageChange} />
     </section>

@@ -3,22 +3,24 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { RoutePage } from '../../types';
 import { getSafeRedirectPath } from '../../utils';
-import { PendingRouteSkeleton } from '../skeleton/RouteHandoff';
+import { AuthorizationHandoff } from '../skeleton/RouteHandoff';
 
 export function ProtectedRoute({ children }: PropsWithChildren) {
   const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <PendingRouteSkeleton />;
-
-  if (!isAuthenticated) {
+  if (!isLoading && !isAuthenticated) {
     const redirect = encodeURIComponent(
       `${location.pathname}${location.search}`,
     );
     return <Navigate to={`${RoutePage.LOGIN}?redirect=${redirect}`} replace />;
   }
 
-  return children ? <>{children}</> : <Outlet />;
+  return (
+    <AuthorizationHandoff isLoading={isLoading}>
+      {!isLoading && (children || <Outlet />)}
+    </AuthorizationHandoff>
+  );
 }
 
 export function GuestOnlyRoute({ children }: PropsWithChildren) {
@@ -29,31 +31,35 @@ export function GuestOnlyRoute({ children }: PropsWithChildren) {
     RoutePage.HOME,
   );
 
-  if (isLoading) return <PendingRouteSkeleton />;
-
-  if (isAuthenticated) {
+  if (!isLoading && isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
   }
 
-  return children ? <>{children}</> : <Outlet />;
+  return (
+    <AuthorizationHandoff isLoading={isLoading}>
+      {!isLoading && (children || <Outlet />)}
+    </AuthorizationHandoff>
+  );
 }
 
 export function AdminRoute({ children }: PropsWithChildren) {
   const { isAuthenticated, isAdmin, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <PendingRouteSkeleton admin />;
-
-  if (!isAuthenticated) {
+  if (!isLoading && !isAuthenticated) {
     const redirect = encodeURIComponent(
       `${location.pathname}${location.search}`,
     );
     return <Navigate to={`${RoutePage.LOGIN}?redirect=${redirect}`} replace />;
   }
 
-  if (!isAdmin) {
+  if (!isLoading && !isAdmin) {
     return <Navigate to={RoutePage.HOME} replace />;
   }
 
-  return children ? <>{children}</> : <Outlet />;
+  return (
+    <AuthorizationHandoff isLoading={isLoading} admin>
+      {!isLoading && (children || <Outlet />)}
+    </AuthorizationHandoff>
+  );
 }
