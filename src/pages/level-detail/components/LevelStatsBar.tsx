@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import Card from '../../../components/card/Card';
 import Skeleton from '../../../components/skeleton/Skeleton';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { buildPlayerProfileRoute, type IDemonDetails, type IPlayerSummary } from '../../../types';
 import { formatPoints } from '../../../utils';
 
@@ -42,29 +43,26 @@ export function LevelStatsBar({ demon, totalVictors, firstVictor, isLoading = fa
         <span className="text-xs sm:text-sm font-light text-white/90">
           {t('levelDetail.stats.victorsCount')}
         </span>
-        {isLoading ? <Skeleton className="h-8 w-12" /> : (
-          <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-red bgdl-skeleton-reveal">
+        <SkeletonHandoff isLoading={isLoading} announce={false} fallback={<Skeleton className="h-8 w-12" />}>
+          <span className="block text-2xl sm:text-[32px] font-semibold leading-8 text-red">
             {totalVictors ?? '—'}
           </span>
-        )}
+        </SkeletonHandoff>
       </div>
 
       <div className="flex flex-col items-center justify-center gap-1.5 min-w-0">
         <span className="text-xs sm:text-sm font-light text-white/90">
           {t('levelDetail.stats.firstVictor')}
         </span>
-        {isLoading ? <Skeleton className="h-8 w-24 max-w-full" /> : firstVictor ? (
-          <Link
-            to={buildPlayerProfileRoute(firstVictor.id)}
-            className="text-2xl sm:text-[32px] font-semibold leading-8 text-red hover:underline truncate max-w-full bgdl-skeleton-reveal"
-          >
-            {firstVictor.name}
-          </Link>
-        ) : (
-          <span className="text-2xl sm:text-[32px] font-semibold leading-8 text-text-gray">
-            —
-          </span>
-        )}
+        <SkeletonHandoff className="max-w-full" isLoading={isLoading} announce={false} fallback={<Skeleton className="h-8 w-24 max-w-full" />}>
+          {firstVictor ? (
+            <Link to={buildPlayerProfileRoute(firstVictor.id)} className="block truncate text-2xl sm:text-[32px] font-semibold leading-8 text-red hover:underline">
+              {firstVictor.name}
+            </Link>
+          ) : (
+            <span className="block text-2xl sm:text-[32px] font-semibold leading-8 text-text-gray">—</span>
+          )}
+        </SkeletonHandoff>
       </div>
     </Card>
   );

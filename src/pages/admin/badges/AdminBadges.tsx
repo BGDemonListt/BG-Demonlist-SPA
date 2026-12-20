@@ -5,7 +5,7 @@ import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
 import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import QueryError from '../../../components/query-error/QueryError';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useDeleteBadge } from '../../../hooks/badges/useDeleteBadge';
 import { useFetchBadges } from '../../../hooks/badges/useFetchBadges';
@@ -58,29 +58,29 @@ export function AdminBadges() {
       </div>
 
       <Card variant="box" className="p-4 sm:p-6">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="badges" /></SkeletonLoading>
-        ) : badges.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.badges.empty')}</p>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bgdl-skeleton-reveal">
-            {badges.map((badge) => (
-              <AdminBadgeCard
-                key={badge.id}
-                badge={badge}
-                isBusy={deleteBadge.isPending}
-                onManagePlayers={() => setAssigningBadge(badge)}
-                onEdit={() => {
-                  setEditingBadge(badge);
-                  setFormOpen(true);
-                }}
-                onDelete={() => setDeletingBadge(badge)}
-              />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="badges" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : badges.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.badges.empty')}</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {badges.map((badge) => (
+                <AdminBadgeCard
+                  key={badge.id}
+                  badge={badge}
+                  isBusy={deleteBadge.isPending}
+                  onManagePlayers={() => setAssigningBadge(badge)}
+                  onEdit={() => {
+                    setEditingBadge(badge);
+                    setFormOpen(true);
+                  }}
+                  onDelete={() => setDeletingBadge(badge)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
       </Card>
 
       {formOpen && (

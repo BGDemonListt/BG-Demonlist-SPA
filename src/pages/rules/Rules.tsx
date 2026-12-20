@@ -1,11 +1,12 @@
 import { Pencil } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../components/button/Button';
 import GuidelinesMarkdown from '../../components/guidelines-markdown/GuidelinesMarkdown';
 import QueryError from '../../components/query-error/QueryError';
 import Skeleton from '../../components/skeleton/Skeleton';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
+import SkeletonSuspense from '../../components/skeleton/SkeletonSuspense';
 import { useFetchGuidelines } from '../../hooks/guidelines/useFetchGuidelines';
 import { useAuth } from '../../contexts/AuthContext';
 import { RulesSkeletonContent } from '../PageSkeletons';
@@ -19,29 +20,29 @@ export function Rules() {
   const { data, isLoading, isError, refetch } = useFetchGuidelines();
   return (
     <div className="bgdl-container py-8 sm:py-12">
-      {isError && !data ? <QueryError onRetry={() => void refetch()} /> : isLoading || !data ? (
-        <SkeletonLoading><RulesSkeletonContent /></SkeletonLoading>
-      ) : isAdmin && isEditing ? (
-        <Suspense fallback={
-          <SkeletonLoading>
-            <Skeleton className="h-10 w-64 max-w-full mb-5" />
-            <Skeleton className="h-[560px] rounded-2xl" />
-          </SkeletonLoading>
-        }>
-          <GuidelinesEditor guidelines={data} initialView="split" onClose={() => setIsEditing(false)} />
-        </Suspense>
-      ) : (
-        <div className="bgdl-skeleton-reveal">
-          {isAdmin && (
-            <div className="mb-5 flex justify-end">
-              <Button size="sm" variant="surface" leftIcon={<Pencil size={15} />} onClick={() => setIsEditing(true)}>
-                {t('admin.guidelines.editGuidelines')}
-              </Button>
+      <SkeletonHandoff isLoading={isLoading || (!isError && !data)} fallback={<RulesSkeletonContent />}>
+        {!data ? <QueryError onRetry={() => void refetch()} /> : isAdmin && isEditing ? (
+          <SkeletonSuspense fallback={
+            <div className="flex flex-col gap-5">
+              <Skeleton className="h-10 w-64 max-w-full" />
+              <Skeleton className="h-[560px] rounded-2xl" />
             </div>
-          )}
-          <GuidelinesMarkdown markdown={(i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? data.markdownEn : data.markdownBg} />
-        </div>
-      )}
+          }>
+            <GuidelinesEditor guidelines={data} initialView="split" onClose={() => setIsEditing(false)} />
+          </SkeletonSuspense>
+        ) : (
+          <>
+            {isAdmin && (
+              <div className="mb-5 flex justify-end">
+                <Button size="sm" variant="surface" leftIcon={<Pencil size={15} />} onClick={() => setIsEditing(true)}>
+                  {t('admin.guidelines.editGuidelines')}
+                </Button>
+              </div>
+            )}
+            <GuidelinesMarkdown markdown={(i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? data.markdownEn : data.markdownBg} />
+          </>
+        )}
+      </SkeletonHandoff>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import en from '../src/locales/en/translation.json';
 import bg from '../src/locales/bg/translation.json';
 import { createChangePasswordSchema, createSubmitRecordSchema } from '../src/validations/index.ts';
+import SkeletonHandoff from '../src/components/skeleton/SkeletonHandoff.tsx';
 import { formatGdGameVersion, resolveApiFileUrl } from '../src/utils/format.ts';
 import LevelStatsBar from '../src/pages/level-detail/components/LevelStatsBar.tsx';
 import LevelVictorsTable from '../src/pages/level-detail/components/LevelVictorsTable.tsx';
@@ -24,6 +25,29 @@ const render = (component, props) => renderToStaticMarkup(createElement(I18nextP
   createElement(MemoryRouter, null, createElement(component, props))));
 const holder = { id: 'holder', name: 'First Victor', points: 10, position: 1, region: null, badges: [] };
 const demon = { id: 'demon', levelId: 12345, position: 2, points: 321.5 };
+
+test('a pending handoff announces loading and keeps the placeholder and hidden content out of focus order', () => {
+  const html = render(SkeletonHandoff, {
+    isLoading: true,
+    fallback: createElement('div', null, 'Placeholder'),
+    children: createElement('button', null, 'Loaded action'),
+  });
+  assert.match(html, /data-handoff="pending"/);
+  assert.match(html, /role="status">Loading\.\.\.</);
+  assert.match(html, /class="bgdl-handoff-content" hidden=""/);
+  assert.match(html, /aria-hidden="true" inert=""/);
+});
+
+test('a ready handoff renders cached content without a placeholder or loading status', () => {
+  const html = render(SkeletonHandoff, {
+    isLoading: false,
+    fallback: createElement('div', null, 'Placeholder'),
+    children: createElement('button', null, 'Loaded action'),
+  });
+  assert.match(html, /data-handoff="ready"/);
+  assert.match(html, /<button>Loaded action<\/button>/);
+  assert.doesNotMatch(html, /Placeholder|role="status"| hidden=""/);
+});
 
 test('victor stats use envelope totals and First Victor independently of visible rows', () => {
   const html = render(LevelStatsBar, { demon, totalVictors: 45, firstVictor: holder });

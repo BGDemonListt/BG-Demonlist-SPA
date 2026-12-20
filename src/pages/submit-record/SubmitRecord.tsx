@@ -7,7 +7,7 @@ import Card from '../../components/card/Card';
 import QueryError from '../../components/query-error/QueryError';
 import SectionBanner from '../../components/section-banner/SectionBanner';
 import Skeleton from '../../components/skeleton/Skeleton';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import { RoutePage } from '../../types';
 import DemonSelectDropdown from './components/DemonSelectDropdown';
 import FormFieldSection from './components/FormFieldSection';
@@ -55,22 +55,13 @@ export function SubmitRecord() {
             title={t('submitRecord.levelLabel')}
             helpText={t('submitRecord.levelHelp')}
           >
-            {isDemonsError ? <QueryError onRetry={retryDemons} /> : isDemonsLoading ? (
-              <SkeletonLoading><Skeleton className="h-14" /></SkeletonLoading>
-            ) : <Controller
-              name="demonId"
-              control={control}
-              render={({ field }) => (
-                <div className="bgdl-skeleton-reveal">
-                  <DemonSelectDropdown
-                    demons={demons}
-                    value={field.value}
-                    onChange={field.onChange}
-                    error={errors.demonId?.message}
-                  />
-                </div>
+            <SkeletonHandoff isLoading={isDemonsLoading} fallback={<Skeleton className="h-14" />}>
+              {isDemonsError ? <QueryError onRetry={retryDemons} /> : !isDemonsLoading && (
+                <Controller name="demonId" control={control} render={({ field }) => (
+                  <DemonSelectDropdown demons={demons} value={field.value} onChange={field.onChange} error={errors.demonId?.message} />
+                )} />
               )}
-            />}
+            </SkeletonHandoff>
           </FormFieldSection>
 
           <RecordEvidenceFields register={register} errors={errors} />

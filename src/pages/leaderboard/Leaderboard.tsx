@@ -4,7 +4,7 @@ import Card from '../../components/card/Card';
 import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import QueryError from '../../components/query-error/QueryError';
 import { PLAYERS_PAGE_SIZE } from '../../constants';
 import { useFetchPlayers } from '../../hooks/players/useFetchPlayers';
@@ -71,47 +71,47 @@ export function Leaderboard() {
           </div>
 
           <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-5">
-            {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
-              <SkeletonLoading><LeaderboardRowsSkeleton /></SkeletonLoading>
-            ) : players.length === 0 ? (
-              <div className="py-12 px-4 flex flex-col items-center text-center gap-3.5">
-                <p className="text-base font-semibold text-white">
-                  {t('leaderboard.emptyTitle')}
-                </p>
-                <p className="text-sm text-text-gray max-w-sm">
-                  {t('leaderboard.emptyDescription')}
-                </p>
-                {(urlSearch || selectedRegion) && (
-                  <Button variant="outline" size="sm" onClick={handleResetFilters}>
-                    {t('leaderboard.clearFilters')}
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <div
-                className={cn(
-                  'flex flex-col gap-2.5 transition-opacity bgdl-skeleton-reveal',
-                  isPlaceholderData && 'opacity-65',
-                )}
-                aria-busy={isPlaceholderData}
-              >
-                {players.map((player, index) => {
-                  const fallbackRank =
-                    (currentPage - 1) * PLAYERS_PAGE_SIZE + index + 1;
-                  const displayRank =
-                    selectedRegion && !urlSearch
-                      ? fallbackRank
-                      : (player.position ?? fallbackRank);
-                  return (
-                    <PlayerRow
-                      key={player.id}
-                      player={player}
-                      displayRank={displayRank}
-                    />
-                  );
-                })}
-              </div>
-            )}
+            <SkeletonHandoff isLoading={isLoading} fallback={<LeaderboardRowsSkeleton />}>
+              {isError ? <QueryError onRetry={() => void refetch()} /> : players.length === 0 ? (
+                <div className="py-12 px-4 flex flex-col items-center text-center gap-3.5">
+                  <p className="text-base font-semibold text-white">
+                    {t('leaderboard.emptyTitle')}
+                  </p>
+                  <p className="text-sm text-text-gray max-w-sm">
+                    {t('leaderboard.emptyDescription')}
+                  </p>
+                  {(urlSearch || selectedRegion) && (
+                    <Button variant="outline" size="sm" onClick={handleResetFilters}>
+                      {t('leaderboard.clearFilters')}
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <div
+                  className={cn(
+                    'flex flex-col gap-2.5 transition-opacity',
+                    isPlaceholderData && 'opacity-65',
+                  )}
+                  aria-busy={isPlaceholderData}
+                >
+                  {players.map((player, index) => {
+                    const fallbackRank =
+                      (currentPage - 1) * PLAYERS_PAGE_SIZE + index + 1;
+                    const displayRank =
+                      selectedRegion && !urlSearch
+                        ? fallbackRank
+                        : (player.position ?? fallbackRank);
+                    return (
+                      <PlayerRow
+                        key={player.id}
+                        player={player}
+                        displayRank={displayRank}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+            </SkeletonHandoff>
 
             <Pagination
               currentPage={currentPage}

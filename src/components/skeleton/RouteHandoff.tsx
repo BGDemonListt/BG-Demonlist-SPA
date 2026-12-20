@@ -1,31 +1,30 @@
-import { isValidElement, Suspense, type PropsWithChildren, type ReactElement } from 'react';
+import { isValidElement, type PropsWithChildren, type ReactElement } from 'react';
 import { useLocation, useMatches } from 'react-router';
 import { AdminLayoutSkeleton, AdminSectionSkeleton } from '../../pages/admin/AdminSkeletons';
-import SkeletonLoading from './SkeletonLoading';
+import SkeletonHandoff from './SkeletonHandoff';
+import SkeletonSuspense from './SkeletonSuspense';
 
 export function RouteHandoff({ fallback, children }: PropsWithChildren<{ fallback: ReactElement }>) {
   const { pathname } = useLocation();
 
   return (
-    <Suspense key={pathname} fallback={<SkeletonLoading>{fallback}</SkeletonLoading>}>
-      <div className="bgdl-skeleton-reveal">{children}</div>
-    </Suspense>
+    <SkeletonSuspense key={pathname} fallback={fallback}>{children}</SkeletonSuspense>
   );
 }
 
-export function PendingRouteSkeleton({ admin = false }: { admin?: boolean }) {
+export function AuthorizationHandoff({ admin = false, isLoading, children }: PropsWithChildren<{ admin?: boolean; isLoading: boolean }>) {
   const handle = useMatches().at(-1)?.handle;
-  const fallback = handle && typeof handle === 'object' && 'fallback' in handle
+  const matchedFallback = handle && typeof handle === 'object' && 'fallback' in handle
     ? handle.fallback
     : null;
+  const fallback = isValidElement(matchedFallback) ? matchedFallback : null;
+  const pending = admin ? (
+    <AdminLayoutSkeleton>{fallback ?? <AdminSectionSkeleton section="records" />}</AdminLayoutSkeleton>
+  ) : fallback;
 
   return (
-    <SkeletonLoading>
-      {admin ? (
-        <AdminLayoutSkeleton>
-          {isValidElement(fallback) ? fallback : <AdminSectionSkeleton section="records" />}
-        </AdminLayoutSkeleton>
-      ) : isValidElement(fallback) ? fallback : null}
-    </SkeletonLoading>
+    <SkeletonHandoff isLoading={isLoading} fallback={pending}>
+      {children}
+    </SkeletonHandoff>
   );
 }
