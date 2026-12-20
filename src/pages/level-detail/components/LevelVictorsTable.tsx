@@ -21,7 +21,7 @@ interface LevelVictorsTableProps {
 }
 
 export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, page, onPageChange }: LevelVictorsTableProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const records = data?.records.content ?? [];
 
   return (
@@ -53,10 +53,9 @@ export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, pa
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] gap-4 px-5 pb-1 text-sm font-light text-text-gray">
+              <div className="hidden md:grid grid-cols-[90px_1fr_140px] gap-4 px-5 pb-1 text-sm font-light text-text-gray">
                 <span>{t('levelDetail.records.colRecord')}</span>
                 <span>{t('levelDetail.records.colPlayer')}</span>
-                <span>{t('levelDetail.records.colCompleted')}</span>
                 <span className="text-right">
                   {t('levelDetail.records.colVideo')}
                 </span>
@@ -67,13 +66,13 @@ export function LevelVictorsTable({ demon, data, isLoading, isError, onRetry, pa
                   <VictorRow
                     key={record.id}
                     victor={{
-                      ...record,
+                      id: record.id,
+                      progress: record.progress,
+                      youtubeUrl: record.youtubeUrl,
                       player: record.holder,
-                      completedAt: record.createdAt,
                       isFirstVictor: record.progress === 100 && record.holder.id === data?.firstVictor?.id,
                     }}
                     rank={((data?.records.page ?? page) - 1) * (data?.records.size ?? 20) + index + 1}
-                    language={i18n.language}
                   />
                 ))}
               </div>

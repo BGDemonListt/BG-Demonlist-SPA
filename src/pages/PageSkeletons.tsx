@@ -98,10 +98,9 @@ export function DemonListSkeleton() {
 export function LevelVictorRowsSkeleton() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="hidden md:grid grid-cols-[90px_1fr_220px_140px] items-center gap-4 px-5 pb-1 h-6">
+      <div className="hidden md:grid grid-cols-[90px_1fr_140px] items-center gap-4 px-5 pb-1 h-6">
         <Skeleton className="h-3 w-14" />
         <Skeleton className="h-3 w-14" />
-        <Skeleton className="h-3 w-20" />
         <Skeleton className="h-3 w-12 justify-self-end" />
       </div>
       <SkeletonRows count={3} className="flex flex-col gap-2.5" rowClassName="h-[54px]" />

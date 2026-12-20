@@ -79,20 +79,22 @@ test('victor stats use envelope totals and First Victor independently of visible
 });
 
 test('first displayed row receives no First Victor highlight unless marked', () => {
-  const victor = { id: 'record', player: holder, progress: 50, youtubeUrl: 'https://youtu.be/12345678901', completedAt: '2026-01-01T12:00:00', isFirstVictor: false };
-  const html = render(VictorRow, { victor, rank: 1, language: 'en' });
+  const victor = { id: 'record', player: holder, progress: 50, youtubeUrl: 'https://youtu.be/12345678901', isFirstVictor: false };
+  const html = render(VictorRow, { victor, rank: 1 });
   assert.doesNotMatch(html, /border-red bg-box-red/);
   assert.match(html, /50%/);
-  assert.match(render(VictorRow, { victor: { ...victor, progress: 100, isFirstVictor: true }, rank: 22, language: 'en' }), /border-red bg-box-red/);
+  assert.match(render(VictorRow, { victor: { ...victor, progress: 100, isFirstVictor: true }, rank: 22 }), /border-red bg-box-red/);
 });
 
-test('record table renders page offsets and server pagination', () => {
-  const data = { records: page([{ id: 'record', progress: 65, youtubeUrl: 'https://youtu.be/12345678901', createdAt: '2026-01-01T12:00:00', holder }], 2, 3), totalVictors: 45, firstVictor: null };
+test('record table renders page offsets and server pagination without submission dates', () => {
+  const createdAt = new Date(Date.now() - 2 * 86400000).toISOString();
+  const data = { records: page([{ id: 'record', progress: 65, youtubeUrl: 'https://youtu.be/12345678901', createdAt, holder }], 2, 3), totalVictors: 45, firstVictor: null };
   const html = render(LevelVictorsTable, { demon, data, page: 2, isLoading: false, isError: false, onRetry() {}, onPageChange() {} });
   assert.match(html, /#21/);
   assert.match(html, /65%/);
   assert.match(html, /aria-current="page"/);
-  assert.match(html, /Submitted/);
+  assert.match(html, /href="https:\/\/youtu\.be\/12345678901"/);
+  assert.doesNotMatch(html, />Submitted<|\bago\b/);
 });
 
 test('API badges resolve server icons and nullable colors have a fallback', () => {
