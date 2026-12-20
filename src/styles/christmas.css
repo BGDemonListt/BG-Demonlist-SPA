@@ -2,6 +2,26 @@
   --ice-color: color-mix(in srgb, var(--color-white) 90%, var(--color-blue));
 }
 
+[data-winter-mode='true'][data-background-snow='true'] {
+  --snow-bright: color-mix(in srgb, var(--ice-color) 36%, transparent);
+  --snow-soft: color-mix(in srgb, var(--ice-color) 19%, transparent);
+
+  background-image:
+    radial-gradient(circle at 17% 23%, var(--snow-bright) 1px, transparent 1.7px),
+    radial-gradient(circle at 63% 86%, var(--snow-soft) 0.7px, transparent 1.45px),
+    radial-gradient(circle at 92% 61%, var(--snow-soft) 0.85px, transparent 1.55px),
+    radial-gradient(circle at 38% 37%, var(--snow-bright) 1.15px, transparent 1.85px),
+    radial-gradient(circle at 74% 14%, var(--snow-soft) 0.65px, transparent 1.4px),
+    radial-gradient(circle at 27% 76%, var(--snow-soft) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 57% 51%, var(--snow-soft) 0.75px, transparent 1.5px),
+    radial-gradient(circle at 86% 32%, var(--snow-soft) 0.95px, transparent 1.65px),
+    var(--bgdl-grid-lines);
+  background-size:
+    257px 271px, 163px 209px, 197px 241px, 347px 307px,
+    223px 167px, 269px 181px, 211px 289px, 311px 233px,
+    var(--bgdl-grid-size), var(--bgdl-grid-size);
+}
+
 [data-winter-mode='true'] .bgdl-frosted-nav {
   position: relative;
 }
