@@ -71,7 +71,7 @@ export function Header() {
       <div className="bgdl-container">
         <nav
           aria-label={t('common.mainNav')}
-          className="bg-box border-2 border-box-outline rounded-xl px-4 sm:px-7 lg:px-10 h-[72px] sm:h-[78px] flex items-center justify-between gap-4"
+          className="bgdl-frosted-nav bg-box border-2 border-box-outline rounded-xl px-4 sm:px-7 lg:px-10 h-[72px] sm:h-[78px] flex items-center justify-between gap-4"
         >
           <Link
             to={RoutePage.HOME}
