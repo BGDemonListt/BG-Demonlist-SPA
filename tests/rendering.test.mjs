@@ -10,6 +10,8 @@ import bg from '../src/locales/bg/translation.json';
 import { createChangePasswordSchema, createSubmitRecordSchema } from '../src/validations/index.ts';
 import SkeletonHandoff from '../src/components/skeleton/SkeletonHandoff.tsx';
 import { formatGdGameVersion, resolveApiFileUrl } from '../src/utils/format.ts';
+import MobileAuthSection from '../src/components/header/MobileAuthSection.tsx';
+import UserMenuDropdown from '../src/components/header/UserMenuDropdown.tsx';
 import LevelStatsBar from '../src/pages/level-detail/components/LevelStatsBar.tsx';
 import LevelVictorsTable from '../src/pages/level-detail/components/LevelVictorsTable.tsx';
 import VictorRow from '../src/pages/level-detail/components/VictorRow.tsx';
@@ -47,6 +49,25 @@ test('a ready handoff renders cached content without a placeholder or loading st
   assert.match(html, /data-handoff="ready"/);
   assert.match(html, /<button>Loaded action<\/button>/);
   assert.doesNotMatch(html, /Placeholder|role="status"| hidden=""/);
+});
+
+test('mobile and desktop account names link to the linked player profile', () => {
+  const user = { name: 'ExamplePlayer', playerId: 'player-1' };
+  const mobile = render(MobileAuthSection, { user, isAuthenticated: true });
+  const desktop = render(UserMenuDropdown, { user, isOpen: false });
+  assert.match(mobile, /href="\/players\/player-1"[^>]*>.*>ExamplePlayer<\/span><\/a>/);
+  assert.match(desktop, /href="\/players\/player-1"[^>]*>ExamplePlayer<\/a>/);
+  assert.match(desktop, /aria-haspopup="menu" aria-label="Open menu"/);
+});
+
+test('accounts without a linked player have no account profile link', () => {
+  const user = { name: 'ExamplePlayer', playerId: null };
+  const mobile = render(MobileAuthSection, { user, isAuthenticated: true });
+  const desktop = render(UserMenuDropdown, { user, isOpen: true });
+  assert.match(mobile, />ExamplePlayer</);
+  assert.match(desktop, />ExamplePlayer</);
+  assert.doesNotMatch(mobile, /href="\/players\//);
+  assert.doesNotMatch(desktop, /href="\/players\//);
 });
 
 test('victor stats use envelope totals and First Victor independently of visible rows', () => {
