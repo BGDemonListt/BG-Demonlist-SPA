@@ -56,7 +56,7 @@ export function HomeHeroSection({
     : [];
 
   return (
-    <section className="relative -mt-[88px] sm:-mt-[98px] overflow-hidden rounded-b-[24px]">
+    <section className="bgdl-hero-snow relative -mt-[88px] sm:-mt-[98px] overflow-hidden rounded-b-[24px]">
       <video
         ref={videoRef}
         src={HERO_VIDEO_SRC}

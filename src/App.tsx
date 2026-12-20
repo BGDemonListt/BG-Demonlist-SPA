@@ -16,7 +16,10 @@ function AppShell() {
   const { t } = useTranslation();
 
   return (
-    <div className="bgdl-grid-canvas min-h-screen text-white flex flex-col">
+    <div
+      className="bgdl-grid-canvas min-h-screen text-white flex flex-col"
+      data-winter-mode={FEATURE_FLAGS.WINTER_MODE}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-red focus:text-white focus:text-sm focus:font-semibold"

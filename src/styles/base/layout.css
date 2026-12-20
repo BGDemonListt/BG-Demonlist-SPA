@@ -36,11 +36,14 @@
 }
 
 .bgdl-grid-canvas {
-  background-color: var(--color-bg);
-  background-image:
+  --bgdl-grid-lines:
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 72px 72px;
+  --bgdl-grid-size: 72px 72px;
+
+  background-color: var(--color-bg);
+  background-image: var(--bgdl-grid-lines);
+  background-size: var(--bgdl-grid-size);
 }
 
 .bgdl-container {
