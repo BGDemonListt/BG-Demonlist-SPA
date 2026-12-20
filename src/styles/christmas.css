@@ -1,9 +1,13 @@
-:is(.bgdl-frosted-nav, .bgdl-hero-snow) {
+[data-winter-mode='true'] {
   --ice-color: color-mix(in srgb, var(--color-white) 90%, var(--color-blue));
 }
 
-.bgdl-frosted-nav::before,
-.bgdl-frosted-nav::after {
+[data-winter-mode='true'] .bgdl-frosted-nav {
+  position: relative;
+}
+
+[data-winter-mode='true'] .bgdl-frosted-nav::before,
+[data-winter-mode='true'] .bgdl-frosted-nav::after {
   content: '';
   position: absolute;
   top: -4px;
@@ -20,11 +24,11 @@
   );
 }
 
-.bgdl-frosted-nav::before {
+[data-winter-mode='true'] .bgdl-frosted-nav::before {
   left: -2px;
 }
 
-.bgdl-frosted-nav::after {
+[data-winter-mode='true'] .bgdl-frosted-nav::after {
   right: -2px;
   width: clamp(2.4rem, 5vw, 4rem);
   height: clamp(0.9rem, 1.7vw, 1.4rem);
@@ -32,28 +36,45 @@
   opacity: 0.85;
 }
 
-.bgdl-hero-snow::after {
-  --snow-near: color-mix(in srgb, var(--ice-color) 48%, transparent);
-  --snow-far: color-mix(in srgb, var(--ice-color) 26%, transparent);
+[data-winter-mode='true'] .bgdl-hero-snow::after {
+  --snow-near: color-mix(in srgb, var(--ice-color) 55%, transparent);
+  --snow-far: color-mix(in srgb, var(--ice-color) 30%, transparent);
 
   content: '';
   position: absolute;
   inset: 6rem 0 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 5% 13%, var(--snow-near) 1px, transparent 1.8px),
+    radial-gradient(circle at 5% 13%, var(--snow-near) 1.3px, transparent 2px),
+    radial-gradient(circle at 13% 8%, var(--snow-far) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 23% 12%, var(--snow-near) 0.9px, transparent 1.7px),
     radial-gradient(circle at 9% 27%, var(--snow-far) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 17% 23%, var(--snow-near) 1.2px, transparent 2px),
+    radial-gradient(circle at 13% 36%, var(--snow-far) 0.9px, transparent 1.6px),
     radial-gradient(circle at 4% 43%, var(--snow-far) 0.8px, transparent 1.5px),
-    radial-gradient(circle at 7% 66%, var(--snow-near) 1px, transparent 1.7px),
+    radial-gradient(circle at 11% 53%, var(--snow-near) 1.05px, transparent 1.8px),
+    radial-gradient(circle at 19% 59%, var(--snow-far) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 7% 66%, var(--snow-near) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 14% 75%, var(--snow-far) 0.7px, transparent 1.5px),
+    radial-gradient(circle at 5% 86%, var(--snow-far) 1px, transparent 1.7px),
+    radial-gradient(circle at 34% 7%, var(--snow-far) 0.7px, transparent 1.5px),
+    radial-gradient(circle at 56% 13%, var(--snow-far) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 68% 7%, var(--snow-near) 1px, transparent 1.8px),
+    radial-gradient(circle at 78% 15%, var(--snow-far) 0.9px, transparent 1.6px),
     radial-gradient(circle at 92% 10%, var(--snow-far) 0.9px, transparent 1.6px),
-    radial-gradient(circle at 96% 21%, var(--snow-near) 1.15px, transparent 1.9px),
+    radial-gradient(circle at 96% 21%, var(--snow-near) 1.4px, transparent 2.2px),
+    radial-gradient(circle at 87% 23%, var(--snow-near) 0.9px, transparent 1.6px),
     radial-gradient(circle at 90% 39%, var(--snow-far) 0.7px, transparent 1.4px),
+    radial-gradient(circle at 96% 44%, var(--snow-near) 1px, transparent 1.8px),
+    radial-gradient(circle at 82% 48%, var(--snow-far) 0.85px, transparent 1.6px),
     radial-gradient(circle at 95% 55%, var(--snow-far) 0.9px, transparent 1.6px),
-    radial-gradient(circle at 93% 73%, var(--snow-near) 0.9px, transparent 1.6px);
+    radial-gradient(circle at 87% 62%, var(--snow-far) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 93% 73%, var(--snow-near) 1.3px, transparent 2.1px),
+    radial-gradient(circle at 97% 83%, var(--snow-far) 0.9px, transparent 1.6px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bgdl-hero-snow::after {
+  [data-winter-mode='true'] .bgdl-hero-snow::after {
     animation: bgdl-snow-settle 4s ease-out both;
   }
 }
