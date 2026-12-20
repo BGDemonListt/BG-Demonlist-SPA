@@ -7,7 +7,7 @@ import DemonBannerCard from '../../components/demon-banner-card/DemonBannerCard'
 import Pagination from '../../components/pagination/Pagination';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import QueryError from '../../components/query-error/QueryError';
 import { useFetchDemons } from '../../hooks/demons/useFetchDemons';
 import { useFetchSkillsetTags } from '../../hooks/demons/useFetchSkillsetTags';
@@ -95,38 +95,38 @@ export function DemonList() {
       )}
 
       <div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${activeTier}`} tabIndex={0} className="flex flex-col gap-5 sm:gap-6">
-        {isError ? <QueryError onRetry={() => void refetch()} /> : isLoading ? (
-          <SkeletonLoading><DemonRowsSkeleton /></SkeletonLoading>
-        ) : demons.length === 0 ? (
-          <Card
-            variant="box"
-            className="p-10 sm:p-14 flex flex-col items-center text-center gap-4"
-          >
-            <p className="text-lg font-semibold text-white">
-              {t('demonList.emptyTitle')}
-            </p>
-            <p className="text-sm text-text-gray max-w-md">
-              {t('demonList.emptyDescription')}
-            </p>
-            {(urlSearch || selectedTagIds.length > 0) && (
-              <Button variant="outline" onClick={handleResetAll}>
-                {t('demonList.clearFilters')}
-              </Button>
-            )}
-          </Card>
-        ) : (
-          <div
-            className={cn(
-              'flex flex-col gap-4 transition-opacity bgdl-skeleton-reveal',
-              isPlaceholderData && 'opacity-65',
-            )}
-            aria-busy={isPlaceholderData}
-          >
-            {demons.map((demon) => (
-              <DemonBannerCard key={demon.id} demon={demon} />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<DemonRowsSkeleton />}>
+          {isError ? <QueryError onRetry={() => void refetch()} /> : demons.length === 0 ? (
+            <Card
+              variant="box"
+              className="p-10 sm:p-14 flex flex-col items-center text-center gap-4"
+            >
+              <p className="text-lg font-semibold text-white">
+                {t('demonList.emptyTitle')}
+              </p>
+              <p className="text-sm text-text-gray max-w-md">
+                {t('demonList.emptyDescription')}
+              </p>
+              {(urlSearch || selectedTagIds.length > 0) && (
+                <Button variant="outline" onClick={handleResetAll}>
+                  {t('demonList.clearFilters')}
+                </Button>
+              )}
+            </Card>
+          ) : (
+            <div
+              className={cn(
+                'flex flex-col gap-4 transition-opacity',
+                isPlaceholderData && 'opacity-65',
+              )}
+              aria-busy={isPlaceholderData}
+            >
+              {demons.map((demon) => (
+                <DemonBannerCard key={demon.id} demon={demon} />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
 
         <Pagination
           currentPage={currentPage}

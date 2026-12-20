@@ -1,9 +1,38 @@
-.bgdl-skeleton-reveal {
-  animation: bgdl-skeleton-reveal 180ms ease-out;
+.bgdl-handoff {
+  position: relative;
+  display: flow-root;
 }
 
-@keyframes bgdl-skeleton-reveal {
-  from { opacity: 0.65; }
+.bgdl-handoff-content,
+.bgdl-handoff-placeholder {
+  display: flow-root;
+}
+
+.bgdl-handoff-content[hidden] {
+  display: none;
+}
+
+.bgdl-handoff-placeholder {
+  pointer-events: none;
+}
+
+.bgdl-handoff[data-handoff='pending'] > .bgdl-handoff-placeholder {
+  animation: bgdl-placeholder-in var(--skeleton-fade-in) linear var(--skeleton-delay) backwards;
+}
+
+.bgdl-handoff[data-handoff='reveal'] > .bgdl-handoff-placeholder {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  opacity: 0;
+}
+
+.bgdl-handoff[data-handoff='reveal'] > .bgdl-handoff-placeholder .bgdl-skeleton {
+  animation-play-state: paused;
+}
+
+@keyframes bgdl-placeholder-in {
+  from { opacity: 0; }
 }
 
 .bgdl-tier-highlight {
@@ -16,8 +45,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bgdl-skeleton-reveal {
-    animation: none;
+  .bgdl-handoff[data-handoff='pending'] > .bgdl-handoff-placeholder {
+    animation-duration: 0ms;
   }
 
   .bgdl-tier-highlight,

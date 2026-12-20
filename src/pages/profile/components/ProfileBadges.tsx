@@ -60,7 +60,7 @@ export function ProfileBadges({ badges }: ProfileBadgesProps) {
                   {/* Hover / Focus Tooltip */}
                   <div
                     role="tooltip"
-                    className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 w-52 rounded-xl bg-dark-bg border border-box-outline px-3.5 py-2.5 text-center shadow-2xl z-30"
+                    className="pointer-events-none opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0 transition-all duration-150 absolute bottom-full mb-2.5 left-1/2 -translate-x-1/2 w-52 rounded-xl bg-content-box border border-box-outline px-3.5 py-2.5 text-center shadow-2xl z-30"
                   >
                     <p className="text-xs font-semibold text-white">
                       {badge.name}

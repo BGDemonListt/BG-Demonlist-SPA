@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { getButtonClasses } from '../../components/button/buttonStyles';
 import Card from '../../components/card/Card';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFetchPlayerDetails } from '../../hooks/players/useFetchPlayerDetails';
 import { RoutePage } from '../../types';
@@ -19,51 +19,28 @@ export function Profile() {
   const { user } = useAuth();
   const { data: player, isLoading, isError } = useFetchPlayerDetails(id);
 
-  if (isLoading) {
-    return <SkeletonLoading><ProfileSkeleton /></SkeletonLoading>;
-  }
-
-  if (isError || !player) {
-    return (
-      <div className="bgdl-container py-12 sm:py-16">
-        <Card
-          variant="box"
-          className="max-w-lg mx-auto p-8 sm:p-10 flex flex-col items-center text-center gap-4"
-        >
-          <h1 className="text-2xl font-semibold text-white">
-            {t('profile.notFoundTitle')}
-          </h1>
-          <p className="text-sm text-text-gray">
-            {t('profile.notFoundDescription')}
-          </p>
-          <Link
-            to={RoutePage.LEADERBOARD}
-            className={getButtonClasses('primary', 'md', 'mt-2')}
-          >
-            <ArrowLeft size={16} />
-            <span>{t('profile.backToLeaderboard')}</span>
-          </Link>
-        </Card>
-      </div>
-    );
-  }
-
-  const isOwnProfile = Boolean(user?.playerId && user.playerId === player.id);
-
   return (
-    <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7 bgdl-skeleton-reveal">
-      <ProfileHeroBanner
-        key={player.id}
-        player={player}
-        isOwnProfile={isOwnProfile}
-      />
-      <ProfileStatsBar player={player} />
-      <ProfileBadges badges={player.badges ?? []} />
-      <ProfileCompletedDemons
-        key={player.id}
-        completedDemons={player.completedDemons ?? []}
-      />
-    </div>
+    <SkeletonHandoff isLoading={isLoading} fallback={<ProfileSkeleton />}>
+      {isError || !player ? (
+        <div className="bgdl-container py-12 sm:py-16">
+          <Card variant="box" className="max-w-lg mx-auto p-8 sm:p-10 flex flex-col items-center text-center gap-4">
+            <h1 className="text-2xl font-semibold text-white">{t('profile.notFoundTitle')}</h1>
+            <p className="text-sm text-text-gray">{t('profile.notFoundDescription')}</p>
+            <Link to={RoutePage.LEADERBOARD} className={getButtonClasses('primary', 'md', 'mt-2')}>
+              <ArrowLeft size={16} />
+              <span>{t('profile.backToLeaderboard')}</span>
+            </Link>
+          </Card>
+        </div>
+      ) : (
+        <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7">
+          <ProfileHeroBanner key={player.id} player={player} isOwnProfile={user?.playerId === player.id} />
+          <ProfileStatsBar player={player} />
+          <ProfileBadges badges={player.badges ?? []} />
+          <ProfileCompletedDemons key={player.id} completedDemons={player.completedDemons ?? []} />
+        </div>
+      )}
+    </SkeletonHandoff>
   );
 }
 

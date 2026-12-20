@@ -7,7 +7,7 @@ import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import Pagination from '../../../components/pagination/Pagination';
 import QueryError from '../../../components/query-error/QueryError';
 import SearchInput from '../../../components/search-input/SearchInput';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import { useFetchBadges } from '../../../hooks/badges/useFetchBadges';
 import { useFetchDemonOptions } from '../../../hooks/demons/useFetchDemonOptions';
@@ -85,30 +85,30 @@ export function AdminEvents() {
       />
 
       <Card variant="box" className="p-4 sm:p-6 flex flex-col gap-4">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="events" /></SkeletonLoading>
-        ) : events.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.events.empty')}</p>
-        ) : (
-          <div className="flex flex-col gap-3 bgdl-skeleton-reveal">
-            {events.map((event) => (
-              <AdminEventRow
-                key={event.id}
-                event={event}
-                demon={demons.find((d) => d.id === event.demonId)}
-                badge={badges.find((b) => b.id === event.badgeId)}
-                isBusy={deleteEvent.isPending}
-                onEdit={() => {
-                  setEditingEvent(event);
-                  setModalOpen(true);
-                }}
-                onDelete={() => setDeletingEvent(event)}
-              />
-            ))}
-          </div>
-        )}
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="events" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : events.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.events.empty')}</p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {events.map((event) => (
+                <AdminEventRow
+                  key={event.id}
+                  event={event}
+                  demon={demons.find((d) => d.id === event.demonId)}
+                  badge={badges.find((b) => b.id === event.badgeId)}
+                  isBusy={deleteEvent.isPending}
+                  onEdit={() => {
+                    setEditingEvent(event);
+                    setModalOpen(true);
+                  }}
+                  onDelete={() => setDeletingEvent(event)}
+                />
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
         <Pagination currentPage={page} totalPages={data?.totalPages ?? 1} onPageChange={setPage} />
       </Card>
 

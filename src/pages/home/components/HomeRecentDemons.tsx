@@ -4,7 +4,7 @@ import { getButtonClasses } from '../../../components/button/buttonStyles';
 import DemonBannerCard from '../../../components/demon-banner-card/DemonBannerCard';
 import QueryError from '../../../components/query-error/QueryError';
 import SectionBanner from '../../../components/section-banner/SectionBanner';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { DemonRowsSkeleton } from '../../PageSkeletons';
 import { RoutePage, type IDemonSummary } from '../../../types';
 
@@ -36,19 +36,19 @@ export function HomeRecentDemons({
         }
       />
 
-      {isError ? (
-        <QueryError onRetry={onRetry} />
-      ) : isLoading ? (
-        <SkeletonLoading><DemonRowsSkeleton /></SkeletonLoading>
-      ) : demons.length === 0 ? (
-        <p className="text-text-gray text-center py-8">{t('home.noDemons')}</p>
-      ) : (
-        <div className="flex flex-col gap-4 bgdl-skeleton-reveal">
-          {demons.map((demon) => (
-            <DemonBannerCard key={demon.id} demon={demon} />
-          ))}
-        </div>
-      )}
+      <SkeletonHandoff isLoading={isLoading} fallback={<DemonRowsSkeleton count={5} />}>
+        {isError ? (
+          <QueryError onRetry={onRetry} />
+        ) : demons.length === 0 ? (
+          <p className="text-text-gray text-center py-8">{t('home.noDemons')}</p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {demons.map((demon) => (
+              <DemonBannerCard key={demon.id} demon={demon} />
+            ))}
+          </div>
+        )}
+      </SkeletonHandoff>
     </section>
   );
 }

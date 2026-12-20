@@ -5,7 +5,7 @@ import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
 import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
 import QueryError from '../../../components/query-error/QueryError';
-import SkeletonLoading from '../../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../../components/skeleton/SkeletonHandoff';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
 import SkillsetTagPill from '../../../components/skillset-tag-pill/SkillsetTagPill';
 import { useDeleteSkillsetTag } from '../../../hooks/demons/useDeleteSkillsetTag';
@@ -56,46 +56,46 @@ export function AdminTags() {
       </div>
 
       <Card variant="box" className="p-4 sm:p-6">
-        {isError ? (
-          <QueryError onRetry={() => void refetch()} />
-        ) : isLoading ? (
-          <SkeletonLoading><AdminRowsSkeleton section="tags" /></SkeletonLoading>
-        ) : tags.length === 0 ? (
-          <p className="py-10 text-center text-sm text-text-gray">{t('admin.tags.empty')}</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bgdl-skeleton-reveal">
-            {tags.map((tag) => (
-              <div
-                key={tag.id}
-                className="rounded-xl bg-content-box border border-box-outline/80 px-4 py-3 flex items-center justify-between gap-3"
-              >
-                <SkillsetTagPill name={tag.name} />
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    aria-label={t('admin.actions.edit')}
-                    onClick={() => {
-                      setEditingTag(tag);
-                      setModalOpen(true);
-                    }}
-                    className="p-2 rounded-lg text-text-gray hover:text-white hover:bg-highlight-box transition-colors cursor-pointer"
-                  >
-                    <Pencil size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deleteTag.isPending}
-                    aria-label={t('admin.actions.delete')}
-                    onClick={() => setDeletingTag(tag)}
-                    className="p-2 rounded-lg text-text-gray hover:text-red hover:bg-box-red transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    <Trash2 size={15} />
-                  </button>
+        <SkeletonHandoff isLoading={isLoading} fallback={<AdminRowsSkeleton section="tags" />}>
+          {isError ? (
+            <QueryError onRetry={() => void refetch()} />
+          ) : tags.length === 0 ? (
+            <p className="py-10 text-center text-sm text-text-gray">{t('admin.tags.empty')}</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {tags.map((tag) => (
+                <div
+                  key={tag.id}
+                  className="rounded-xl bg-content-box border border-box-outline/80 px-4 py-3 flex items-center justify-between gap-3"
+                >
+                  <SkillsetTagPill name={tag.name} />
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label={t('admin.actions.edit')}
+                      onClick={() => {
+                        setEditingTag(tag);
+                        setModalOpen(true);
+                      }}
+                      className="p-2 rounded-lg text-text-gray hover:text-white hover:bg-highlight-box transition-colors cursor-pointer"
+                    >
+                      <Pencil size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deleteTag.isPending}
+                      aria-label={t('admin.actions.delete')}
+                      onClick={() => setDeletingTag(tag)}
+                      className="p-2 rounded-lg text-text-gray hover:text-red hover:bg-box-red transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </SkeletonHandoff>
       </Card>
 
       {modalOpen && (

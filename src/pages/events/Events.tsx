@@ -4,7 +4,7 @@ import Pagination from '../../components/pagination/Pagination';
 import QueryError from '../../components/query-error/QueryError';
 import SearchInput from '../../components/search-input/SearchInput';
 import SectionBanner from '../../components/section-banner/SectionBanner';
-import SkeletonLoading from '../../components/skeleton/SkeletonLoading';
+import SkeletonHandoff from '../../components/skeleton/SkeletonHandoff';
 import { useFetchBadges } from '../../hooks/badges/useFetchBadges';
 import { useFetchDemonOptions } from '../../hooks/demons/useFetchDemonOptions';
 import { useFetchEvents } from '../../hooks/events/useFetchEvents';
@@ -51,25 +51,25 @@ export function Events() {
         clearAriaLabel={t('events.clearSearch')}
       />
 
-      {isError ? (
-        <QueryError onRetry={() => void refetch()} />
-      ) : isLoading ? (
-        <SkeletonLoading><EventRowsSkeleton /></SkeletonLoading>
-      ) : events.length > 0 ? (
-        <div className="flex flex-col gap-5 bgdl-skeleton-reveal">
-          {events.map((event) => (
-            <EventBannerCard
-              key={event.id}
-              event={event}
-              demon={demons.find((d) => d.id === event.demonId)}
-              badge={badges.find((b) => b.id === event.badgeId)}
-              nowMs={nowMs}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="text-text-gray text-center py-10">{t('events.empty')}</p>
-      )}
+      <SkeletonHandoff isLoading={isLoading} fallback={<EventRowsSkeleton />}>
+        {isError ? (
+          <QueryError onRetry={() => void refetch()} />
+        ) : events.length > 0 ? (
+          <div className="flex flex-col gap-5">
+            {events.map((event) => (
+              <EventBannerCard
+                key={event.id}
+                event={event}
+                demon={demons.find((d) => d.id === event.demonId)}
+                badge={badges.find((b) => b.id === event.badgeId)}
+                nowMs={nowMs}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-text-gray text-center py-10">{t('events.empty')}</p>
+        )}
+      </SkeletonHandoff>
 
       <Pagination
         currentPage={page}
