@@ -77,13 +77,14 @@ export function Header() {
             to={RoutePage.HOME}
             onClick={closeAllMenus}
             aria-label={t('common.homeLink')}
-            className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-red rounded-lg"
+            className="relative flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-red rounded-lg"
           >
             <img
               src={bgdlLogo}
               alt="BGDL"
               className="h-9 sm:h-10 w-auto object-contain select-none"
             />
+            <span className="bgdl-logo-hat" aria-hidden="true" />
           </Link>
 
           <DesktopNav
