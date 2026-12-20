@@ -79,7 +79,6 @@ export interface IDemonVictor {
   player: IPlayerSummary;
   progress: number;
   youtubeUrl: string;
-  completedAt: string;
   isFirstVictor?: boolean;
 }
 
