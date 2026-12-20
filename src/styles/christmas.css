@@ -1,8 +1,5 @@
-[data-winter-mode='true'] {
+.bgdl-grid-canvas[data-winter-mode='true'] {
   --ice-color: color-mix(in srgb, var(--color-white) 90%, var(--color-blue));
-}
-
-[data-winter-mode='true'][data-background-snow='true'] {
   --snow-bright: color-mix(in srgb, var(--ice-color) 36%, transparent);
   --snow-soft: color-mix(in srgb, var(--ice-color) 19%, transparent);
 

@@ -1,5 +1,5 @@
 import { I18nextProvider, useTranslation } from 'react-i18next';
-import { Outlet, ScrollRestoration, useMatch } from 'react-router';
+import { Outlet, ScrollRestoration } from 'react-router';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthProvider from './components/auth-provider/AuthProvider';
@@ -11,17 +11,14 @@ import QueryClientProvider from './components/query-client-provider/QueryClientP
 import { FEATURE_FLAGS } from './constants';
 import i18n from './lib/i18n';
 import Maintenance from './pages/maintenance/Maintenance';
-import { RoutePage } from './types';
 
 function AppShell() {
   const { t } = useTranslation();
-  const isHomePage = useMatch(RoutePage.HOME) !== null;
 
   return (
     <div
       className="bgdl-grid-canvas min-h-screen text-white flex flex-col"
       data-winter-mode={FEATURE_FLAGS.WINTER_MODE}
-      data-background-snow={!isHomePage}
     >
       <a
         href="#main-content"
