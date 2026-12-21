@@ -7,6 +7,7 @@ import type {
   IRegion,
 } from '../types';
 import { mockDelay } from './delay';
+import { mockFirstVictorDelta } from './demon-records.service.mock';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
 import { MOCK_REGIONS } from './regions.mock';
 
@@ -74,6 +75,7 @@ export async function mockFetchPlayerDetails(
 
   return {
     ...player,
+    firstVictorsCount: Math.max(0, (player.firstVictorsCount ?? 0) + mockFirstVictorDelta(id)),
     completedDemons: [...player.completedDemons].sort(
       (a, b) => a.position - b.position,
     ),
