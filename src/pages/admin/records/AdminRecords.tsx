@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { ArrowDownUp, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Button from '../../../components/button/Button';
@@ -19,6 +19,7 @@ import { extractApiErrorMessage, wasErrorToasted } from '../../../utils';
 import AdminFilterPills from '../components/AdminFilterPills';
 import AddAcceptedRecordModal from './components/AddAcceptedRecordModal';
 import AdminRecordRow from './components/AdminRecordRow';
+import RecordOrderModal from './components/RecordOrderModal';
 
 const STATUS_FILTERS: (RecordSubmissionStatus | null)[] = [
   null,
@@ -37,6 +38,7 @@ export function AdminRecords() {
   const debouncedSearch = useDebouncedValue(search, 250);
   const [page, setPage] = useState(1);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [orderModalOpen, setOrderModalOpen] = useState(false);
   const [deletingRecord, setDeletingRecord] = useState<IRecordSubmission | null>(null);
 
   const { data, isLoading, isError, refetch } = useFetchAdminRecords({
@@ -85,9 +87,14 @@ export function AdminRecords() {
           selected={status}
           onSelect={(next) => { setStatus(next); setPage(1); }}
         />
-        <Button type="button" variant="primary" size="sm" leftIcon={<Plus size={15} />} onClick={() => setAddModalOpen(true)}>
-          {t('admin.records.addAcceptedButton')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" leftIcon={<ArrowDownUp size={15} />} onClick={() => setOrderModalOpen(true)}>
+            {t('admin.records.order.title')}
+          </Button>
+          <Button variant="primary" size="sm" leftIcon={<Plus size={15} />} onClick={() => setAddModalOpen(true)}>
+            {t('admin.records.addAcceptedButton')}
+          </Button>
+        </div>
       </div>
 
       <SearchInput
@@ -123,6 +130,7 @@ export function AdminRecords() {
       </Card>
 
       <AddAcceptedRecordModal isOpen={addModalOpen} onClose={() => setAddModalOpen(false)} />
+      {orderModalOpen && <RecordOrderModal onClose={() => setOrderModalOpen(false)} />}
       <ConfirmModal
         isOpen={Boolean(deletingRecord)}
         title={t('admin.confirmDelete.recordTitle')}

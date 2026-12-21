@@ -12,6 +12,10 @@ const { useFetchMyRecords } = await import('../src/hooks/records/useFetchMyRecor
 const { useFetchStats } = await import('../src/hooks/stats/useFetchStats.ts');
 const { useFetchGuidelines } = await import('../src/hooks/guidelines/useFetchGuidelines.ts');
 const { useUpdateGuidelines } = await import('../src/hooks/guidelines/useUpdateGuidelines.ts');
+const { MOCK_DEMONS } = await import('../src/mocks/demons.mock.ts');
+const { useFetchDemonRecords } = await import('../src/hooks/demons/useFetchDemonRecords.ts');
+const { useFetchPlayerDetails } = await import('../src/hooks/players/useFetchPlayerDetails.ts');
+const { useFetchRecordOrder, useSaveRecordOrder } = await import('../src/hooks/records/useRecordOrder.ts');
 
 test('optional mock mode keeps option and paginated history contracts without HTTP', async () => {
   axiosInstance.defaults.adapter = () => { throw new Error('Mock mode must not make HTTP requests'); };
@@ -34,4 +38,24 @@ test('mock guidelines can be edited and fetched without HTTP', async () => {
   const saved = (await renderHook(useFetchGuidelines).result.refetch()).data;
   assert.equal(saved.markdownBg, body.markdownBg);
   assert.equal(saved.markdownEn, body.markdownEn);
+});
+
+test('mock record ordering updates the public order and both first-victor counts', async () => {
+  const { levelId } = MOCK_DEMONS.find(({ id }) => id === 'demon-7');
+  const publicRecords = () => renderHook(() => useFetchDemonRecords({ levelId })).result.refetch();
+  const playerFvs = async (id) =>
+    (await renderHook(() => useFetchPlayerDetails(id)).result.refetch()).data.firstVictorsCount;
+  const before = (await publicRecords()).data;
+  const previous = before.firstVictor.id;
+  const next = before.records.content.find(({ holder }) => holder.id !== previous).holder.id;
+  const [previousCount, nextCount] = await Promise.all([playerFvs(previous), playerFvs(next)]);
+  const snapshot = (await renderHook(() => useFetchRecordOrder(levelId)).result.refetch()).data;
+  const records = [...snapshot.records].reverse();
+  await renderHook(() => useSaveRecordOrder(levelId)).result.mutateAsync({ ...snapshot, records });
+
+  const after = (await publicRecords()).data;
+  assert.deepEqual(after.records.content.map(({ id }) => id), records.map(({ id }) => id));
+  assert.equal(after.firstVictor.id, next);
+  assert.equal(await playerFvs(previous), previousCount - 1);
+  assert.equal(await playerFvs(next), nextCount + 1);
 });

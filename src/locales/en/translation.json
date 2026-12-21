@@ -616,7 +616,20 @@
       "progressLabel": "Progress %",
       "addedToast": "Accepted record added successfully!",
       "updatedToast": "Record status updated!",
-      "deletedToast": "Record deleted."
+      "deletedToast": "Record deleted.",
+      "order": {
+        "title": "Reorder records",
+        "empty": "This level has no approved records.",
+        "up": "Move {{player}} up",
+        "down": "Move {{player}} down",
+        "moved": "{{player}} moved to position {{position}}.",
+        "save": "Save changes",
+        "discard": "Discard changes",
+        "discardAndReload": "Discard and reload",
+        "discardPrompt": "Discard your unsaved record order?",
+        "conflict": "The approved record list changed. Reload the latest order before saving.",
+        "saved": "Record order saved."
+      }
     },
     "demons": {
       "addButton": "Add Demon",

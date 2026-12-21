@@ -1,5 +1,6 @@
 import type { RecordSubmissionStatus } from '../enums';
 import type { IDemonBase } from './demon.interface';
+import type { IPageResponse } from './common.interface';
 import type { IPlayerSummary } from './player.interface';
 
 export interface IFetchMyRecordsParams {
@@ -43,4 +44,20 @@ export interface IAdminRecordCreateRequest {
 export interface IRecordModerationRequest {
   id: string;
   status: RecordSubmissionStatus;
+}
+
+export interface IRecordOrderEntry {
+  id: string;
+  playerName: string;
+  progress: number;
+}
+
+export interface IRecordOrderPage {
+  revision: number;
+  records: IPageResponse<IRecordOrderEntry>;
+}
+
+export interface IRecordOrderRequest {
+  revision: number;
+  recordIds: string[];
 }
