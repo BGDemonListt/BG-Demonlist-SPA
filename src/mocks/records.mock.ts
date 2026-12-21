@@ -190,3 +190,5 @@ export const MOCK_RECORDS: IRecordSubmission[] = [
     createdAt: '2025-08-22T21:30:00Z',
   },
 ];
+
+export const mockRecordsStore = [...MOCK_RECORDS];

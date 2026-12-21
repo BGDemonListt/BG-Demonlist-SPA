@@ -8,6 +8,7 @@ import type {
 } from '../../types';
 import { FETCH_MY_RECORDS_QUERY_KEY } from './useFetchMyRecords';
 import { FETCH_ME_QUERY_KEY } from '../auth/useFetchMe';
+import { FETCH_MY_PLAYER_CLAIMS_QUERY_KEY } from '../players/useFetchMyPlayerClaims';
 
 const createRecordRequest = async (
   payload: IRecordSubmissionRequest,
@@ -35,9 +36,11 @@ export const useCreateRecord = () => {
 
   return useMutation<IRecordSubmission, Error, IRecordSubmissionRequest>({
     mutationFn: createRecordRequest,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
-      queryClient.invalidateQueries({ queryKey: [FETCH_ME_QUERY_KEY] });
-    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [FETCH_ME_QUERY_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [FETCH_MY_PLAYER_CLAIMS_QUERY_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] }),
+      ]),
   });
 };

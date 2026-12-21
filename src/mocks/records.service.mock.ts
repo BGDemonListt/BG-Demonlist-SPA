@@ -5,13 +5,11 @@ import {
   type IRecordSubmission,
   type IRecordSubmissionRequest,
 } from '../types';
-import { getStoredMockSession } from './auth.mock';
+import { getStoredMockSession, mockUsersStore, setStoredMockSession } from './auth.store.mock';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
-import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
-import { MOCK_RECORDS } from './records.mock';
-
-const mockRecordsStore: IRecordSubmission[] = [...MOCK_RECORDS];
+import { createMockPlayer, MOCK_PLAYERS, toPlayerSummary } from './players.mock';
+import { mockRecordsStore } from './records.mock';
 
 function getNextRecordNumber(): number {
   const maxNumber = mockRecordsStore.reduce(
@@ -29,7 +27,7 @@ export async function mockFetchMyRecords(
 
   const { page = 1, size = 20 } = params;
   const session = getStoredMockSession();
-  const effectivePlayerId = playerId ?? session?.user.playerId ?? session?.user.id;
+  const effectivePlayerId = playerId ?? session?.user.playerId;
 
   if (!effectivePlayerId) {
     return { content: [], page: 1, size, totalElements: 0, totalPages: 0 };
@@ -67,18 +65,18 @@ export async function mockCreateRecord(
   }
 
   const session = getStoredMockSession();
-  const effectivePlayerId = request.playerId ?? session?.user.playerId ?? session?.user.id;
-  const existingPlayer = MOCK_PLAYERS.find((p) => p.id === effectivePlayerId);
+  if (!session) {
+    throw new Error('You must be signed in to submit a record.');
+  }
 
-  const holder = existingPlayer
-    ? toPlayerSummary(existingPlayer)
-    : {
-        id: effectivePlayerId || 'player-guest',
-        name: session?.user.name ?? 'Player',
-        points: session?.user.points ?? 0,
-        position: null,
-        region: session?.user.region ?? null,
-      };
+  const account = mockUsersStore.find((user) => user.id === session.user.id);
+  const player = session.user.playerId
+    ? MOCK_PLAYERS.find((candidate) => candidate.id === session.user.playerId)
+    : createMockPlayer({ name: session.user.name, region: null });
+  if (!player) {
+    throw new Error('The linked player was not found.');
+  }
+  const holder = toPlayerSummary(player);
 
   const recordNumber = getNextRecordNumber();
   const newRecord: IRecordSubmission = {
@@ -99,5 +97,12 @@ export async function mockCreateRecord(
   };
 
   mockRecordsStore.unshift(newRecord);
+  if (account) {
+    account.playerId = holder.id;
+  }
+  setStoredMockSession({
+    user: { ...session.user, playerId: holder.id },
+    canRequestPlayerClaim: false,
+  });
   return newRecord;
 }

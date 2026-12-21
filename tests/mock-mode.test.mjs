@@ -6,7 +6,17 @@ process.env.BGDL_TEST_MOCK = 'true';
 const values = new Map();
 globalThis.window = { localStorage: { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) } };
 const { axiosInstance } = await import('../src/lib/axios.ts');
-const { mockLogin, mockLogout } = await import('../src/mocks/index.ts');
+const {
+  mockCreatePlayerClaim,
+  mockCreateUnownedPlayer,
+  mockDecidePlayerClaim,
+  mockFetchMe,
+  mockLogin,
+  mockLogout,
+  mockRegister,
+} = await import('../src/mocks/index.ts');
+const { PlayerClaimStatus } = await import('../src/types/index.ts');
+const { useCreateRecord } = await import('../src/hooks/records/useCreateRecord.ts');
 const { useFetchDemonOptions } = await import('../src/hooks/demons/useFetchDemonOptions.ts');
 const { useFetchMyRecords } = await import('../src/hooks/records/useFetchMyRecords.ts');
 const { useFetchStats } = await import('../src/hooks/stats/useFetchStats.ts');
@@ -22,6 +32,46 @@ test('optional mock mode keeps option and paginated history contracts without HT
   assert.ok(Array.isArray(records.content));
   assert.ok(records.content.length <= 2);
   assert.ok((await renderHook(useFetchStats).result.refetch()).data.totalDemons > 0);
+  await mockLogout();
+});
+
+test('the first mock submission creates a profile and refreshes the account link', async () => {
+  const request = { name: 'New Player', email: 'new-record@example.com', password: 'demo' };
+  await mockRegister(request);
+  assert.equal((await mockLogin(request)).user.playerId, null);
+  const [demon] = (await renderHook(useFetchDemonOptions).result.refetch()).data;
+  const record = await renderHook(useCreateRecord).result.mutateAsync({
+    demonId: demon.id, progress: 100, youtubeUrl: 'https://youtu.be/example',
+    rawFootageUrl: 'https://example.com/raw',
+  });
+
+  const session = await mockFetchMe();
+  assert.equal(session.user.playerId, record.holder.id);
+  assert.equal(record.holder.name, request.name);
+  assert.equal(session.canRequestPlayerClaim, false);
+  await mockLogout();
+  const nextSession = await mockLogin(request);
+  assert.equal(nextSession.user.playerId, record.holder.id);
+  assert.equal(nextSession.canRequestPlayerClaim, false);
+  await mockLogout();
+});
+
+test('the first mock submission uses the existing profile after a claim is approved', async () => {
+  const request = { name: 'Claimant', email: 'mock-claimant@example.com', password: 'demo' };
+  const existing = await mockCreateUnownedPlayer({ name: 'Existing Profile', region: null });
+  await mockRegister(request);
+  await mockLogin(request);
+  const claim = await mockCreatePlayerClaim(existing.id);
+  await mockLogout();
+  await mockDecidePlayerClaim(claim.id, PlayerClaimStatus.ACCEPTED);
+  assert.equal((await mockLogin(request)).user.playerId, existing.id);
+
+  const [demon] = (await renderHook(useFetchDemonOptions).result.refetch()).data;
+  const record = await renderHook(useCreateRecord).result.mutateAsync({
+    demonId: demon.id, progress: 100, youtubeUrl: 'https://youtu.be/example',
+    rawFootageUrl: 'https://example.com/raw',
+  });
+  assert.equal(record.holder.id, existing.id);
   await mockLogout();
 });
 

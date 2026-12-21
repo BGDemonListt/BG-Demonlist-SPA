@@ -11,12 +11,12 @@ import {
 import {
   buildAuthResponse,
   getStoredMockSession,
+  mockUsersStore,
   setStoredMockSession,
 } from './auth.store.mock';
 import { mockDelay } from './delay';
-import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
-import { REGION_BY_CODE } from './regions.mock';
-import { MOCK_PLAYER_CLAIMS, MOCK_USERS } from './users.mock';
+import { createMockPlayer, MOCK_PLAYERS, toPlayerSummary } from './players.mock';
+import { MOCK_PLAYER_CLAIMS } from './users.mock';
 
 export async function mockFetchAdminClaims(params: {
   status?: PlayerClaimStatus | null;
@@ -58,7 +58,7 @@ export async function mockDecidePlayerClaim(
   target.status = status;
   target.reviewedAt = new Date().toISOString();
   if (status === PlayerClaimStatus.ACCEPTED) {
-    const requester = MOCK_USERS.find((u) => u.id === target.requesterId);
+    const requester = mockUsersStore.find((u) => u.id === target.requesterId);
     if (requester) requester.playerId = target.player.id;
   }
   return { ...target };
@@ -74,7 +74,7 @@ export async function mockFetchPlayerLookup(params: {
   const { name = '', unownedOnly = false, page = 1, size = 20 } = params;
   const q = name.trim().toLowerCase();
   const ownedIds = new Set(
-    MOCK_USERS.map((u) => u.playerId).filter((id): id is string => Boolean(id)),
+    mockUsersStore.map((u) => u.playerId).filter((id): id is string => Boolean(id)),
   );
 
   const filtered: IPlayerLookup[] = MOCK_PLAYERS.filter((p) => {
@@ -101,18 +101,7 @@ export async function mockCreateUnownedPlayer(
   request: IPlayerCreateRequest,
 ): Promise<IPlayerSummary> {
   await mockDelay(200);
-  const created = {
-    id: `player-${Date.now()}`,
-    name: request.name.trim(),
-    region: request.region ? REGION_BY_CODE[request.region] : null,
-    points: 0,
-    position: null,
-    hardestDemon: null,
-    completedDemons: [],
-    badges: [],
-  };
-  MOCK_PLAYERS.push(created);
-  return toPlayerSummary(created);
+  return toPlayerSummary(createMockPlayer(request));
 }
 
 export async function mockFetchAdminUsers(params: {
@@ -126,7 +115,7 @@ export async function mockFetchAdminUsers(params: {
   const { search = '', role = null, enabled = null, page = 1, size = 20 } = params;
   const q = search.trim().toLowerCase();
 
-  const filtered = MOCK_USERS.filter((u) => {
+  const filtered = mockUsersStore.filter((u) => {
     if (role && u.role !== role) return false;
     if (enabled !== null && u.enabled !== enabled) return false;
     if (!q) return true;
@@ -151,7 +140,7 @@ export async function mockUpdateAdminUser(
   payload: IAdminUser,
 ): Promise<IAdminUser> {
   await mockDelay(180);
-  const target = MOCK_USERS.find((u) => u.id === id);
+  const target = mockUsersStore.find((u) => u.id === id);
   if (!target) throw new Error('User not found.');
   Object.assign(target, {
     ...payload,
@@ -165,7 +154,7 @@ export async function mockAssignPlayerToUser(
   playerId: string,
 ): Promise<void> {
   await mockDelay(180);
-  const target = MOCK_USERS.find((u) => u.id === userId);
+  const target = mockUsersStore.find((u) => u.id === userId);
   if (!target) throw new Error('User not found.');
   target.playerId = playerId;
   target.updatedAt = new Date().toISOString();
@@ -177,7 +166,7 @@ export async function mockAssignPlayerToUser(
 
 export async function mockUnlinkPlayerFromUser(userId: string): Promise<void> {
   await mockDelay(180);
-  const target = MOCK_USERS.find((u) => u.id === userId);
+  const target = mockUsersStore.find((u) => u.id === userId);
   if (!target) throw new Error('User not found.');
   target.playerId = null;
   target.updatedAt = new Date().toISOString();
@@ -192,7 +181,7 @@ export async function mockUnlinkPlayerFromUser(userId: string): Promise<void> {
 
 export async function mockDeleteUser(userId: string): Promise<void> {
   await mockDelay(180);
-  const target = MOCK_USERS.find((u) => u.id === userId);
+  const target = mockUsersStore.find((u) => u.id === userId);
   if (target) {
     target.deletedAt = target.deletedAt ? null : new Date().toISOString();
   }

@@ -53,11 +53,6 @@ export function useSubmitRecordForm() {
   }, [preselectedDemonId, getValues, setValue]);
 
   const onSubmit = async (values: SubmitRecordFormValues) => {
-    if (!user?.playerId) {
-      emitToast(t('submitRecord.missingPlayerError'), 'error');
-      return;
-    }
-
     try {
       await createRecord.mutateAsync({
         demonId: values.demonId,

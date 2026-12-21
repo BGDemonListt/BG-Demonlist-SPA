@@ -32,7 +32,7 @@ export function ProfileSettings() {
       <SectionBanner title={t('settings.title')} as="h1" />
 
       {/* 3 Quick-Edit Action Cards matching Figma */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className={`grid grid-cols-1 gap-4 ${user.playerId ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         <button
           type="button"
           onClick={() => setActiveModal('name')}
@@ -44,16 +44,18 @@ export function ProfileSettings() {
           </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveModal('region')}
-          className="h-[58px] px-5 rounded-xl bg-box border-2 border-box-outline hover:border-red/70 text-sm font-medium text-text-gray hover:text-white flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-        >
-          <Pencil size={15} className="shrink-0 text-text-gray" />
-          <span className="truncate">
-            {t('settings.regionAction', { region: regionLabel })}
-          </span>
-        </button>
+        {user.playerId && (
+          <button
+            type="button"
+            onClick={() => setActiveModal('region')}
+            className="h-[58px] px-5 rounded-xl bg-box border-2 border-box-outline hover:border-red/70 text-sm font-medium text-text-gray hover:text-white flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
+          >
+            <Pencil size={15} className="shrink-0 text-text-gray" />
+            <span className="truncate">
+              {t('settings.regionAction', { region: regionLabel })}
+            </span>
+          </button>
+        )}
 
         <button
           type="button"
