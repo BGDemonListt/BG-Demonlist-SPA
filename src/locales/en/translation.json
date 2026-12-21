@@ -522,7 +522,7 @@
       "submit": "Create Account",
       "hasAccount": "Already have an account?",
       "loginLink": "Sign In",
-      "successToast": "Registration successful! Please check your email.",
+      "successToast": "Account created. You can sign in now.",
       "confirmTitle": "Confirm your email",
       "confirmDescription": "We sent a confirmation link to {{email}}. Open the email to activate your account and then sign in.",
       "goToLogin": "Go to Sign In"

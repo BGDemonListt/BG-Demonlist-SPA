@@ -43,6 +43,10 @@ export interface IRegisterRequest {
   password: string;
 }
 
+export interface IRegistrationResponse {
+  confirmationRequired: boolean;
+}
+
 export interface IProfileUpdateRequest {
   name?: string;
   region?: BulgarianRegion;

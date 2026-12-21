@@ -1,6 +1,6 @@
 import { Bounce, toast, type ToastOptions } from 'react-toastify';
 
-export type NotificationType = 'error';
+export type NotificationType = 'error' | 'success';
 
 const commonOptions: ToastOptions = {
   position: 'top-right',
