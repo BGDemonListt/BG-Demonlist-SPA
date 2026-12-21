@@ -38,9 +38,8 @@ export function SubmitRecord() {
               to={RoutePage.PROFILE_SETTINGS}
               className="text-red font-semibold hover:underline"
             >
-              {t('nav.settings')}
+              {t('submitRecord.claimExistingProfile')}
             </Link>
-            .
           </p>
         </div>
       )}
@@ -72,7 +71,7 @@ export function SubmitRecord() {
               variant="primary"
               size="lg"
               isLoading={isSubmitting}
-              disabled={!user?.playerId || isDemonsLoading || isDemonsError}
+              disabled={!user || isDemonsLoading || isDemonsError}
               className="min-w-[200px]"
             >
               {t('submitRecord.submitButton')}

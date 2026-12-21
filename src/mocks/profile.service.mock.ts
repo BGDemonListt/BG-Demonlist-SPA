@@ -1,9 +1,8 @@
 import type { IProfileUpdateRequest, IPublicUser } from '../types';
-import { getStoredMockSession, setStoredMockSession } from './auth.store.mock';
+import { getStoredMockSession, mockUsersStore, setStoredMockSession } from './auth.store.mock';
 import { mockDelay } from './delay';
 import { MOCK_PLAYERS } from './players.mock';
 import { REGION_BY_CODE } from './regions.mock';
-import { MOCK_USERS } from './users.mock';
 
 export async function mockUpdateProfile(
   request: IProfileUpdateRequest,
@@ -27,7 +26,7 @@ export async function mockUpdateProfile(
     region: nextRegion,
   };
 
-  const storedUser = MOCK_USERS.find((u) => u.id === updatedUser.id);
+  const storedUser = mockUsersStore.find((u) => u.id === updatedUser.id);
   if (storedUser) {
     storedUser.name = nextName;
     storedUser.region = nextRegion;

@@ -6,12 +6,10 @@ import {
   type IPlayerClaimRequest,
   type IPlayerLookup,
 } from '../types';
-import { getStoredMockSession, setStoredMockSession } from './auth.store.mock';
+import { getStoredMockSession, mockUsersStore } from './auth.store.mock';
 import { mockDelay } from './delay';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
-import { MOCK_PLAYER_CLAIMS, MOCK_USERS } from './users.mock';
-
-const mockPlayerClaimsStore: IPlayerClaimRequest[] = [...MOCK_PLAYER_CLAIMS];
+import { MOCK_PLAYER_CLAIMS } from './users.mock';
 
 export async function mockFetchClaimablePlayers(
   params: IFetchClaimablePlayersParams = {},
@@ -22,7 +20,7 @@ export async function mockFetchClaimablePlayers(
   const query = name.trim().toLowerCase();
 
   const claimedPlayerIds = new Set(
-    MOCK_USERS.map((u) => u.playerId).filter((id): id is string => Boolean(id)),
+    mockUsersStore.map((u) => u.playerId).filter((id): id is string => Boolean(id)),
   );
 
   const filtered: IPlayerLookup[] = MOCK_PLAYERS.filter(
@@ -60,14 +58,14 @@ export async function mockFetchMyPlayerClaims(
     return { player: null, pendingClaim: null };
   }
 
-  const user = MOCK_USERS.find((u) => u.id === effectiveUserId);
+  const user = mockUsersStore.find((u) => u.id === effectiveUserId);
   const linkedPlayerId = user?.playerId ?? (session?.user.id === effectiveUserId ? session.user.playerId : null);
   const linkedPlayer = linkedPlayerId
     ? MOCK_PLAYERS.find((p) => p.id === linkedPlayerId) ?? null
     : null;
 
   const pendingClaim =
-    mockPlayerClaimsStore
+    MOCK_PLAYER_CLAIMS
       .filter(
         (claim) =>
           claim.requesterId === effectiveUserId &&
@@ -94,12 +92,19 @@ export async function mockCreatePlayerClaim(
     throw new Error('You must be signed in to claim a player profile.');
   }
 
+  if (!session.canRequestPlayerClaim) {
+    throw new Error('Player claims are unavailable after any record submission.');
+  }
+
   const targetPlayer = MOCK_PLAYERS.find((p) => p.id === playerId);
   if (!targetPlayer) {
     throw new Error('Selected player was not found.');
   }
+  if (mockUsersStore.some((user) => user.playerId === playerId)) {
+    throw new Error('This player is already assigned to a user.');
+  }
 
-  const hasPending = mockPlayerClaimsStore.some(
+  const hasPending = MOCK_PLAYER_CLAIMS.some(
     (c) =>
       c.requesterId === session.user.id &&
       c.status === PlayerClaimStatus.PENDING,
@@ -121,7 +126,6 @@ export async function mockCreatePlayerClaim(
     createdAt: new Date().toISOString(),
   };
 
-  mockPlayerClaimsStore.unshift(newClaim);
-  setStoredMockSession({ ...session, canRequestPlayerClaim: false });
+  MOCK_PLAYER_CLAIMS.unshift(newClaim);
   return newClaim;
 }

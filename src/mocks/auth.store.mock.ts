@@ -1,5 +1,6 @@
 import { MOCK_AUTH_STORAGE_KEY } from '../constants';
 import type { IAdminUser, IAuthenticationResponse, IPublicUser } from '../types';
+import { mockRecordsStore } from './records.mock';
 import { MOCK_USERS } from './users.mock';
 
 export const mockUsersStore: IAdminUser[] = [...MOCK_USERS];
@@ -20,7 +21,8 @@ function toPublicUser(user: IAdminUser): IPublicUser {
 export function buildAuthResponse(user: IAdminUser): IAuthenticationResponse {
   return {
     user: toPublicUser(user),
-    canRequestPlayerClaim: user.points === 0,
+    canRequestPlayerClaim: !user.playerId || (user.points === 0
+      && !mockRecordsStore.some((record) => record.holder.id === user.playerId)),
   };
 }
 

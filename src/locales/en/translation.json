@@ -270,7 +270,7 @@
     "unlinkDiscord": "Unlink",
     "discordUnlinked": "Discord account has been unlinked.",
     "claimTitle": "Claim Existing Player Profile",
-    "claimDescription": "If you already have records on the leaderboard without a linked account, select your profile to request a claim.",
+    "claimDescription": "Claim your existing leaderboard profile, or submit your first record to create one.",
     "claimSelectPlaceholder": "Select a player profile...",
     "claimSubmit": "Request Claim",
     "claimSubmitted": "Player claim request submitted for review!",
@@ -299,7 +299,8 @@
   },
   "submitRecord": {
     "title": "Submit Record",
-    "unclaimedNotice": "Your account is not linked to an existing leaderboard profile yet. If you already have records on BGDL, you can claim your profile in",
+    "unclaimedNotice": "Your first submission creates a player profile. If you already have one, wait for your claim to be approved before submitting.",
+    "claimExistingProfile": "Claim an existing profile",
     "levelLabel": "Level",
     "levelHelp": "The level on which the record was achieved. Only levels currently placed on the BGDL list are accepted. Legacy levels are not accepted.",
     "selectDemonPlaceholder": "Click to select a level",
@@ -320,7 +321,6 @@
     "rulesSuffix": "and constitutes valid proof for this record.",
     "submitButton": "Submit Record",
     "successToast": "Record submitted successfully for review!",
-    "missingPlayerError": "Your account does not have a linked player profile yet. Claim or link a player in Settings.",
     "validation": {
       "demonRequired": "Please select a level from the list.",
       "videoRequired": "A video proof URL is required.",

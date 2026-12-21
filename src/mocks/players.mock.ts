@@ -1,4 +1,4 @@
-import { BulgarianRegion, type IPlayerDetails, type IPlayerSummary } from '../types';
+import { BulgarianRegion, type IPlayerCreateRequest, type IPlayerDetails, type IPlayerSummary } from '../types';
 import { demonDetailsToSummary } from '../utils';
 import { MOCK_BADGES } from './badges.mock';
 import { MOCK_DEMONS } from './demons.mock';
@@ -241,6 +241,21 @@ export const MOCK_PLAYERS: IPlayerDetails[] = [
     badges: [],
   },
 ];
+
+export function createMockPlayer(request: IPlayerCreateRequest): IPlayerDetails {
+  const player: IPlayerDetails = {
+    id: `player-${crypto.randomUUID()}`,
+    name: request.name.trim(),
+    region: request.region ? REGION_BY_CODE[request.region] : null,
+    points: 0,
+    position: null,
+    hardestDemon: null,
+    completedDemons: [],
+    badges: [],
+  };
+  MOCK_PLAYERS.push(player);
+  return player;
+}
 
 export function toPlayerSummary(player: IPlayerDetails): IPlayerSummary {
   return {
