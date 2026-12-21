@@ -10,10 +10,12 @@ import { useFetchClaimablePlayers } from '../src/hooks/players/useFetchClaimable
 import { useFetchMyPlayerClaims } from '../src/hooks/players/useFetchMyPlayerClaims.ts';
 import { useFetchMyRecords } from '../src/hooks/records/useFetchMyRecords.ts';
 import { useCreateRecord } from '../src/hooks/records/useCreateRecord.ts';
+import { useFetchRecordOrder, useSaveRecordOrder } from '../src/hooks/records/useRecordOrder.ts';
 import { useFetchEvents } from '../src/hooks/events/useFetchEvents.ts';
 import { useFetchStats } from '../src/hooks/stats/useFetchStats.ts';
 import { ListTier } from '../src/types/index.ts';
-import { renderHook, response, page } from './helpers.mjs';
+import { renderHook, response, page, httpError } from './helpers.mjs';
+import { RecordOrderConflictError } from '../src/utils/recordOrder.ts';
 
 const originalAdapter = axiosInstance.defaults.adapter;
 afterEach(() => { axiosInstance.defaults.adapter = originalAdapter; });
@@ -57,6 +59,42 @@ test('public records preserve partial runs and independent victor metadata', asy
   };
   const { result } = renderHook(() => useFetchDemonRecords({ levelId: 12345, page: 2 }));
   assert.deepEqual((await result.refetch()).data, envelope);
+});
+
+test('record ordering loads the full approved list at one revision and saves IDs in one request', async () => {
+  const first = { id: 'a', playerName: 'Player A', progress: 100 };
+  const second = { id: 'b', playerName: 'Player B', progress: 70 };
+  axiosInstance.defaults.adapter = async (config) => {
+    assert.equal(config.url, '/api/v1/demons/12345/records/order');
+    assert.equal(config.withCredentials, true);
+    if (config.method === 'put') {
+      assert.deepEqual(JSON.parse(config.data), { revision: 4, recordIds: ['b', 'a'] });
+      return response(config, 5);
+    }
+    const { page: currentPage, size } = config.params;
+    assert.equal(size, 100);
+    return response(config, {
+      revision: 4,
+      records: page(currentPage === 1 ? [first] : [second], currentPage, 2, size),
+    });
+  };
+  const { result: reader } = renderHook(() => useFetchRecordOrder(12345));
+  assert.deepEqual((await reader.refetch()).data, { revision: 4, records: [first, second] });
+  const { result: writer, client } = renderHook(() => useSaveRecordOrder(12345));
+  assert.equal(await writer.mutateAsync({ revision: 4, records: [second, first] }), 5);
+  assert.deepEqual(client.getQueryData(['record_order', 12345]), { revision: 5, records: [second, first] });
+});
+
+test('record ordering rejects mixed revisions and reports a stale save', async () => {
+  axiosInstance.defaults.adapter = async (config) => {
+    if (config.method === 'put') throw httpError(config, 409);
+    const currentPage = config.params.page;
+    return response(config, { revision: currentPage, records: page([], currentPage, 2, 100) });
+  };
+  const { result: reader } = renderHook(() => useFetchRecordOrder(12345));
+  await assert.rejects(reader.refetch({ throwOnError: true }), RecordOrderConflictError);
+  const { result: writer } = renderHook(() => useSaveRecordOrder(12345));
+  await assert.rejects(writer.mutateAsync({ revision: 1, records: [] }), RecordOrderConflictError);
 });
 
 test('private histories and claim search send API pagination and filters', async () => {

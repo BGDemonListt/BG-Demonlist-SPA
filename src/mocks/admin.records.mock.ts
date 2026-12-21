@@ -7,6 +7,7 @@ import {
 } from '../types';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
+import { updateMockApprovalOrder } from './demon-records.service.mock';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
 import { MOCK_RECORDS } from './records.mock';
 
@@ -74,6 +75,7 @@ export async function mockCreateAcceptedRecord(
     createdAt: new Date().toISOString(),
   };
 
+  updateMockApprovalOrder(created, true);
   MOCK_RECORDS.unshift(created);
   return created;
 }
@@ -85,6 +87,7 @@ export async function mockUpdateRecord(
   const target = MOCK_RECORDS.find((r) => r.id === request.id);
   if (!target) throw new Error('Record not found.');
 
+  updateMockApprovalOrder(target, request.status === RecordSubmissionStatus.ACCEPTED);
   target.status = request.status;
   return { ...target };
 }
@@ -92,5 +95,8 @@ export async function mockUpdateRecord(
 export async function mockDeleteRecord(id: string): Promise<void> {
   await mockDelay(160);
   const idx = MOCK_RECORDS.findIndex((r) => r.id === id);
-  if (idx >= 0) MOCK_RECORDS.splice(idx, 1);
+  if (idx >= 0) {
+    updateMockApprovalOrder(MOCK_RECORDS[idx], false);
+    MOCK_RECORDS.splice(idx, 1);
+  }
 }
