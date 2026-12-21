@@ -2,24 +2,24 @@ import { useMutation } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockRegister } from '../../mocks';
-import type { IAuthenticationResponse, IRegisterRequest } from '../../types';
+import type { IRegisterRequest, IRegistrationResponse } from '../../types';
 
 const registerRequest = async (
   data: IRegisterRequest,
-): Promise<IAuthenticationResponse> => {
+): Promise<IRegistrationResponse> => {
   if (FEATURE_FLAGS.USE_MOCK_API) {
     return mockRegister(data);
   }
 
-  const response = await axiosInstance.post<IAuthenticationResponse>(
+  const response = await axiosInstance.post<IRegistrationResponse>(
     '/api/v1/auth/register',
     data,
   );
-  return response.data;
+  return response.status === 204 ? { confirmationRequired: true } : response.data;
 };
 
 export const useRegister = () => {
-  return useMutation<IAuthenticationResponse, Error, IRegisterRequest>({
+  return useMutation<IRegistrationResponse, Error, IRegisterRequest>({
     mutationFn: registerRequest,
   });
 };

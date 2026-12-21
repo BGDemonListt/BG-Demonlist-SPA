@@ -3,7 +3,7 @@ import { Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import Button from '../../../components/button/Button';
 import { TextInput } from '../../../components/form-inputs';
 import { DEFAULT_FORM_MODE } from '../../../constants';
@@ -18,6 +18,7 @@ import RegisterConfirmationView from './components/RegisterConfirmationView';
 
 export function Register() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { emitToast } = useToastNotification();
   const registerMutation = useRegister();
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
@@ -34,12 +35,17 @@ export function Register() {
 
   const onSubmit = async (values: RegisterFormValues) => {
     try {
-      await registerMutation.mutateAsync({
+      const registration = await registerMutation.mutateAsync({
         name: values.name,
         email: values.email,
         password: values.password,
       });
-      setRegisteredEmail(values.email);
+      if (registration.confirmationRequired) {
+        setRegisteredEmail(values.email);
+      } else {
+        emitToast(t('auth.register.successToast'), 'success');
+        navigate(RoutePage.LOGIN, { replace: true });
+      }
     } catch (error) {
       if (!wasErrorToasted(error)) {
         emitToast(extractApiErrorMessage(error), 'error');

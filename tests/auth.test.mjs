@@ -7,6 +7,7 @@ import { queryClient } from '../src/lib/queryClient.ts';
 import { useFetchMe } from '../src/hooks/auth/useFetchMe.ts';
 import { useChangePassword } from '../src/hooks/auth/useChangePassword.ts';
 import { useLogin } from '../src/hooks/auth/useLogin.ts';
+import { useRegister } from '../src/hooks/auth/useRegister.ts';
 import { useLogout } from '../src/hooks/auth/useLogout.ts';
 import { renderHook, response, httpError } from './helpers.mjs';
 
@@ -98,6 +99,23 @@ test('failed login does not attempt token refresh', async (t) => {
   const { result } = renderHook(useLogin);
   await assert.rejects(result.mutateAsync({ email: 'user@example.com', password: 'wrong' }));
   assert.deepEqual(requests, ['/api/v1/auth/authenticate']);
+});
+
+test('registration follows the confirmation requirement returned by the API', async () => {
+  const request = { name: 'New Player', email: 'new@example.com', password: 'test-password' };
+  for (const [status, data, confirmationRequired] of [
+    [200, { confirmationRequired: false }, false],
+    [204, '', true],
+  ]) {
+    axiosInstance.defaults.adapter = async (config) => {
+      assert.equal(config.url, '/api/v1/auth/register');
+      assert.deepEqual(JSON.parse(config.data), request);
+      return response(config, data, status);
+    };
+    const { result, client } = renderHook(useRegister);
+    assert.deepEqual(await result.mutateAsync(request), { confirmationRequired });
+    assert.equal(client.getQueryData(['fetch_me']), undefined);
+  }
 });
 
 test('password change and logout clear session and private history', async () => {

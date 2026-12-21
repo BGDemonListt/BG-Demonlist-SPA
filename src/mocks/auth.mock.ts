@@ -1,4 +1,4 @@
-import { AuthProviderType, Role, type IAdminUser, type IAuthenticationResponse, type ILoginRequest, type IRegisterRequest } from '../types';
+import { AuthProviderType, Role, type IAdminUser, type IAuthenticationResponse, type ILoginRequest, type IRegisterRequest, type IRegistrationResponse } from '../types';
 import { mockDelay } from './delay';
 import { buildAuthResponse, getStoredMockSession, setStoredMockSession, mockUsersStore } from './auth.store.mock';
 export { getStoredMockSession, setStoredMockSession } from './auth.store.mock';
@@ -34,7 +34,7 @@ export async function mockLogin(
 
 export async function mockRegister(
   request: IRegisterRequest,
-): Promise<IAuthenticationResponse> {
+): Promise<IRegistrationResponse> {
   await mockDelay(300);
   const emailLower = request.email.trim().toLowerCase();
   const exists = mockUsersStore.some(
@@ -65,7 +65,7 @@ export async function mockRegister(
   };
 
   mockUsersStore.push(newUser);
-  return buildAuthResponse(newUser);
+  return { confirmationRequired: false };
 }
 
 export async function mockLogout(): Promise<void> {
