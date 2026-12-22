@@ -19,6 +19,7 @@ import {
   AdminClaims,
   AdminDemons,
   AdminEvents,
+  AdminMapPacks,
   AdminRecords,
   AdminTags,
   AdminUsers,
@@ -30,6 +31,7 @@ import {
   Leaderboard,
   LevelDetail,
   Login,
+  MapPacks,
   NotFound,
   ProcessDiscordLink,
   ProcessOAuth2,
@@ -50,6 +52,7 @@ import {
   HomeSkeleton,
   LeaderboardSkeleton,
   LevelDetailSkeleton,
+  MapPacksSkeleton,
   NotFoundSkeleton,
   ProfileSettingsSkeleton,
   ProfileSkeleton,
@@ -76,6 +79,7 @@ export const router = createBrowserRouter(
       <Route path={RoutePage.PLAYER_PROFILE} {...page(<Profile />, <ProfileSkeleton />)} />
       <Route path={RoutePage.CALCULATOR} {...page(<Calculator />, <CalculatorSkeleton />)} />
       <Route path={RoutePage.EVENTS} {...page(<Events />, <EventsSkeleton />)} />
+      <Route path={RoutePage.MAP_PACKS} {...page(<MapPacks />, <MapPacksSkeleton />)} />
       <Route path={RoutePage.ROULETTE} {...page(<Roulette />, <RouletteSkeleton />)} />
       <Route path={RoutePage.RULES} {...page(<Rules />, <RulesSkeleton />)} />
 
@@ -102,6 +106,7 @@ export const router = createBrowserRouter(
           <Route index element={<Navigate to={RoutePage.ADMIN_RECORDS} replace />} />
           <Route path={RoutePage.ADMIN_RECORDS} {...page(<AdminRecords />, <AdminSectionSkeleton section="records" />)} />
           <Route path={RoutePage.ADMIN_DEMONS} {...page(<AdminDemons />, <AdminSectionSkeleton section="demons" />)} />
+          <Route path={RoutePage.ADMIN_MAP_PACKS} {...page(<AdminMapPacks />, <AdminSectionSkeleton section="mapPacks" />)} />
           <Route path={RoutePage.ADMIN_TAGS} {...page(<AdminTags />, <AdminSectionSkeleton section="tags" />)} />
           <Route path={RoutePage.ADMIN_EVENTS} {...page(<AdminEvents />, <AdminSectionSkeleton section="events" />)} />
           <Route path={RoutePage.ADMIN_BADGES} {...page(<AdminBadges />, <AdminSectionSkeleton section="badges" />)} />

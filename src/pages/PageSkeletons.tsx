@@ -146,8 +146,26 @@ export function ProfileSkeleton() {
       <Skeleton className="h-[150px] sm:h-[172px] rounded-2xl" />
       <Skeleton className="h-[172px] lg:h-[108px] rounded-2xl" />
       <Skeleton className="h-[58px]" />
+      <Skeleton className="h-14 rounded-2xl" />
       <Skeleton className="h-[124px] rounded-2xl" />
       <Skeleton className="h-[156px] rounded-2xl" />
+    </PageFrame>
+  );
+}
+
+export function MapPackCardsSkeleton() {
+  return (
+    <SkeletonRows count={6} rowClassName="h-28 rounded-2xl"
+      className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3" />
+  );
+}
+
+export function MapPacksSkeleton() {
+  return (
+    <PageFrame>
+      <BannerSkeleton />
+      <Skeleton className="h-14" />
+      <MapPackCardsSkeleton />
     </PageFrame>
   );
 }

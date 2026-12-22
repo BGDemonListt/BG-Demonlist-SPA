@@ -3,6 +3,7 @@ import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockDeleteRecord } from '../../mocks';
 import { FETCH_DEMON_RECORDS_QUERY_KEY } from '../demons/useFetchDemonRecords';
+import { MAP_PACK_PREVIEW_QUERY_KEY, MAP_PACK_PROGRESS_QUERY_KEY } from '../map-packs/useMapPacks';
 import { FETCH_ALL_PLAYERS_QUERY_KEY } from '../players/useFetchAllPlayers';
 import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
 import { FETCH_PLAYER_LOOKUP_QUERY_KEY } from '../players/useFetchPlayerLookup';
@@ -25,6 +26,8 @@ export const useDeleteRecord = () => {
   return useMutation<void, Error, string>({
     mutationFn: deleteRecordRequest,
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: MAP_PACK_PREVIEW_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: MAP_PACK_PROGRESS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: [FETCH_ADMIN_RECORDS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [FETCH_MY_RECORDS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_RECORDS_QUERY_KEY] });

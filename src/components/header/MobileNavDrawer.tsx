@@ -70,6 +70,9 @@ export function MobileNavDrawer({
         >
           {t('nav.events')}
         </NavLink>
+        <NavLink to={RoutePage.MAP_PACKS} onClick={onClose} className={mobileSubNavClass}>
+          {t('mapPacks.title')}
+        </NavLink>
         <NavLink
           to={RoutePage.ROULETTE}
           onClick={onClose}

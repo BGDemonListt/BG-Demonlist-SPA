@@ -12,6 +12,7 @@ interface SimulatedDemonsPanelProps {
   addedIds: Set<string>;
   removedCount: number;
   baselineOffset: number;
+  mapPackBonusPoints: number;
   hasLoadedProfile: boolean;
   onRemoveDemon: (demonId: string) => void;
 }
@@ -21,6 +22,7 @@ export function SimulatedDemonsPanel({
   addedIds,
   removedCount,
   baselineOffset,
+  mapPackBonusPoints,
   hasLoadedProfile,
   onRemoveDemon,
 }: SimulatedDemonsPanelProps) {
@@ -71,6 +73,12 @@ export function SimulatedDemonsPanel({
             })}
           </span>
         </div>
+      )}
+
+      {mapPackBonusPoints > 0 && (
+        <p className="rounded-xl border border-box-outline bg-content-box px-3.5 py-2.5 text-sm text-green-300">
+          {t('mapPacks.simulatedBonus', { points: formatPoints(mapPackBonusPoints) })}
+        </p>
       )}
 
       {demons.length > 0 && (

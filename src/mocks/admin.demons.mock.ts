@@ -8,6 +8,7 @@ import {
 } from '../types';
 import { mockDelay } from './delay';
 import { MOCK_DEMONS } from './demons.mock';
+import { mockPackNamesUsingLevel } from './map-packs.mock';
 import { MOCK_SKILLSET_TAGS } from './tags.mock';
 
 export async function mockLookupGdLevel(levelId: string): Promise<IGDLevelLookup> {
@@ -120,6 +121,8 @@ export async function mockToggleDemonThumbnail(
 
 export async function mockDeleteDemon(id: string): Promise<void> {
   await mockDelay(180);
+  const packs = mockPackNamesUsingLevel(id);
+  if (packs.length > 0) throw new Error('Remove this level from the following map packs first: ' + packs.join(', '));
   const idx = MOCK_DEMONS.findIndex((d) => d.id === id);
   if (idx >= 0) MOCK_DEMONS.splice(idx, 1);
 }

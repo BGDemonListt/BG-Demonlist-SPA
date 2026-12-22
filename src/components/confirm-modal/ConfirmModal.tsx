@@ -6,6 +6,7 @@ interface ConfirmModalProps {
   isOpen: boolean;
   title: string;
   description: string;
+  error?: string;
   confirmLabel?: string;
   isLoading?: boolean;
   onClose: () => void;
@@ -16,6 +17,7 @@ export function ConfirmModal({
   isOpen,
   title,
   description,
+  error,
   confirmLabel,
   isLoading = false,
   onClose,
@@ -27,6 +29,7 @@ export function ConfirmModal({
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
       <div className="flex flex-col gap-5">
         <p className="text-sm text-text-gray leading-relaxed">{description}</p>
+        {error && <p role="alert" className="break-words text-sm text-red">{error}</p>}
         <div className="flex justify-end gap-3">
           <Button type="button" variant="outline" size="sm" onClick={onClose}>
             {t('settings.cancel')}

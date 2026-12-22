@@ -30,6 +30,7 @@ export function Header() {
 
   const isChallengesActive =
     location.pathname.startsWith(RoutePage.EVENTS) ||
+    location.pathname.startsWith(RoutePage.MAP_PACKS) ||
     location.pathname.startsWith(RoutePage.ROULETTE);
 
   const isUserMenuActive =

@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import { mockDelay } from './delay';
 import { mockFirstVictorDelta } from './demon-records.service.mock';
+import { mockMapPackBonus } from './map-packs.mock';
 import { MOCK_PLAYERS, toPlayerSummary } from './players.mock';
 import { MOCK_REGIONS } from './regions.mock';
 
@@ -25,18 +26,7 @@ export async function mockFetchPlayers(
 
   const normalizedQuery = name.trim().toLowerCase();
 
-  const rankedPool = MOCK_PLAYERS.filter((player) => {
-    if (player.points <= 0 || player.position === null) {
-      return false;
-    }
-
-    if (region && player.region?.code !== region) {
-      return false;
-    }
-
-    return true;
-  })
-    .sort((a, b) => (a.position ?? 9999) - (b.position ?? 9999))
+  const rankedPool = rankedMockPlayers().filter((player) => !region || player.region?.code === region)
     .map((player, idx) => ({
       ...toPlayerSummary(player),
       position: region ? idx + 1 : player.position,
@@ -75,11 +65,20 @@ export async function mockFetchPlayerDetails(
 
   return {
     ...player,
+    points: player.points + mockMapPackBonus(id),
+    position: rankedMockPlayers().find((ranked) => ranked.id === id)?.position ?? null,
     firstVictorsCount: Math.max(0, (player.firstVictorsCount ?? 0) + mockFirstVictorDelta(id)),
     completedDemons: [...player.completedDemons].sort(
       (a, b) => a.position - b.position,
     ),
   };
+}
+
+function rankedMockPlayers() {
+  return MOCK_PLAYERS.filter((player) => player.position !== null && player.points > 0)
+    .map((player) => ({ ...player, points: player.points + mockMapPackBonus(player.id) }))
+    .sort((a, b) => b.points - a.points || (a.position ?? 0) - (b.position ?? 0))
+    .map((player, index) => ({ ...player, position: index + 1 }));
 }
 
 export async function mockFetchRegions(): Promise<IRegion[]> {
