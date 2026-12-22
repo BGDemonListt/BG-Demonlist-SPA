@@ -164,6 +164,8 @@
     "filterButton": "Филтър",
     "filterBySkillset": "Филтрирай по умения",
     "clearFilters": "Изчисти филтрите",
+    "backToTop": "Към началото на страницата",
+    "loadingMore": "Зареждат се още нива…",
     "emptyTitle": "Няма намерени нива",
     "emptyDescription": "Опитай с друго име, друга категория или изчисти избраните skillset филтри.",
     "tiers": {

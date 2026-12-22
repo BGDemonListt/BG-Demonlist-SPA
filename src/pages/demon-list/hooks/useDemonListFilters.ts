@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useDebouncedUrlSearch } from '../../../hooks/useDebouncedUrlSearch';
 import { ListTier } from '../../../types';
-import { parsePageParam } from '../../../utils';
 
 const VALID_TIERS = new Set<string>(Object.values(ListTier));
 
@@ -17,7 +16,6 @@ export function useDemonListFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeTier = parseTier(searchParams.get('tier'));
-  const currentPage = parsePageParam(searchParams.get('page'));
   const urlSearch = searchParams.get('search') ?? '';
   const selectedTagIds = useMemo(() => {
     const raw = searchParams.get('tags');
@@ -86,22 +84,8 @@ export function useDemonListFilters() {
     });
   };
 
-  const handlePageChange = (page: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (page <= 1) {
-        next.delete('page');
-      } else {
-        next.set('page', String(page));
-      }
-      return next;
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return {
     activeTier,
-    currentPage,
     urlSearch,
     selectedTagIds,
     isFilterOpen,
@@ -113,6 +97,5 @@ export function useDemonListFilters() {
     handleToggleTag,
     handleClearTags,
     handleResetAll,
-    handlePageChange,
   };
 }

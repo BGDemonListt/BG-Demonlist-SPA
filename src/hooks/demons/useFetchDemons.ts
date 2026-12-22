@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   DEMONS_PAGE_SIZE,
   FEATURE_FLAGS,
@@ -50,6 +50,7 @@ function resolvePositionBounds(params: IFetchDemonsParams): {
 
 const fetchDemons = async (
   params: IFetchDemonsParams,
+  signal?: AbortSignal,
 ): Promise<IPageResponse<IDemonSummary>> => {
   if (FEATURE_FLAGS.USE_MOCK_API) {
     return mockFetchDemons(params);
@@ -61,6 +62,7 @@ const fetchDemons = async (
   const response = await axiosInstance.get<IPageResponse<IDemonSummary>>(
     '/api/v1/demons',
     {
+      signal,
       params: {
         page: params.page ?? 1,
         size,
@@ -79,26 +81,42 @@ const fetchDemons = async (
   return response.data;
 };
 
-export const useFetchDemons = (params: IFetchDemonsParams = {}) => {
-  const normalizedTags = [...(params.tagIds ?? [])].sort().join(',');
-  const size = params.size ?? params.pageSize ?? DEMONS_PAGE_SIZE;
-  const tier = params.tier ?? 'all';
+function demonFiltersKey(params: IFetchDemonsParams) {
+  return [
+    FETCH_DEMONS_QUERY_KEY,
+    params.tier ?? 'all',
+    params.minPosition ?? null,
+    params.maxPosition ?? null,
+    params.name ?? '',
+    [...(params.tagIds ?? [])].sort().join(','),
+    params.tagMatch ?? TagMatch.ANY,
+    params.sort ?? DemonSort.POSITION,
+  ] as const;
+}
 
+export const useFetchDemons = (params: IFetchDemonsParams = {}) => {
   return useQuery<IPageResponse<IDemonSummary>, Error>({
     queryKey: [
-      FETCH_DEMONS_QUERY_KEY,
-      tier,
-      params.minPosition ?? null,
-      params.maxPosition ?? null,
-      params.name ?? '',
-      normalizedTags,
-      params.tagMatch ?? TagMatch.ANY,
-      params.sort ?? DemonSort.POSITION,
+      ...demonFiltersKey(params),
       params.page ?? 1,
-      size,
+      params.size ?? params.pageSize ?? DEMONS_PAGE_SIZE,
     ],
     queryFn: () => fetchDemons(params),
     placeholderData: (previous, previousQuery) =>
-      previousQuery?.queryKey[1] === tier ? previous : undefined,
+      previousQuery?.queryKey[1] === (params.tier ?? 'all') ? previous : undefined,
+  });
+};
+
+export const useFetchInfiniteDemons = (params: Omit<IFetchDemonsParams, 'page'>) => {
+  return useInfiniteQuery({
+    queryKey: [
+      ...demonFiltersKey(params),
+      'infinite',
+      params.size ?? params.pageSize ?? DEMONS_PAGE_SIZE,
+    ],
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => fetchDemons({ ...params, page: pageParam }, signal),
+    getNextPageParam: ({ content, page, totalPages }) =>
+      content.length > 0 && page < totalPages ? page + 1 : undefined,
   });
 };
