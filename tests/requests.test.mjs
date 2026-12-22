@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { axiosInstance } from '../src/lib/axios.ts';
-import { useFetchDemons } from '../src/hooks/demons/useFetchDemons.ts';
+import { useFetchDemons, useFetchInfiniteDemons } from '../src/hooks/demons/useFetchDemons.ts';
 import { useFetchDemonOptions } from '../src/hooks/demons/useFetchDemonOptions.ts';
 import { useFetchDemonRecords } from '../src/hooks/demons/useFetchDemonRecords.ts';
 import { useFetchAllDemons } from '../src/hooks/demons/useFetchAllDemons.ts';
@@ -37,6 +37,57 @@ test('demon tiers map to inclusive API positions and repeat tagIds', async () =>
     assert.ifError(fetched.error);
     assert.equal(fetched.isSuccess, true);
   }
+});
+
+test('infinite demon queries append filtered pages and stop at the last page', async () => {
+  const requests = [];
+  const first = { id: 'rank-51' };
+  const second = { id: 'rank-71' };
+  axiosInstance.defaults.adapter = async (config) => {
+    requests.push(config.params.page);
+    assert.equal(config.url, '/api/v1/demons');
+    assert.equal(config.params.name, 'night');
+    assert.deepEqual(config.params.tagIds, ['tag-a']);
+    assert.equal(config.params.minPosition, 51);
+    assert.equal(config.params.maxPosition, 150);
+    assert.equal(config.params.sort, 'POSITION');
+    assert.equal(config.params.size, 20);
+    assert.ok(config.signal instanceof AbortSignal);
+    const currentPage = config.params.page;
+    return response(config, page([currentPage === 1 ? first : second], currentPage, 2));
+  };
+
+  const { result } = renderHook(() => useFetchInfiniteDemons({
+    tier: ListTier.EXTENDED, name: 'night', tagIds: ['tag-a'],
+  }));
+  assert.equal((await result.refetch()).hasNextPage, true);
+  const [next] = await Promise.all([
+    result.fetchNextPage({ cancelRefetch: false }),
+    result.fetchNextPage({ cancelRefetch: false }),
+  ]);
+  assert.deepEqual(next.data.pages.flatMap(({ content }) => content), [first, second]);
+  assert.equal(next.hasNextPage, false);
+  await result.fetchNextPage();
+  assert.deepEqual(requests, [1, 2]);
+});
+
+test('retrying a later demon page keeps the cards already loaded', async () => {
+  let pageTwoAttempts = 0;
+  axiosInstance.defaults.adapter = async (config) => {
+    const currentPage = config.params.page;
+    if (currentPage === 2 && ++pageTwoAttempts === 1) throw httpError(config, 503);
+    return response(config, page([{ id: `page-${currentPage}` }], currentPage, 2));
+  };
+
+  const { result } = renderHook(() => useFetchInfiniteDemons({ tier: ListTier.MAIN }));
+  const first = await result.refetch();
+  const failure = await result.fetchNextPage();
+  assert.equal(failure.isFetchNextPageError, true);
+  assert.deepEqual(failure.data.pages, first.data.pages);
+  const retry = await result.fetchNextPage();
+  assert.equal(retry.isSuccess, true);
+  assert.deepEqual(retry.data.pageParams, [1, 2]);
+  assert.equal(pageTwoAttempts, 2);
 });
 
 test('submission options use the full lightweight endpoint', async () => {

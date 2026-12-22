@@ -164,6 +164,8 @@
     "filterButton": "Filter",
     "filterBySkillset": "Filter by skillset",
     "clearFilters": "Clear filters",
+    "backToTop": "Back to top",
+    "loadingMore": "Loading more levels…",
     "emptyTitle": "No levels found",
     "emptyDescription": "Try another level name, switch list tiers, or clear the selected skillset filters.",
     "tiers": {

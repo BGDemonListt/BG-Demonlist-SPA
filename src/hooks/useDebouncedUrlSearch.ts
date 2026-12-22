@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SetURLSearchParams } from 'react-router';
 
 interface UseDebouncedUrlSearchOptions {
@@ -19,11 +19,16 @@ export function useDebouncedUrlSearch({
   const [prevUrlValue, setPrevUrlValue] = useState(urlValue);
   const [inputValue, setInputValue] = useState(urlValue);
   const debounceRef = useRef<number | null>(null);
+  const setLatestSearchParams = useRef(setSearchParams);
 
   if (prevUrlValue !== urlValue) {
     setPrevUrlValue(urlValue);
     setInputValue(urlValue);
   }
+
+  useLayoutEffect(() => {
+    setLatestSearchParams.current = setSearchParams;
+  }, [setSearchParams]);
 
   useEffect(() => {
     return () => {
@@ -42,7 +47,8 @@ export function useDebouncedUrlSearch({
 
   const commitToUrl = (value: string) => {
     const trimmed = value.trim();
-    setSearchParams(
+    // A tier or tag change can land before a pending search is committed.
+    setLatestSearchParams.current(
       (prev) => {
         const next = new URLSearchParams(prev);
         if (trimmed) {

@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ListTier } from '../../../types';
 import { cn } from '../../../utils';
@@ -7,6 +7,7 @@ interface ListTierTabsProps {
   activeTier: ListTier;
   onChange: (tier: ListTier) => void;
   panelId: string;
+  ref?: Ref<HTMLDivElement>;
 }
 
 const TIER_OPTIONS: Array<{ value: ListTier; labelKey: string }> = [
@@ -15,7 +16,7 @@ const TIER_OPTIONS: Array<{ value: ListTier; labelKey: string }> = [
   { value: ListTier.BEGINNER, labelKey: 'demonList.tiers.beginner' },
 ];
 
-export function ListTierTabs({ activeTier, onChange, panelId }: ListTierTabsProps) {
+export function ListTierTabs({ activeTier, onChange, panelId, ref }: ListTierTabsProps) {
   const { t } = useTranslation();
   const activeIndex = TIER_OPTIONS.findIndex(({ value }) => value === activeTier);
 
@@ -36,6 +37,7 @@ export function ListTierTabs({ activeTier, onChange, panelId }: ListTierTabsProp
 
   return (
     <div
+      ref={ref}
       role="tablist"
       aria-label={t('demonList.tiers.ariaLabel')}
       className="relative grid grid-cols-3 rounded-xl bg-box border-2 border-box-outline overflow-hidden h-14"
