@@ -137,16 +137,31 @@ export async function mockFetchAdminUsers(params: {
 
 export async function mockUpdateAdminUser(
   id: string,
-  payload: IAdminUser,
+  payload: Pick<IAdminUser, 'name' | 'email' | 'enabled'>,
 ): Promise<IAdminUser> {
   await mockDelay(180);
   const target = mockUsersStore.find((u) => u.id === id);
   if (!target) throw new Error('User not found.');
+  if (target.role === Role.SUPER_ADMIN) throw new Error('Access denied.');
   Object.assign(target, {
     ...payload,
     updatedAt: new Date().toISOString(),
   });
   return { ...target };
+}
+
+export async function mockUpdateUserRole(id: string, role: Role): Promise<void> {
+  await mockDelay(180);
+  if (getStoredMockSession()?.user.role !== Role.SUPER_ADMIN
+      || (role !== Role.ADMIN && role !== Role.USER)) {
+    throw new Error('Access denied.');
+  }
+  const target = mockUsersStore.find((user) => user.id === id);
+  if (!target) throw new Error('User not found.');
+  if (target.role === Role.SUPER_ADMIN) throw new Error('Access denied.');
+
+  target.role = role;
+  target.updatedAt = new Date().toISOString();
 }
 
 export async function mockAssignPlayerToUser(
@@ -182,6 +197,7 @@ export async function mockUnlinkPlayerFromUser(userId: string): Promise<void> {
 export async function mockDeleteUser(userId: string): Promise<void> {
   await mockDelay(180);
   const target = mockUsersStore.find((u) => u.id === userId);
+  if (target?.role === Role.SUPER_ADMIN) throw new Error('Access denied.');
   if (target) {
     target.deletedAt = target.deletedAt ? null : new Date().toISOString();
   }

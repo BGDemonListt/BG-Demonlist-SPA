@@ -760,6 +760,11 @@
       "deleted": "Изтрит",
       "linkedProfile": "Свързан профил",
       "noPlayerLinked": "Без свързан играч",
+      "roles": {
+        "SUPER_ADMIN": "Супер админ",
+        "ADMIN": "Админ",
+        "USER": "Потребител"
+      },
       "promote": "Направи админ",
       "demote": "Премахни админ",
       "enable": "Активирай",

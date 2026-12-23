@@ -23,7 +23,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       user,
       canRequestPlayerClaim: session?.canRequestPlayerClaim ?? false,
       isAuthenticated: Boolean(user),
-      isAdmin: user?.role === Role.ADMIN,
+      isAdmin: user?.role === Role.ADMIN || user?.role === Role.SUPER_ADMIN,
       isLoading,
       logout,
       refreshSession,
