@@ -1,7 +1,7 @@
 export interface IMapPackSummary {
   id: string;
   name: string;
-  color: string;
+  tier: IMapPackTier;
   levelCount: number;
   bonusPoints: number;
 }
@@ -27,9 +27,26 @@ export interface IMapPackProgress {
 
 export interface IMapPackRequest {
   name: string;
-  color: string;
+  tierId: string;
   demonIds: string[];
 }
+
+export interface IMapPackTierRequest {
+  name: string;
+  color: string;
+}
+
+export interface IMapPackTier extends IMapPackTierRequest {
+  id: string;
+  position: number;
+}
+
+export interface IMapPackTierEntry {
+  tier: IMapPackTier;
+  packCount: number;
+}
+
+export type MapPackTierDirection = 'UP' | 'DOWN';
 
 export interface IMapPackBonusPreviewRequest {
   playerId?: string;

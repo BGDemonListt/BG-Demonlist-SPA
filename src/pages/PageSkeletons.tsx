@@ -164,7 +164,10 @@ export function MapPacksSkeleton() {
   return (
     <PageFrame>
       <BannerSkeleton />
-      <Skeleton className="h-14" />
+      <div className="grid gap-3 sm:grid-cols-[1fr_12rem] sm:items-end">
+        <Skeleton className="h-14" />
+        <Skeleton className="h-[70px]" />
+      </div>
       <MapPackCardsSkeleton />
     </PageFrame>
   );

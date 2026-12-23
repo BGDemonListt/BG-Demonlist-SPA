@@ -1,6 +1,7 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
 import Button from '../../../components/button/Button';
 import Card from '../../../components/card/Card';
 import ConfirmModal from '../../../components/confirm-modal/ConfirmModal';
@@ -14,12 +15,38 @@ import { useDeleteMapPack, useFetchMapPack, useFetchMapPacks } from '../../../ho
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import type { IMapPackSummary } from '../../../types/interfaces/map-pack.interface';
-import { extractApiErrorMessage, formatPoints, wasErrorToasted } from '../../../utils';
+import { cn, extractApiErrorMessage, formatPoints, wasErrorToasted } from '../../../utils';
 import PackMark from '../../map-packs/components/PackMark';
+import TierBadge from '../../map-packs/components/TierBadge';
 import { AdminRowsSkeleton } from '../AdminSkeletons';
+import AdminMapPackTiers from './AdminMapPackTiers';
 import MapPackForm from './components/MapPackForm';
 
 export default function AdminMapPacks() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const showTiers = params.get('tab') === 'tiers';
+  return (
+    <div className="flex flex-col gap-5">
+      <nav className="flex gap-2" aria-label={t('mapPacks.title')}>
+        {[
+          { isTiers: false, href: '?', label: t('mapPacks.title') },
+          { isTiers: true, href: '?tab=tiers', label: t('mapPacks.tiers.title') },
+        ].map(({ isTiers, href, label }) => (
+          <Link key={href} to={href} aria-current={showTiers === isTiers ? 'page' : undefined}
+            className={cn('rounded-lg border px-4 py-2 text-sm font-semibold',
+              showTiers === isTiers ? 'border-box-red-outline bg-box-red text-red' : 'border-box-outline text-white')}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {showTiers ? <AdminMapPackTiers createOnOpen={params.has('create')}
+        onCreateClose={() => setParams({ tab: 'tiers' }, { replace: true })} /> : <AdminMapPackList />}
+    </div>
+  );
+}
+
+function AdminMapPackList() {
   const { t } = useTranslation();
   const { emitToast } = useToastNotification();
   const [search, setSearch] = useState('');
@@ -62,9 +89,12 @@ export default function AdminMapPacks() {
             <ul className="divide-y divide-box-outline">
               {query.data.content.map((pack) => (
                 <li key={pack.id} className="flex min-h-[72px] items-center gap-3 py-2">
-                  <PackMark color={pack.color} />
+                  <PackMark color={pack.tier.color} />
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm font-semibold text-white">{pack.name}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="min-w-0 break-words text-sm font-semibold text-white">{pack.name}</span>
+                      <TierBadge tier={pack.tier} />
+                    </div>
                     <p className="mt-0.5 text-xs text-text-gray">
                       {t('mapPacks.levelCount', { count: pack.levelCount })}
                       <span className="ml-2 text-green-300">{t('mapPacks.bonus', { points: formatPoints(pack.bonusPoints) })}</span>

@@ -10,6 +10,7 @@ import { buildLevelDetailRoute } from '../../../types';
 import type { IMapPackSummary } from '../../../types/interfaces/map-pack.interface';
 import { cn, formatPoints } from '../../../utils';
 import PackMark from './PackMark';
+import TierBadge from './TierBadge';
 
 export default function MapPackCard({ pack }: { pack: IMapPackSummary }) {
   const { t } = useTranslation();
@@ -20,7 +21,7 @@ export default function MapPackCard({ pack }: { pack: IMapPackSummary }) {
   return (
     <article
       className="overflow-hidden rounded-2xl border border-box-outline bg-box"
-      style={{ backgroundImage: 'radial-gradient(ellipse at 0% 0%, color-mix(in srgb, ' + pack.color
+      style={{ backgroundImage: 'radial-gradient(ellipse at 0% 0%, color-mix(in srgb, ' + pack.tier.color
         + ' 14%, transparent), transparent 68%)' }}
     >
       <h2>
@@ -32,9 +33,12 @@ export default function MapPackCard({ pack }: { pack: IMapPackSummary }) {
           onClick={() => setExpanded(!expanded)}
           className="flex min-h-28 w-full cursor-pointer items-center gap-3 p-4 text-left hover:bg-white/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-red motion-safe:transition-colors sm:p-5"
         >
-          <PackMark color={pack.color} />
+          <PackMark color={pack.tier.color} />
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-base font-semibold leading-tight text-white sm:text-lg">{pack.name}</span>
+            <span className="flex flex-wrap items-center gap-1.5">
+              <span className="min-w-0 break-words text-base font-semibold leading-tight text-white sm:text-lg">{pack.name}</span>
+              <TierBadge tier={pack.tier} />
+            </span>
             <span className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-text-gray">
               <span>{t('mapPacks.levelCount', { count: pack.levelCount })}</span>
               <span className="text-green-300">{t('mapPacks.bonus', { points: formatPoints(pack.bonusPoints) })}</span>

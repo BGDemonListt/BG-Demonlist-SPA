@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import {
@@ -8,6 +8,10 @@ import {
   mockFetchMapPacks,
   mockPreviewMapPackBonus,
   mockSaveMapPack,
+  mockFetchTiers,
+  mockSaveTier,
+  mockMoveTier,
+  mockDeleteTier,
 } from '../../mocks/map-packs.mock';
 import type { IPageResponse } from '../../types';
 import type {
@@ -17,6 +21,10 @@ import type {
   IMapPackProgress,
   IMapPackRequest,
   IMapPackSummary,
+  IMapPackTier,
+  IMapPackTierEntry,
+  IMapPackTierRequest,
+  MapPackTierDirection,
 } from '../../types/interfaces/map-pack.interface';
 import { FETCH_ALL_PLAYERS_QUERY_KEY } from '../players/useFetchAllPlayers';
 import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
@@ -25,17 +33,19 @@ import { FETCH_PLAYERS_QUERY_KEY } from '../players/useFetchPlayers';
 import { FETCH_STATS_QUERY_KEY } from '../stats/useFetchStats';
 
 const API_PATH = '/api/v1/map-packs';
+const TIERS_PATH = '/api/v1/map-pack-tiers';
+const TIERS_KEY = ['map-pack-tiers'] as const;
 export const MAP_PACKS_QUERY_KEY = ['map-packs'] as const;
 export const MAP_PACK_PROGRESS_QUERY_KEY = [...MAP_PACKS_QUERY_KEY, 'progress'] as const;
 export const MAP_PACK_PREVIEW_QUERY_KEY = [...MAP_PACKS_QUERY_KEY, 'preview'] as const;
 
-export function useFetchMapPacks(name: string, page: number, size: number) {
+export function useFetchMapPacks(name: string, page: number, size: number, tierId?: string) {
   return useQuery({
-    queryKey: [...MAP_PACKS_QUERY_KEY, 'list', name, page, size],
+    queryKey: [...MAP_PACKS_QUERY_KEY, 'list', name, page, size, tierId],
     queryFn: async ({ signal }) => {
-      if (FEATURE_FLAGS.USE_MOCK_API) return mockFetchMapPacks(name, page, size);
+      if (FEATURE_FLAGS.USE_MOCK_API) return mockFetchMapPacks(name, page, size, tierId);
       const { data } = await axiosInstance.get<IPageResponse<IMapPackSummary>>(API_PATH, {
-        params: { name, page, size },
+        params: { name, page, size, tierId },
         signal,
         disableErrorLogging: true,
       });
@@ -116,9 +126,75 @@ export function useDeleteMapPack() {
 }
 
 function invalidatePackChanges(client: QueryClient) {
+  void client.invalidateQueries({ queryKey: TIERS_KEY });
   void client.invalidateQueries({ queryKey: MAP_PACKS_QUERY_KEY });
   for (const key of [FETCH_PLAYERS_QUERY_KEY, FETCH_ALL_PLAYERS_QUERY_KEY, FETCH_PLAYER_DETAILS_QUERY_KEY,
     FETCH_PLAYER_LOOKUP_QUERY_KEY, FETCH_STATS_QUERY_KEY]) {
     void client.invalidateQueries({ queryKey: [key] });
   }
+}
+
+async function fetchTiers(page: number, signal: AbortSignal) {
+  if (FEATURE_FLAGS.USE_MOCK_API) return mockFetchTiers(page, 20);
+  const { data } = await axiosInstance.get<IPageResponse<IMapPackTierEntry>>(TIERS_PATH, {
+    params: { page, size: 20 }, signal, disableErrorLogging: true,
+  });
+  return data;
+}
+
+export function useFetchMapPackTiers(page: number) {
+  return useQuery({
+    queryKey: [...TIERS_KEY, 'page', page],
+    queryFn: ({ signal }) => fetchTiers(page, signal),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useMapPackTierOptions() {
+  return useInfiniteQuery({
+    queryKey: [...TIERS_KEY, 'options'],
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => fetchTiers(pageParam, signal),
+    getNextPageParam: (last) => last.page < last.totalPages ? last.page + 1 : undefined,
+  });
+}
+
+type TierMutation =
+  | { action: 'save'; id?: string; request: IMapPackTierRequest }
+  | { action: 'move'; id: string; direction: MapPackTierDirection }
+  | { action: 'delete'; id: string; replacementTierId?: string };
+
+export function useMutateMapPackTier() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async (change: TierMutation) => {
+      if (FEATURE_FLAGS.USE_MOCK_API) {
+        switch (change.action) {
+          case 'save': return mockSaveTier(change.id, change.request);
+          case 'move': return mockMoveTier(change.id, change.direction);
+          case 'delete': return mockDeleteTier(change.id, change.replacementTierId);
+        }
+      }
+      const path = TIERS_PATH + '/' + change.id;
+      const options = { disableErrorLogging: true };
+      switch (change.action) {
+        case 'save':
+          return change.id
+            ? (await axiosInstance.put<IMapPackTier>(path, change.request, options)).data
+            : (await axiosInstance.post<IMapPackTier>(TIERS_PATH, change.request, options)).data;
+        case 'move':
+          await axiosInstance.put(path + '/order', null, { ...options, params: { direction: change.direction } });
+          break;
+        case 'delete':
+          await axiosInstance.delete(path, { ...options, params: { replacementTierId: change.replacementTierId } });
+          break;
+      }
+    },
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: TIERS_KEY }),
+        client.invalidateQueries({ queryKey: MAP_PACKS_QUERY_KEY, predicate: ({ queryKey }) => queryKey[1] !== 'preview' }),
+      ]);
+    },
+  });
 }

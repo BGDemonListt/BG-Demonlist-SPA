@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import Button from '../../../../components/button/Button';
 import TextInput from '../../../../components/form-inputs/TextInput';
 import Pagination from '../../../../components/pagination/Pagination';
@@ -11,19 +12,20 @@ import SkeletonRows from '../../../../components/skeleton/SkeletonRows';
 import { useFetchDemons } from '../../../../hooks/demons/useFetchDemons';
 import { useSaveMapPack } from '../../../../hooks/map-packs/useMapPacks';
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue';
-import type { IMapPack, IMapPackLevel } from '../../../../types/interfaces/map-pack.interface';
+import { RoutePage } from '../../../../types';
+import type { IMapPack, IMapPackLevel, IMapPackTier } from '../../../../types/interfaces/map-pack.interface';
 import { extractApiErrorMessage, formatPoints } from '../../../../utils';
 import PackMark from '../../../map-packs/components/PackMark';
+import TierBadge from '../../../map-packs/components/TierBadge';
+import TierPicker from '../../../map-packs/components/TierPicker';
 
-const SWATCHES = ['#FB7185', '#FDBA74', '#FDE047', '#86EFAC', '#67E8F9', '#93C5FD', '#C4B5FD', '#F9A8D4'];
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const MAX_LEVELS = 20;
 const LEVEL_SEARCH_SIZE = 6;
 
 export default function MapPackForm({ pack, onClose }: { pack?: IMapPack; onClose: () => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState(pack?.pack.name ?? '');
-  const [color, setColor] = useState(pack?.pack.color ?? SWATCHES[0]);
+  const [tier, setTier] = useState<IMapPackTier | null>(pack?.pack.tier ?? null);
   const [levels, setLevels] = useState<IMapPackLevel[]>(pack?.levels ?? []);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -32,7 +34,7 @@ export default function MapPackForm({ pack, onClose }: { pack?: IMapPack; onClos
   const searchTerm = useDebouncedValue(search.trim(), 250);
   const demons = useFetchDemons({ name: searchTerm, page, size: LEVEL_SEARCH_SIZE });
   const save = useSaveMapPack();
-  const safeColor = HEX_COLOR.test(color) ? color : SWATCHES[0];
+  const previewColor = tier?.color ?? '#9B9BA8';
   const bonusPoints = levels.reduce((sum, level) => sum + level.points, 0) * 0.1;
 
   const updateSearch = (next: string) => {
@@ -52,10 +54,10 @@ export default function MapPackForm({ pack, onClose }: { pack?: IMapPack; onClos
     event.preventDefault();
     setSubmitted(true);
     setServerError('');
-    if (!name.trim() || !HEX_COLOR.test(color) || levels.length < 3 || levels.length > MAX_LEVELS) return;
+    if (!name.trim() || !tier || levels.length < 3 || levels.length > MAX_LEVELS) return;
     try {
       await save.mutateAsync({ id: pack?.pack.id, request: {
-        name: name.trim(), color, demonIds: levels.map((level) => level.id),
+        name: name.trim(), tierId: tier.id, demonIds: levels.map((level) => level.id),
       } });
       onClose();
     } catch (error) {
@@ -69,36 +71,26 @@ export default function MapPackForm({ pack, onClose }: { pack?: IMapPack; onClos
         <div className="flex flex-col gap-4">
           <TextInput name="packName" label={t('mapPacks.admin.name')} value={name} onChange={(event) => setName(event.target.value)}
             maxLength={100} error={submitted && !name.trim() ? t('mapPacks.admin.nameRequired') : undefined} />
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
-              <TextInput name="packColor" label={t('mapPacks.admin.color')} value={color}
-                onChange={(event) => setColor(event.target.value)} maxLength={7}
-                error={submitted && !HEX_COLOR.test(color) ? t('mapPacks.admin.invalidColor') : undefined} />
-            </div>
-            <input type="color" value={safeColor} onChange={(event) => setColor(event.target.value)}
-              aria-label={t('mapPacks.admin.pickColor')}
-              className="mt-7 h-11 w-12 shrink-0 cursor-pointer rounded-lg border border-box-outline bg-content-box p-1" />
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label={t('mapPacks.admin.swatches')}>
-            {SWATCHES.map((swatch) => (
-              <button type="button" key={swatch} aria-label={swatch}
-                aria-pressed={safeColor.toUpperCase() === swatch} onClick={() => setColor(swatch)}
-                style={{ backgroundColor: swatch }}
-                className="grid size-7 cursor-pointer place-items-center rounded-full text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:transition-transform motion-safe:hover:scale-110">
-                {safeColor.toUpperCase() === swatch && <Check size={14} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
+          <TierPicker label={t('mapPacks.tiers.label')} emptyLabel={t('mapPacks.tiers.choose')}
+            value={tier} onChange={setTier} required emptyContent={
+              <Link to={RoutePage.ADMIN_MAP_PACKS + '?tab=tiers&create=1'} onClick={onClose}
+                className="mt-2 inline-block text-sm font-medium text-red hover:underline">
+                {t('mapPacks.tiers.createFirst')}
+              </Link>
+            } />
         </div>
 
         <div className="flex min-h-32 flex-col justify-center gap-3 rounded-2xl border border-box-outline p-4"
-          style={{ backgroundImage: 'radial-gradient(ellipse at 0% 0%, color-mix(in srgb, ' + safeColor
+          style={{ backgroundImage: 'radial-gradient(ellipse at 0% 0%, color-mix(in srgb, ' + previewColor
             + ' 22%, transparent), transparent 80%)' }}>
           <span className="text-xs font-medium text-text-gray">{t('mapPacks.admin.preview')}</span>
           <div className="flex items-center gap-3">
-            <PackMark color={safeColor} />
+            <PackMark color={previewColor} />
             <div className="min-w-0">
-              <p className="break-words font-semibold text-white">{name.trim() || t('mapPacks.admin.untitled')}</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="min-w-0 break-words font-semibold text-white">{name.trim() || t('mapPacks.admin.untitled')}</span>
+                {tier && <TierBadge tier={tier} />}
+              </div>
               <p className="mt-1 text-xs text-text-gray">
                 {t('mapPacks.levelCount', { count: levels.length })}
                 <span className="ml-2 text-green-300">{t('mapPacks.bonus', { points: formatPoints(bonusPoints) })}</span>

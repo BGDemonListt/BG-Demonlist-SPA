@@ -10,6 +10,7 @@ import { useFetchMapPackProgress } from '../../../hooks/map-packs/useMapPacks';
 import { RoutePage } from '../../../types';
 import { cn, formatPoints } from '../../../utils';
 import PackMark from '../../map-packs/components/PackMark';
+import TierBadge from '../../map-packs/components/TierBadge';
 
 export default function ProfileMapPacks({ playerId }: { playerId: string }) {
   const { t } = useTranslation();
@@ -59,9 +60,12 @@ export default function ProfileMapPacks({ playerId }: { playerId: string }) {
                         const label = t('mapPacks.progress', { completed: completedLevelCount, total: pack.levelCount });
                         return (
                           <li key={pack.id} className="flex min-h-16 items-center gap-3 py-2 pr-2">
-                            <PackMark color={pack.color} />
+                            <PackMark color={pack.tier.color} />
                             <div className="min-w-0 flex-1">
-                              <p className="break-words text-sm font-semibold text-white">{pack.name}</p>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="min-w-0 break-words text-sm font-semibold text-white">{pack.name}</span>
+                                <TierBadge tier={pack.tier} />
+                              </div>
                               {completed ? (
                                 <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-text-gray">
                                   <Check size={13} aria-hidden="true" />{t('mapPacks.completed')}
@@ -76,7 +80,7 @@ export default function ProfileMapPacks({ playerId }: { playerId: string }) {
                                   className="mt-1.5 h-1.5 max-w-48 overflow-hidden rounded-full bg-white/10"
                                 >
                                   <div className="h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300"
-                                    style={{ width: (100 * completedLevelCount / pack.levelCount) + '%', backgroundColor: pack.color }} />
+                                    style={{ width: (100 * completedLevelCount / pack.levelCount) + '%', backgroundColor: pack.tier.color }} />
                                 </div>
                               )}
                             </div>
