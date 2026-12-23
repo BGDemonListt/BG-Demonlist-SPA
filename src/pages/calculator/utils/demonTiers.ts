@@ -30,11 +30,11 @@ export function countDemonsByTier(demons: IDemonSummary[]): TierBreakdown {
   return counts;
 }
 
-export function computeProfileBaselineOffset(player: IPlayerDetails): number {
+export function computeProfileBaselineOffset(player: IPlayerDetails, mapPackBonusPoints: number): number {
   const completedPointsSum = player.completedDemons.reduce(
     (sum, demon) => sum + demon.points,
     0,
   );
-  const diff = roundPoints(player.points - completedPointsSum);
+  const diff = roundPoints(player.points - completedPointsSum - mapPackBonusPoints);
   return diff > 0.01 ? diff : 0;
 }

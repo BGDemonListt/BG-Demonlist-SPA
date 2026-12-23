@@ -11,6 +11,7 @@ import { ProfileSkeleton } from '../PageSkeletons';
 import ProfileBadges from './components/ProfileBadges';
 import ProfileCompletedDemons from './components/ProfileCompletedDemons';
 import ProfileHeroBanner from './components/ProfileHeroBanner';
+import ProfileMapPacks from './components/ProfileMapPacks';
 import ProfileStatsBar from './components/ProfileStatsBar';
 
 export function Profile() {
@@ -34,10 +35,11 @@ export function Profile() {
         </div>
       ) : (
         <div className="bgdl-container py-7 sm:py-10 flex flex-col gap-6 sm:gap-7">
-          <ProfileHeroBanner key={player.id} player={player} isOwnProfile={user?.playerId === player.id} />
+          <ProfileHeroBanner key={'hero-' + player.id} player={player} isOwnProfile={user?.playerId === player.id} />
           <ProfileStatsBar player={player} />
           <ProfileBadges badges={player.badges ?? []} />
-          <ProfileCompletedDemons key={player.id} completedDemons={player.completedDemons ?? []} />
+          <ProfileMapPacks key={'packs-' + player.id} playerId={player.id} />
+          <ProfileCompletedDemons key={'demons-' + player.id} completedDemons={player.completedDemons ?? []} />
         </div>
       )}
     </SkeletonHandoff>

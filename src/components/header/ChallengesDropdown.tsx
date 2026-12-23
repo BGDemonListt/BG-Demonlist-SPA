@@ -62,6 +62,9 @@ export function ChallengesDropdown({
           >
             {t('nav.events')}
           </NavLink>
+          <NavLink role="menuitem" to={RoutePage.MAP_PACKS} onClick={onCloseAll} className={itemClass}>
+            {t('mapPacks.title')}
+          </NavLink>
           <NavLink
             role="menuitem"
             to={RoutePage.ROULETTE}

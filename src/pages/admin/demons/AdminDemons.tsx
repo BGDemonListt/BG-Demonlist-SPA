@@ -29,6 +29,7 @@ export function AdminDemons() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editLevelId, setEditLevelId] = useState<number | undefined>(undefined);
   const [deletingDemon, setDeletingDemon] = useState<IDemonSummary | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
   const { data, isLoading, isError, refetch } = useFetchDemons({
     name: debouncedSearch,
@@ -61,11 +62,12 @@ export function AdminDemons() {
 
   const handleConfirmDelete = async () => {
     if (!deletingDemon) return;
+    setDeleteError('');
     try {
       await deleteDemon.mutateAsync(deletingDemon.id);
       setDeletingDemon(null);
     } catch (error) {
-      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
+      setDeleteError(extractApiErrorMessage(error));
     }
   };
 
@@ -120,7 +122,10 @@ export function AdminDemons() {
                   onToggleThumbnail={() =>
                     void handleToggleThumbnail(demon.levelId, !demon.overrideThumbnailEnabled)
                   }
-                  onDelete={() => setDeletingDemon(demon)}
+                  onDelete={() => {
+                    setDeleteError('');
+                    setDeletingDemon(demon);
+                  }}
                 />
               ))}
             </div>
@@ -143,6 +148,7 @@ export function AdminDemons() {
         description={t('admin.confirmDelete.demonDescription', {
           name: deletingDemon?.name ?? '',
         })}
+        error={deleteError}
         isLoading={deleteDemon.isPending}
         onClose={() => setDeletingDemon(null)}
         onConfirm={() => void handleConfirmDelete()}

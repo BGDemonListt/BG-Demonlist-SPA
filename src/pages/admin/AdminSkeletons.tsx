@@ -6,6 +6,7 @@ import SkeletonRows from '../../components/skeleton/SkeletonRows';
 const ROW_LAYOUTS = {
   records: { count: 4, height: 'h-[126px] lg:h-[88px]' },
   demons: { count: 4, height: 'h-[108px] sm:h-[72px]' },
+  mapPacks: { count: 4, height: 'h-[72px]' },
   events: { count: 4, height: 'h-[120px] sm:h-[88px]' },
   claims: { count: 3, height: 'h-[104px] sm:h-[80px]' },
   users: { count: 4, height: 'h-[126px] lg:h-[88px]' },

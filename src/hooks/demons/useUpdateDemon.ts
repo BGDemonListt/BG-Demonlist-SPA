@@ -3,6 +3,7 @@ import { FEATURE_FLAGS } from '../../constants';
 import { axiosInstance } from '../../lib/axios';
 import { mockUpdateDemon } from '../../mocks';
 import type { IDemonDetails, IDemonRequest } from '../../types';
+import { MAP_PACKS_QUERY_KEY } from '../map-packs/useMapPacks';
 import { FETCH_ALL_PLAYERS_QUERY_KEY } from '../players/useFetchAllPlayers';
 import { FETCH_PLAYER_DETAILS_QUERY_KEY } from '../players/useFetchPlayerDetails';
 import { FETCH_PLAYERS_QUERY_KEY } from '../players/useFetchPlayers';
@@ -39,6 +40,7 @@ export const useUpdateDemon = () => {
   return useMutation<IDemonDetails, Error, IUpdateDemonVariables>({
     mutationFn: updateDemonRequest,
     onSuccess: (res, vars) => {
+      void queryClient.invalidateQueries({ queryKey: MAP_PACKS_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: [FETCH_DEMONS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [FETCH_ALL_DEMONS_QUERY_KEY] });
       void queryClient.invalidateQueries({ queryKey: [FETCH_DEMON_OPTIONS_QUERY_KEY] });

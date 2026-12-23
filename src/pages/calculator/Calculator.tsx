@@ -29,6 +29,10 @@ export function Calculator() {
     addedIds,
     removedFromLoadedIds,
     baselineOffset,
+    mapPackBonusPoints,
+    isBonusLoading,
+    isBonusError,
+    retryBonus,
     isModified,
     metrics,
     handleSelectPlayer,
@@ -58,11 +62,15 @@ export function Calculator() {
         onClearAll={handleClearAll}
       />
 
-      <CalculatorStatsBar
-        metrics={metrics}
-        hasLoadedProfile={Boolean(loadedProfile)}
-        originalRank={loadedProfile?.position ?? null}
-      />
+      <SkeletonHandoff isLoading={isBonusLoading} fallback={<Skeleton className="h-52 rounded-2xl lg:h-32" />}>
+        {isBonusError ? <QueryError onRetry={retryBonus} /> : (
+          <CalculatorStatsBar
+            metrics={metrics}
+            hasLoadedProfile={Boolean(loadedProfile)}
+            originalRank={loadedProfile?.position ?? null}
+          />
+        )}
+      </SkeletonHandoff>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
         <SimulatedDemonsPanel
@@ -70,6 +78,7 @@ export function Calculator() {
           addedIds={addedIds}
           removedCount={removedFromLoadedIds.size}
           baselineOffset={baselineOffset}
+          mapPackBonusPoints={isBonusLoading || isBonusError ? 0 : mapPackBonusPoints}
           hasLoadedProfile={Boolean(loadedProfile)}
           onRemoveDemon={handleRemoveDemon}
         />
@@ -84,9 +93,10 @@ export function Calculator() {
         />
       </div>
 
-      <SkeletonHandoff isLoading={isPlayersLoading} fallback={<Skeleton className="h-[260px] rounded-2xl" />}>
+      <SkeletonHandoff isLoading={isPlayersLoading || isBonusLoading} announce={false}
+        fallback={<Skeleton className="h-[260px] rounded-2xl" />}>
         {isPlayersError ? <QueryError onRetry={retryPlayers} /> : (
-          <StandingsPreviewCard
+          !isBonusError && <StandingsPreviewCard
             standingsWindow={metrics.standingsWindow}
             nextRankGap={metrics.nextRankGap}
             projectedRank={metrics.projectedRank}
