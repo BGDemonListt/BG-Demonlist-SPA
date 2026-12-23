@@ -11,6 +11,7 @@ export function calculateSimulationMetrics(params: {
   simulatedDemons: IDemonSummary[];
   loadedProfile: IPlayerDetails | null;
   baselineOffset: number;
+  mapPackBonusPoints: number;
   rankedPlayers: IPlayerSummary[];
   customProfileName: string;
 }): SimulationMetrics {
@@ -18,6 +19,7 @@ export function calculateSimulationMetrics(params: {
     simulatedDemons,
     loadedProfile,
     baselineOffset,
+    mapPackBonusPoints,
     rankedPlayers,
     customProfileName,
   } = params;
@@ -28,7 +30,7 @@ export function calculateSimulationMetrics(params: {
   );
   const projectedPoints = Math.max(
     0,
-    roundPoints(baselineOffset + demonsPointsSum),
+    roundPoints(baselineOffset + demonsPointsSum + mapPackBonusPoints),
   );
 
   const sortedDemons = [...simulatedDemons].sort(

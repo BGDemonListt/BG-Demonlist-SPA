@@ -3,6 +3,7 @@ import {
   Calendar,
   ClipboardCheck,
   Flame,
+  Layers3,
   Tags,
   UserCheck,
   Users,
@@ -29,6 +30,7 @@ export function AdminLayout() {
       label: t('admin.navigation.demonList'),
       tabs: [
         { to: RoutePage.ADMIN_DEMONS, label: t('admin.tabs.demons'), icon: Flame },
+        { to: RoutePage.ADMIN_MAP_PACKS, label: t('mapPacks.title'), icon: Layers3 },
         { to: RoutePage.ADMIN_TAGS, label: t('admin.tabs.tags'), icon: Tags },
       ],
     },

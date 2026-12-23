@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFetchAllDemons } from '../../../hooks/demons/useFetchAllDemons';
+import { usePreviewMapPackBonus } from '../../../hooks/map-packs/useMapPacks';
 import { useFetchAllPlayers } from '../../../hooks/players/useFetchAllPlayers';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { calculateSimulationMetrics } from '../utils/calculator';
 import { computeProfileBaselineOffset } from '../utils/demonTiers';
 import { useDemonEdits } from './useDemonEdits';
@@ -26,10 +28,21 @@ export function useCalculatorSimulation() {
   );
 
   const edits = useDemonEdits(baseDemons);
+  const playerId = loadedProfile?.id;
+  const previewRequest = useMemo(() => ({
+    playerId,
+    addedDemonIds: [...edits.addedIds].sort(),
+    removedDemonIds: [...edits.removedFromLoadedIds].sort(),
+  }), [playerId, edits.addedIds, edits.removedFromLoadedIds]);
+  const debouncedPreview = useDebouncedValue(previewRequest, 180);
+  const bonusPreview = usePreviewMapPackBonus(debouncedPreview);
+  const isBonusLoading = previewRequest !== debouncedPreview || bonusPreview.isLoading;
+  const mapPackBonusPoints = bonusPreview.data?.projectedBonusPoints ?? 0;
+  const currentBonusPoints = bonusPreview.data?.currentBonusPoints ?? 0;
 
   const baselineOffset = useMemo(
-    () => (loadedProfile ? computeProfileBaselineOffset(loadedProfile) : 0),
-    [loadedProfile],
+    () => (loadedProfile ? computeProfileBaselineOffset(loadedProfile, currentBonusPoints) : 0),
+    [loadedProfile, currentBonusPoints],
   );
 
   const isModified = Boolean(
@@ -43,10 +56,11 @@ export function useCalculatorSimulation() {
         simulatedDemons: edits.simulatedDemons,
         loadedProfile,
         baselineOffset,
+        mapPackBonusPoints,
         rankedPlayers: allPlayers,
         customProfileName: t('calculator.standings.customPlayerName'),
       }),
-    [edits.simulatedDemons, loadedProfile, baselineOffset, allPlayers, t],
+    [edits.simulatedDemons, loadedProfile, baselineOffset, mapPackBonusPoints, allPlayers, t],
   );
 
   const handleSelectPlayer = (playerId: string) => {
@@ -82,6 +96,10 @@ export function useCalculatorSimulation() {
     addedIds: edits.addedIds,
     removedFromLoadedIds: edits.removedFromLoadedIds,
     baselineOffset,
+    mapPackBonusPoints,
+    isBonusLoading,
+    isBonusError: bonusPreview.isError,
+    retryBonus: () => void bonusPreview.refetch(),
     isModified,
     metrics,
     handleSelectPlayer,
