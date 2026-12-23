@@ -13,7 +13,7 @@ interface AdminUserRowProps {
   user: IAdminUser;
   isSelf: boolean;
   isBusy: boolean;
-  onToggleRole: () => void;
+  onToggleRole?: () => void;
   onToggleEnabled: () => void;
   onAssignPlayer: () => void;
   onUnlinkPlayer: () => void;
@@ -32,6 +32,8 @@ export function AdminUserRow({
 }: AdminUserRowProps) {
   const { t } = useTranslation();
   const isAdmin = user.role === Role.ADMIN;
+  const isSuperAdmin = user.role === Role.SUPER_ADMIN;
+  const canManageAccountStatus = !isSelf && !isSuperAdmin;
   const isDeleted = Boolean(user.deletedAt);
 
   return (
@@ -49,12 +51,12 @@ export function AdminUserRow({
           <span
             className={cn(
               'px-2 py-0.5 rounded-full border text-[11px] font-semibold',
-              isAdmin
+              isAdmin || isSuperAdmin
                 ? 'bg-box-red border-red/60 text-red'
                 : 'bg-box border-box-outline text-text-gray',
             )}
           >
-            {user.role}
+            {t(`admin.users.roles.${user.role}`)}
           </span>
           <span
             className={cn(
@@ -89,22 +91,24 @@ export function AdminUserRow({
       </div>
 
       <div className="flex flex-wrap items-center gap-2 shrink-0">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={isBusy || isSelf}
-          leftIcon={<Shield size={14} />}
-          onClick={onToggleRole}
-        >
-          {isAdmin ? t('admin.users.demote') : t('admin.users.promote')}
-        </Button>
+        {onToggleRole && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            leftIcon={<Shield size={14} />}
+            onClick={onToggleRole}
+          >
+            {isAdmin ? t('admin.users.demote') : t('admin.users.promote')}
+          </Button>
+        )}
 
         <Button
           type="button"
           variant="outline"
           size="sm"
-          disabled={isBusy || isSelf}
+          disabled={isBusy || !canManageAccountStatus}
           leftIcon={user.enabled ? <UserX size={14} /> : <UserCheck size={14} />}
           onClick={onToggleEnabled}
         >
@@ -139,7 +143,7 @@ export function AdminUserRow({
           type="button"
           variant="ghost"
           size="sm"
-          disabled={isBusy || isSelf}
+          disabled={isBusy || !canManageAccountStatus}
           aria-label={isDeleted ? t('admin.actions.restore') : t('admin.actions.delete')}
           title={isDeleted ? t('admin.actions.restore') : t('admin.actions.delete')}
           onClick={onDelete}

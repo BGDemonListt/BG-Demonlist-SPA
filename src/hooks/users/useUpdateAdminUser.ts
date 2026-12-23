@@ -13,13 +13,14 @@ import { FETCH_ADMIN_USERS_QUERY_KEY } from './useFetchAdminUsers';
 const updateAdminUserRequest = async (
   user: IAdminUser,
 ): Promise<IAdminUser> => {
+  const changes = { name: user.name, email: user.email, enabled: user.enabled };
   if (FEATURE_FLAGS.USE_MOCK_API) {
-    return mockUpdateAdminUser(user.id, user);
+    return mockUpdateAdminUser(user.id, changes);
   }
 
   const response = await axiosInstance.put<IAdminUser>(
     `/api/v1/users/${user.id}`,
-    user,
+    changes,
   );
   return response.data;
 };
