@@ -12,6 +12,7 @@ import { useDeleteUser } from '../../../hooks/users/useDeleteUser';
 import { useFetchAdminUsers } from '../../../hooks/users/useFetchAdminUsers';
 import { useUnlinkPlayerFromUser } from '../../../hooks/users/useUnlinkPlayerFromUser';
 import { useUpdateAdminUser } from '../../../hooks/users/useUpdateAdminUser';
+import { useUpdateUserRole } from '../../../hooks/users/useUpdateUserRole';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useToastNotification } from '../../../hooks/useToastNotification';
 import { Role, type IAdminUser } from '../../../types';
@@ -20,7 +21,7 @@ import AdminFilterPills from '../components/AdminFilterPills';
 import AdminUserRow from './components/AdminUserRow';
 import AssignPlayerModal from './components/AssignPlayerModal';
 
-const ROLE_FILTERS: (Role | null)[] = [null, Role.ADMIN, Role.USER];
+const ROLE_FILTERS: (Role | null)[] = [null, Role.SUPER_ADMIN, Role.ADMIN, Role.USER];
 
 export function AdminUsers() {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ export function AdminUsers() {
     page,
   });
   const updateUser = useUpdateAdminUser();
+  const updateUserRole = useUpdateUserRole();
   const deleteUser = useDeleteUser();
   const unlinkPlayer = useUnlinkPlayerFromUser();
 
@@ -63,6 +65,17 @@ export function AdminUsers() {
     }
   };
 
+  const handleToggleRole = async (target: IAdminUser) => {
+    try {
+      await updateUserRole.mutateAsync({
+        userId: target.id,
+        role: target.role === Role.ADMIN ? Role.USER : Role.ADMIN,
+      });
+    } catch (error) {
+      if (!wasErrorToasted(error)) emitToast(extractApiErrorMessage(error), 'error');
+    }
+  };
+
   const handleConfirmDelete = async () => {
     if (!deletingUser) return;
     try {
@@ -75,7 +88,7 @@ export function AdminUsers() {
 
   const users = data?.content ?? [];
   const isBusy =
-    updateUser.isPending || deleteUser.isPending || unlinkPlayer.isPending;
+    updateUser.isPending || updateUserRole.isPending || deleteUser.isPending || unlinkPlayer.isPending;
 
   return (
     <div className="flex flex-col gap-5">
@@ -84,7 +97,7 @@ export function AdminUsers() {
           options={ROLE_FILTERS.map((filter) => ({
             key: filter ?? 'ALL',
             value: filter,
-            label: filter ?? t('admin.filters.all'),
+            label: filter ? t(`admin.users.roles.${filter}`) : t('admin.filters.all'),
           }))}
           selected={role}
           onSelect={(next) => {
@@ -134,11 +147,10 @@ export function AdminUsers() {
                   user={u}
                   isSelf={currentUser?.id === u.id}
                   isBusy={isBusy}
-                  onToggleRole={() =>
-                    void handleUpdate({
-                      ...u,
-                      role: u.role === Role.ADMIN ? Role.USER : Role.ADMIN,
-                    })
+                  onToggleRole={
+                    currentUser?.role === Role.SUPER_ADMIN && u.role !== Role.SUPER_ADMIN
+                      ? () => void handleToggleRole(u)
+                      : undefined
                   }
                   onToggleEnabled={() => void handleUpdate({ ...u, enabled: !u.enabled })}
                   onAssignPlayer={() => setAssigningUser(u)}

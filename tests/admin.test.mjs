@@ -1,7 +1,11 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createInstance } from 'i18next';
-import { initReactI18next } from 'react-i18next';
+import { I18nextProvider, initReactI18next } from 'react-i18next';
 import en from '../src/locales/en/translation.json';
 import { axiosInstance } from '../src/lib/axios.ts';
 import { useFetchAdminRecords } from '../src/hooks/records/useFetchAdminRecords.ts';
@@ -20,7 +24,12 @@ import { useFetchAdminClaims } from '../src/hooks/players/useFetchAdminClaims.ts
 import { useDecidePlayerClaim } from '../src/hooks/players/useDecidePlayerClaim.ts';
 import { useFetchPlayerLookup } from '../src/hooks/players/useFetchPlayerLookup.ts';
 import { useCreatePlayer } from '../src/hooks/players/useCreatePlayer.ts';
-import { useFetchAdminUsers } from '../src/hooks/users/useFetchAdminUsers.ts';
+import { AuthProvider } from '../src/components/auth-provider/AuthProvider.tsx';
+import { AdminRoute } from '../src/components/authorize-route/AuthorizeRoute.tsx';
+import { AdminUsers } from '../src/pages/admin/users/AdminUsers.tsx';
+import { FETCH_ME_QUERY_KEY } from '../src/hooks/auth/useFetchMe.ts';
+import { useUpdateUserRole } from '../src/hooks/users/useUpdateUserRole.ts';
+import { FETCH_ADMIN_USERS_QUERY_KEY, useFetchAdminUsers } from '../src/hooks/users/useFetchAdminUsers.ts';
 import { useUpdateAdminUser } from '../src/hooks/users/useUpdateAdminUser.ts';
 import { useAssignPlayerToUser } from '../src/hooks/users/useAssignPlayerToUser.ts';
 import { useDeleteUser } from '../src/hooks/users/useDeleteUser.ts';
@@ -254,6 +263,7 @@ test('admin claims, players, and users hooks match API routes and query params',
     updatedAt: '2026-01-01T00:00:00',
     deletedAt: null,
   });
+  await renderHook(useUpdateUserRole).result.mutateAsync({ userId: 'user-1', role: Role.USER });
   await renderHook(useAssignPlayerToUser).result.mutateAsync({
     userId: 'user-1',
     playerId: 'player-1',
@@ -269,6 +279,7 @@ test('admin claims, players, and users hooks match API routes and query params',
       'POST /api/v1/players',
       'GET /api/v1/users/all',
       'PUT /api/v1/users/user-1',
+      'PATCH /api/v1/users/user-1/role',
       'PUT /api/v1/users/user-1/player/player-1',
       'DELETE /api/v1/users/user-1',
     ],
@@ -282,6 +293,36 @@ test('admin claims, players, and users hooks match API routes and query params',
     page: 1,
     size: 20,
   });
+  assert.deepEqual(calls[5].body, { name: 'Admin', email: 'admin@bgdl.bg', enabled: true });
+  assert.deepEqual(calls[6].body, { role: 'USER' });
+});
+
+test('both admin roles can manage users, with role controls reserved for super admins', () => {
+  const members = [
+    { id: 'target-user', name: 'Member Account', role: Role.USER, enabled: true },
+    { id: 'target-admin', name: 'Admin Account', role: Role.ADMIN, enabled: true },
+    { id: 'target-super', name: 'Protected Account', role: Role.SUPER_ADMIN, enabled: true },
+  ];
+  const renderUsers = (role) => {
+    const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
+    client.setQueryData([FETCH_ME_QUERY_KEY], { user: { id: 'actor', role } });
+    client.setQueryData([FETCH_ADMIN_USERS_QUERY_KEY, '', 'ALL', 'ALL', 1, 20], page(members));
+    const router = createMemoryRouter([{
+      path: '/admin/users',
+      element: createElement(AdminRoute, null, createElement(AdminUsers)),
+    }], { initialEntries: ['/admin/users'] });
+    return renderToStaticMarkup(createElement(I18nextProvider, { i18n },
+      createElement(QueryClientProvider, { client },
+        createElement(AuthProvider, null, createElement(RouterProvider, { router })))));
+  };
+
+  const admin = renderUsers(Role.ADMIN);
+  assert.match(admin, /Member Account/);
+  assert.doesNotMatch(admin, /Make Admin|Remove Admin/);
+  const superAdmin = renderUsers(Role.SUPER_ADMIN);
+  assert.match(superAdmin, /Super Admin/);
+  assert.equal((superAdmin.match(/Make Admin/g) ?? []).length, 1);
+  assert.equal((superAdmin.match(/Remove Admin/g) ?? []).length, 1);
 });
 
 test('admin events and badges hooks match API endpoints', async () => {

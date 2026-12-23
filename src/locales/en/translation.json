@@ -760,6 +760,11 @@
       "deleted": "Deleted",
       "linkedProfile": "Linked player profile",
       "noPlayerLinked": "No player linked",
+      "roles": {
+        "SUPER_ADMIN": "Super Admin",
+        "ADMIN": "Admin",
+        "USER": "User"
+      },
       "promote": "Make Admin",
       "demote": "Remove Admin",
       "enable": "Enable",
